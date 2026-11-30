@@ -10,8 +10,10 @@ if (!is_file($cfgFile)) out(500, ['ok' => false, 'error' => 'Fichier config-site
 $cfg = require $cfgFile;
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) out(400, ['ok' => false, 'error' => 'Demande illisible.']);
-$real = (string)($cfg['code_bureau'] ?? '');
-if ($real === '' || strpos($real, 'CHANGEZ-MOI') === 0 || !hash_equals($real, (string)($in['code'] ?? ''))) { sleep(1); out(401, ['ok' => false, 'error' => 'Code du serveur incorrect : saisissez-le dans le bandeau « Serveur OVH ».']); }
+require_once __DIR__ . '/reglages-lib.php';
+$qui = lyre_bureau($cfg, (string)($in['code'] ?? ''));
+if (!$qui) { sleep(1); out(401, ['ok' => false, 'error' => 'Accès refusé : reconnectez-vous à l’administration.']); }
+if (!lyre_droit($qui, 'emails') && !lyre_droit($qui, 'espace')) out(403, ['ok' => false, 'error' => 'Votre compte ne permet pas d’envoyer des e-mails.']);
 
 $clean = function ($s) { return trim(str_replace(["\r", "\n"], ' ', (string)$s)); };
 $valid = function ($e) { return (bool)filter_var($e, FILTER_VALIDATE_EMAIL); };
@@ -34,7 +36,8 @@ foreach ((array)($in['attachments'] ?? []) as $a) {
   $att[] = ['name' => preg_replace('/[^A-Za-z0-9._-]/', '_', (string)($a['name'] ?? 'photo.jpg')), 'content' => $c];
 }
 
-$key = (string)($cfg['brevo_key'] ?? '');
+$key = lyre_brevo_saved();
+if ($key === '') $key = (string)($cfg['brevo_key'] ?? '');
 if ($key !== '') {
   // Brevo : un seul destinataire visible (l'expéditeur), les membres en copie cachée, par lots de 90.
   foreach (array_chunk($bcc, 90) as $lot) {
@@ -48,7 +51,7 @@ if ($key !== '') {
       CURLOPT_HTTPHEADER => ['api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
       CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
     $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-    if ($code < 200 || $code >= 300) { $j = json_decode((string)$res, true); out(502, ['ok' => false, 'error' => 'Brevo a refusé l’envoi : ' . ($j['message'] ?? ('code ' . $code))]); }
+    if ($code < 200 || $code >= 300) { $j = json_decode((string)$res, true); $m = (string)($j['message'] ?? ('code ' . $code)); out(502, ['ok' => false, 'error' => 'Brevo a refusé l’envoi : ' . $m . (preg_match('/ip/i', $m) ? ' — Dans Brevo : Sécurité › IP autorisées, ajoutez l’adresse IP du serveur OVH.' : (preg_match('/sender|expéditeur/i', $m) ? ' — L’adresse d’expédition doit être validée dans Brevo › Expéditeurs.' : ''))]); }
   }
   out(200, ['ok' => true, 'count' => count($bcc), 'via' => 'brevo']);
 }

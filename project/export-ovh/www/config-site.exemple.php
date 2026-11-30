@@ -12,8 +12,8 @@ return [
   'from_email' => 'contact@votre-domaine.fr',
   'from_name'  => 'La Lyre Léréenne',
 
-  // Facultatif : clé API Brevo (brevo.com, gratuit jusqu'à 300 e-mails par jour).
-  // Laissez vide pour utiliser l'envoi de l'hébergement OVH.
+  // Facultatif : clé API Brevo. Plus simple : laissez vide et saisissez-la dans l'administration
+  // (Écrire / Emails > Réglages des envois > Brevo). Sans clé, l'envoi passe par l'hébergement OVH.
   'brevo_key'  => '',
 
   // Nombre maximum de destinataires par envoi.
