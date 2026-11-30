@@ -26,8 +26,8 @@ créer trois secrets :
 | `OVH_FTP_MOT_DE_PASSE` | le mot de passe FTP |
 
 Réglages facultatifs (onglet **Variables**, même page) :
-- `OVH_FTP_PROTOCOLE` : `ftps` par défaut (connexion chiffrée). Si l'envoi échoue avec une erreur
-  de connexion TLS, mettre `ftp`.
+- `OVH_FTP_PROTOCOLE` : `ftp` par défaut. L'hébergement OVH mutualisé refuse le FTP chiffré (FTPS) :
+  erreur « 500 This security scheme is not implemented ».
 - `OVH_DOSSIER` : `www/` par défaut (dossier du site chez OVH).
 
 ### 3. Premier essai sans rien envoyer

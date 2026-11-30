@@ -55,7 +55,7 @@ jobs:
           server: ${{ secrets.OVH_FTP_SERVEUR }}
           username: ${{ secrets.OVH_FTP_IDENTIFIANT }}
           password: ${{ secrets.OVH_FTP_MOT_DE_PASSE }}
-          protocol: ${{ vars.OVH_FTP_PROTOCOLE || 'ftps' }}
+          protocol: ${{ vars.OVH_FTP_PROTOCOLE || 'ftp' }}
           port: ${{ vars.OVH_FTP_PORT || 21 }}
           local-dir: ./project/export-ovh/www/
           server-dir: ${{ vars.OVH_DOSSIER || 'www/' }}
