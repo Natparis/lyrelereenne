@@ -58,7 +58,7 @@ jobs:
           protocol: ${{ vars.OVH_FTP_PROTOCOLE || 'ftp' }}
           port: ${{ vars.OVH_FTP_PORT || 21 }}
           local-dir: ./project/export-ovh/www/
-          server-dir: ${{ vars.OVH_DOSSIER || 'www/' }}
+          server-dir: ${{ vars.OVH_DOSSIER || 'public_html/' }}
           dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.essai }}
           log-level: standard
           exclude: |
