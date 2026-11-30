@@ -29,11 +29,21 @@ if (!$valid($fromEmail)) out(400, ['ok' => false, 'error' => "Adresse d'expédit
 if (!$bcc) out(400, ['ok' => false, 'error' => 'Aucun destinataire valide.']);
 if (count($bcc) > $max) out(400, ['ok' => false, 'error' => 'Trop de destinataires (maximum ' . $max . ').']);
 if ($replyTo !== '' && !$valid($replyTo)) $replyTo = '';
-$att = [];
+$att = []; $total = 0;
+// Pièces jointes : photos et fichiers (PDF, Word, Excel…), 7 Mo au total environ (10 millions de caractères une fois encodés).
+$types = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp',
+  'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'xls' => 'application/vnd.ms-excel',
+  'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'ppt' => 'application/vnd.ms-powerpoint', 'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'odt' => 'application/vnd.oasis.opendocument.text', 'ods' => 'application/vnd.oasis.opendocument.spreadsheet', 'txt' => 'text/plain', 'csv' => 'text/csv', 'zip' => 'application/zip',
+  'mp3' => 'audio/mpeg', 'mp4' => 'video/mp4', 'mid' => 'audio/midi', 'mscz' => 'application/octet-stream'];
 foreach ((array)($in['attachments'] ?? []) as $a) {
   $c = preg_replace('/[^A-Za-z0-9+\/=]/', '', (string)($a['content'] ?? ''));
-  if ($c === '' || strlen($c) > 8000000) continue;
-  $att[] = ['name' => preg_replace('/[^A-Za-z0-9._-]/', '_', (string)($a['name'] ?? 'photo.jpg')), 'content' => $c];
+  if ($c === '') continue;
+  $total += strlen($c); if ($total > 10000000) out(400, ['ok' => false, 'error' => 'Pièces jointes trop lourdes (7 Mo au total au maximum).']);
+  $n = (string)($a['name'] ?? 'fichier');
+  $n = trim(preg_replace('/[^A-Za-z0-9._ ()-]/', '_', strtr($n, ['à'=>'a','â'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','î'=>'i','ï'=>'i','ô'=>'o','ö'=>'o','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','É'=>'E','È'=>'E','À'=>'A']))) ?: 'fichier';
+  $ext = strtolower(pathinfo($n, PATHINFO_EXTENSION));
+  $att[] = ['name' => substr($n, -120), 'content' => $c, 'type' => $types[$ext] ?? 'application/octet-stream'];
 }
 
 $key = lyre_brevo_saved();
@@ -45,7 +55,7 @@ if ($key !== '') {
       'bcc' => array_map(function ($e) { return ['email' => $e]; }, $lot), 'subject' => $subject, 'textContent' => $text, 'htmlContent' => $html ?: nl2br(htmlspecialchars($text))];
     if (count($bcc) === 1) { $payload['to'] = [['email' => $bcc[0]]]; unset($payload['bcc']); }
     if ($replyTo) $payload['replyTo'] = ['email' => $replyTo];
-    if ($att) $payload['attachment'] = $att;
+    if ($att) $payload['attachment'] = array_map(function ($a) { return ['name' => $a['name'], 'content' => $a['content']]; }, $att);
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
       CURLOPT_HTTPHEADER => ['api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
@@ -63,7 +73,7 @@ $alt = "--$b2\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Enc
      . "--$b2\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html ?: nl2br(htmlspecialchars($text)))) . "--$b2--\r\n";
 if ($att) {
   $body = "--$b1\r\nContent-Type: multipart/alternative; boundary=\"$b2\"\r\n\r\n" . $alt;
-  foreach ($att as $a) $body .= "--$b1\r\nContent-Type: image/jpeg; name=\"{$a['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$a['name']}\"\r\n\r\n" . chunk_split($a['content']);
+  foreach ($att as $a) $body .= "--$b1\r\nContent-Type: {$a['type']}; name=\"{$a['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$a['name']}\"\r\n\r\n" . chunk_split($a['content']);
   $body .= "--$b1--\r\n"; $ctype = "multipart/mixed; boundary=\"$b1\"";
 } else { $body = $alt; $ctype = "multipart/alternative; boundary=\"$b2\""; }
 $sent = 0; $fail = 0;

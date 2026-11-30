@@ -3247,6 +3247,28 @@
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:14px; align-items:end">
                   <sc-for list="{{ rowFields }}" as="f" hint-placeholder-count="5">
                     <div style="{{ f.wrap }}">
+                      <sc-if value="{{ f.isFile }}" hint-placeholder-val="{{ false }}">
+                        <div data-docfile="1" style="display:flex; flex-direction:column; gap:8px">
+                          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893">FICHIER</div>
+                          <sc-if value="{{ f.fileNone }}" hint-placeholder-val="{{ true }}">
+                            <label style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:120px; border:2px dashed #ffe14d; border-radius:14px; background:#fffbe6; text-align:center; padding:16px; cursor:pointer">
+                              <span style="font-size:26px; line-height:1">📄</span>
+                              <span style="font-size:15px; font-weight:700; color:#17161c">Déposez le fichier ici ou cliquez pour le choisir</span>
+                              <span style="font-size:12.5px; color:#5c5a64">PDF, Word, Excel, image, ZIP… Le nom, le type et la date se remplissent tout seuls.</span>
+                              <input type="file" aria-label="Choisir le fichier" onChange="{{ f.filePick }}" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer">
+                            </label>
+                          </sc-if>
+                          <sc-if value="{{ f.fileBusy }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #d9d6cf; border-radius:12px; padding:14px; font-size:14px; font-weight:600; background:#faf9f7">Envoi du fichier sur le serveur…</div></sc-if>
+                          <sc-if value="{{ f.fileHas }}" hint-placeholder-val="{{ false }}">
+                            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; border:1.5px solid #2f7d3a; border-radius:12px; padding:12px 14px; background:#e7f0c9">
+                              <span style="font-size:20px">📎</span><span style="flex:1 1 200px; min-width:0; font-weight:700; overflow-wrap:anywhere">{{ f.fileName }}</span>
+                              <a href="{{ f.fileUrl }}" target="_blank" rel="noopener" style="background:#fff; border:1.5px solid #17161c; color:#17161c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Ouvrir</a>
+                              <a href="#" onClick="{{ f.fileRemove }}" style="font-size:13px; font-weight:600; color:#c0162b; white-space:nowrap">Changer de fichier</a>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{ f.fileHasErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; font-weight:600; color:#c0162b">{{ f.fileErr }}</div></sc-if>
+                        </div>
+                      </sc-if>
                       <sc-if value="{{ f.isCheck }}" hint-placeholder-val="{{ false }}">
                         <a href="#" onClick="{{ f.toggleCheck }}" style="display:flex; align-items:center; gap:10px; box-sizing:border-box; min-height:44px; border:1px solid #d9d6cf; border-radius:10px; padding:0 13px; font-size:14.5px; font-weight:600; color:#17161c; background:#fff"><span style="{{ f.checkBox }}">{{ f.checkMark }}</span>{{ f.checkLabel }}</a>
                       </sc-if>
@@ -3330,7 +3352,7 @@
                           </sc-if>
                         </div>
                       </sc-if>
-                      <sc-if value="{{ f.showLabel }}" hint-placeholder-val="{{ true }}"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">{{ f.label }}</div></sc-if>
+                      <sc-if value="{{ f.showLabel0 }}" hint-placeholder-val="{{ true }}"><sc-if value="{{ f.showLabel }}" hint-placeholder-val="{{ true }}"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">{{ f.label }}</div></sc-if></sc-if>
                       <sc-if value="{{ f.isRO }}" hint-placeholder-val="{{ false }}">
                         <div style="border:1px solid #e3e1db; border-radius:10px; padding:11px 13px; font-size:14.5px; font-weight:700; background:#f1efe9">{{ f.roVal }}</div>
                         <sc-if value="{{ f.isNewReg }}" hint-placeholder-val="{{ false }}">
@@ -3858,13 +3880,13 @@ const PANELS = {
   espace: { label: 'Espace membres', title: 'Espace membres', hint: 'Contenus visibles par les membres connectés, selon leur ensemble et leur pupitre.', action: '', kind: 'espace' },
   emails: { label: 'Écrire / Emails', title: 'Écrire / Emails', hint: 'Écrivez à un ou plusieurs groupes, et retrouvez tous les e-mails envoyés depuis le site.', action: 'Nouveau message', kind: 'emails' },
   documents: { label: 'Documents internes', title: 'Documents internes', hint: 'Partitions, statuts, procès-verbaux, réservé au bureau.', action: '+ Déposer un fichier', kind: 'table',
-    columns: ['DOCUMENT', 'TYPE', 'ACCÈS', 'MIS À JOUR', 'TAILLE'],
+    columns: ['DOCUMENT', 'TYPE', 'ACCÈS', 'MIS À JOUR', 'FICHIER'],
     rows: [
-      ['Statuts de 1977 (récépissé n°3588)', 'PDF', "Membres du conseil d'administration, Président, Secrétaire, Trésorier", '10/2025', '1,2 Mo'],
-      ['PV assemblée générale 16/10/2025', 'PDF', "Membres du conseil d'administration, Président, Secrétaire, Trésorier", '10/2025', '480 Ko'],
-      ['Partitions Sainte-Cécile 2026', 'ZIP', 'Tous les membres', '09/2026', '24 Mo'],
-      ['Répertoire Lérézonances', 'PDF', 'Tous les membres', '09/2026', '3,1 Mo'],
-      ['Budget prévisionnel 2026–2027', 'XLSX', 'Président, Trésorier', '08/2026', '96 Ko']
+      ['Statuts de 1977 (récépissé n°3588)', 'PDF', "Membres du conseil d'administration, Président, Secrétaire, Trésorier", '10/2025', ''],
+      ['PV assemblée générale 16/10/2025', 'PDF', "Membres du conseil d'administration, Président, Secrétaire, Trésorier", '10/2025', ''],
+      ['Partitions Sainte-Cécile 2026', 'ZIP', 'Tous les membres', '09/2026', ''],
+      ['Répertoire Lérézonances', 'PDF', 'Tous les membres', '09/2026', ''],
+      ['Budget prévisionnel 2026–2027', 'XLSX', 'Président, Trésorier', '08/2026', '']
     ] },
   compta: { label: 'Comptabilité', title: 'Comptabilité de la saison', hint: 'Accès réservé au président et à la trésorière.', action: '+ Nouvelle écriture', kind: 'compta' },
   droits: { label: 'Comptes et droits', title: 'Comptes et droits', hint: 'Identifiants, mots de passe et modules ouverts à chaque membre du bureau.', action: '+ Nouveau compte', kind: 'droits' }
@@ -4036,10 +4058,19 @@ const fillTpl = (t, v) => String(t || '').replace(/\{(prenom|nom|saison)\}/g, (m
 const isDirect = () => mcfg().mode === 'direct';
 const mailHtmlDirect = (body) => { const esc = (x) => String(x || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); let logo = ''; try { logo = new URL('assets/logo-lyre.png', location.href).href; } catch (e) {}
   return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#17161c;line-height:1.5">' + esc(body).replace(/\n/g, '<br>') + '<br><br><table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:13px;color:#17161c"><tr>' + (logo && /^https?:/.test(logo) ? '<td style="padding-right:12px"><img src="' + logo + '" width="64" height="64" alt=""></td>' : '') + '<td>' + sigHtmlInner() + '</td></tr></table></div>'; };
-const sendDirect = (bcc, subject, body, photos) => { const c = mcfg();
+// Pièce jointe : le fichier est lu en entier pour partir avec l'e-mail (7 Mo au total au maximum).
+const ATT_MAX = 7 * 1048576;
+const attSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko';
+const readAtt = (f, done) => { const r = new FileReader(); r.onload = () => done({ name: f.name, size: attSize(f.size), bytes: f.size, data: String(r.result || '') }); r.onerror = () => done(null); r.readAsDataURL(f); };
+const addAttFiles = (comp, key, files) => { const cur = comp.state[key] || [], used = cur.reduce((a, x) => a + (x.bytes || 0), 0); let left = ATT_MAX - used; const refus = [];
+  files.forEach(f => { if (f.size > left) { refus.push(f.name); return; } left -= f.size; readAtt(f, (it) => { if (it) comp.setState(s => ({ [key]: (s[key] || []).concat([it]) })); }); });
+  if (refus.length) window.alert('Pièces jointes trop lourdes (7 Mo au total au maximum) : ' + refus.join(', ') + '.\nEnvoyez-les en plusieurs e-mails, ou déposez le fichier dans Documents internes / Espace membres.'); };
+const sendDirect = (bcc, subject, body, photos, files) => { const c = mcfg();
   const list = Array.from(new Set((bcc || []).map(x => String(x || '').trim()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))));
   if (!list.length) return Promise.resolve({ ok: false, error: 'Aucune adresse e-mail valide.' });
-  const att = (photos || []).filter(p => /^data:image\//.test(p.url || '')).map((p, i) => ({ name: (p.name || ('photo-' + (i + 1))).replace(/\.[a-z0-9]+$/i, '') + '.jpg', content: String(p.url).split(',')[1] || '' }));
+  const att = (photos || []).filter(p => /^data:image\//.test(p.url || '')).map((p, i) => ({ name: (p.name || ('photo-' + (i + 1))).replace(/\.[a-z0-9]+$/i, '') + '.jpg', content: String(p.url).split(',')[1] || '' }))
+    .concat((files || []).filter(f => /^data:/.test(f.data || '')).map(f => ({ name: f.name, content: String(f.data).split(',')[1] || '' })));
+  if ((files || []).some(f => !/^data:/.test(f.data || ''))) return Promise.resolve({ ok: false, error: 'Une pièce jointe n’a pas pu être lue : retirez-la puis ajoutez-la de nouveau.' });
   return fetch(c.endpoint || 'envoi-mail.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: srvCode(), fromName: sigName(), fromEmail: c.fromEmail, replyTo: c.replyTo, bcc: list, subject, text: String(body || '') + sigTxt(), html: mailHtmlDirect(body), attachments: att }) })
     .then(r => r.json().catch(() => ({ ok: false, error: 'Réponse illisible du serveur (code ' + r.status + '). Réessayez dans un instant.' })))
     .catch(() => ({ ok: false, error: "Serveur d'envoi injoignable : réessayez dans un instant." })); };
@@ -4405,7 +4436,7 @@ class Component extends DCLogic {
       addPhotos: (e) => { const fs = Array.prototype.slice.call(e.target.files || []).filter(f => /^image\//.test(f.type)); e.target.value = ''; fs.forEach(f => compressImg(f, (url) => this.setState(s => ({ [pk]: (s[pk] || []).concat([{ name: f.name, url }]) })), 1000, 0.8)); },
       files: F.map((f, k) => ({ name: f.name, size: f.size, del: (e) => { if (e) e.preventDefault(); this.setState(s => ({ [fk]: (s[fk] || []).filter((x, j) => j !== k) })); } })),
       hasFiles: F.length > 0,
-      addFiles: (e) => { const fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; this.setState(s => ({ [fk]: (s[fk] || []).concat(fs.map(f => ({ name: f.name, size: sz(f) }))) })); }
+      addFiles: (e) => { const fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; addAttFiles(this, fk, fs); }
     };
   }
 
@@ -6207,7 +6238,7 @@ class Component extends DCLogic {
         { text: c[ci('JOUR DE COURS')] || '—', style: '' },
         { text: c[ci('STATUT')] || 'Salarié', style: (c[ci('STATUT')] === 'Auto-entrepreneur' ? 'background:#cdd9f5; color:#1f3a6b' : c[ci('STATUT')] === 'Bénévole' ? 'background:#ffe9a8; color:#6b5200' : 'background:#e7f0c9; color:#2f5a1f') + pillCss }
       ]; };
-    const docOnly = (c) => { const ci = (n) => cols.indexOf(n); return ['TYPE', 'ACCÈS', 'MIS À JOUR', 'TAILLE'].map(n => ({ text: n === 'ACCÈS' ? (String(c[ci(n)] || '').split(/\s*,\s*/).filter(Boolean).join('\n') || '—') : (c[ci(n)] || '—'), style: n === 'ACCÈS' ? 'white-space:pre-line; font-size:13px' : '' })); };
+    const docOnly = (c) => { const ci = (n) => cols.indexOf(n); return ['TYPE', 'ACCÈS', 'MIS À JOUR', 'FICHIER'].map(n => n === 'FICHIER' ? (/^(srv|data):/.test(c[ci(n)] || '') ? { text: '📎 ' + (String(c[ci(n)]).split('|')[1] || 'fichier'), style: 'font-size:13px; font-weight:600; overflow-wrap:anywhere' } : { text: 'aucun fichier', style: 'font-size:13px; color:#8b8893' }) : ({ text: n === 'ACCÈS' ? (String(c[ci(n)] || '').split(/\s*,\s*/).filter(Boolean).join('\n') || '—') : (c[ci(n)] || '—'), style: n === 'ACCÈS' ? 'white-space:pre-line; font-size:13px' : '' })); };
     const instrOnly = (c) => { const ci = (n) => cols.indexOf(n);
       return ['N° INVENTAIRE', 'ÉTAT', 'PRÊTÉ À', 'DATE'].map(n => ({ text: n === 'DATE' && /^\d{4}-\d{2}-\d{2}$/.test(c[ci(n)]) ? c[ci(n)].split('-').reverse().join('/') : (c[ci(n)] || '—'), style: '' })).concat([{ text: [['CONTRAT DE PRÊT', 'Contrat'], ['CHÈQUE DE CAUTION', 'Caution'], ['ASSURANCE', 'Assurance']].map(([n, l]) => (c[ci(n)] === 'oui' ? '✓ ' : '— ') + l).join('\n'), style: 'white-space:pre-line; font-size:13px; color:#4a4853' }]); };
     const choraleOnly = (c) => { const ci = (n) => cols.indexOf(n); const du = ADH.du('chorale', c), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg), rc = c[ci('ASSURANCE RC')] === 'oui';
@@ -6311,6 +6342,7 @@ class Component extends DCLogic {
         const isFonction = pid === 'membres' && c === 'FONCTION';
         const cotExisting = pid === 'cotisations' && dk === 'rowDraft' && st.rowEdit != null && st.rowEdit !== 'new';
         const isRO = false;
+        const isFile = pid === 'documents' && c === 'FICHIER';
         const isSuivi = cotExisting && c === 'MONTANT DÛ';
         const cotDu0 = numEur(draft[pcols.indexOf('MONTANT DÛ')]), cotRg0 = numEur(draft[pcols.indexOf('RÉGLÉ')]);
         const isAdrStat = pid === 'profs' && c === 'ADRESSE';
@@ -6334,7 +6366,7 @@ class Component extends DCLogic {
         const q = norm(draft[i]);
         const matches = isAuto && q ? memList.filter(n => norm(n).split(/\s+/).concat([norm(n)]).some(w => w.indexOf(q) === 0)).slice(0, 8) : [];
         return {
-          label: (pid === 'membres' && c === 'STATUT') ? 'COTISATION' : c, value: draft[i] || (isFonction ? 'Membre' : isVoix ? 'Soprano' : isStatut ? 'À régler' : isMode ? 'chèque' : isProfStat ? 'Salarié' : isCotEl ? 'À régler' : (pid === 'cotisations' && c === 'SAISON') ? curSaison : ''), hide: (cotExisting && c === 'RÉGLÉ') || (pid === 'membres' && c === 'STATUT') || (pid === 'profs' && c === 'STATUT') || (pid === 'harmonie' && c === 'RÉGLÉ') || (pid === 'profs' && ['N° SÉCURITÉ SOCIALE', 'DATE DE NAISSANCE', 'LIEU DE NAISSANCE', 'NATIONALITÉ', 'SIRET', 'ASSURANCE PRO'].indexOf(c) > -1) || (pid === 'chorale' && c === 'RÉGLÉ') || pid === 'eleves' && ['RÉGLÉ', 'ÂGE', 'EMAIL', 'TÉLÉPHONE', 'PRÉNOM', 'REPRÉSENTANT LÉGAL', 'ADRESSE', 'RUE', 'CODE POSTAL', 'VILLE', 'DATE DE NAISSANCE', 'MINEUR / MAJEUR', 'TÉL. REPRÉSENTANT 1', 'EMAIL REPRÉSENTANT 1', 'REPRÉSENTANT LÉGAL 2', 'TÉL. REPRÉSENTANT 2', 'EMAIL REPRÉSENTANT 2'].indexOf(c) > -1 || (['eleves', 'chorale', 'harmonie'].indexOf(pid) > -1 && ['TARIF', 'RÈGLEMENT', 'ÉCHÉANCES'].indexOf(c) > -1), isCot, isTriple, showLabel: !isCot && !isTriple && !isCheck && !isAdrStat && !isSuivi, wrap: isCot || isTriple || isAdrStat || isSuivi ? 'grid-column:1 / -1' : '',
+          label: (pid === 'membres' && c === 'STATUT') ? 'COTISATION' : c, value: draft[i] || (isFonction ? 'Membre' : isVoix ? 'Soprano' : isStatut ? 'À régler' : isMode ? 'chèque' : isProfStat ? 'Salarié' : isCotEl ? 'À régler' : (pid === 'cotisations' && c === 'SAISON') ? curSaison : ''), hide: (cotExisting && c === 'RÉGLÉ') || (pid === 'membres' && c === 'STATUT') || (pid === 'profs' && c === 'STATUT') || (pid === 'harmonie' && c === 'RÉGLÉ') || (pid === 'profs' && ['N° SÉCURITÉ SOCIALE', 'DATE DE NAISSANCE', 'LIEU DE NAISSANCE', 'NATIONALITÉ', 'SIRET', 'ASSURANCE PRO'].indexOf(c) > -1) || (pid === 'chorale' && c === 'RÉGLÉ') || pid === 'eleves' && ['RÉGLÉ', 'ÂGE', 'EMAIL', 'TÉLÉPHONE', 'PRÉNOM', 'REPRÉSENTANT LÉGAL', 'ADRESSE', 'RUE', 'CODE POSTAL', 'VILLE', 'DATE DE NAISSANCE', 'MINEUR / MAJEUR', 'TÉL. REPRÉSENTANT 1', 'EMAIL REPRÉSENTANT 1', 'REPRÉSENTANT LÉGAL 2', 'TÉL. REPRÉSENTANT 2', 'EMAIL REPRÉSENTANT 2'].indexOf(c) > -1 || (['eleves', 'chorale', 'harmonie'].indexOf(pid) > -1 && ['TARIF', 'RÈGLEMENT', 'ÉCHÉANCES'].indexOf(c) > -1), isCot, isTriple, showLabel: !isCot && !isTriple && !isCheck && !isAdrStat && !isSuivi, wrap: isCot || isTriple || isAdrStat || isSuivi || isFile ? 'grid-column:1 / -1' : '',
           isSuivi, suInit: eur(cotDu0), suDeja: eur(cotRg0), suSolde: cotDu0 > 0 && cotRg0 >= cotDu0, suOpen: !(cotDu0 > 0 && cotRg0 >= cotDu0),
           suReste: eur(Math.max(cotDu0 - cotRg0 - numEur(st.newReg), 0)),
           suResteStyle: 'border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; ' + (Math.max(cotDu0 - cotRg0 - numEur(st.newReg), 0) > 0 ? 'background:#f7dde0; color:#8f1d2c' : 'background:#e7f0c9; color:#2f5a1f'),
@@ -6407,7 +6439,17 @@ class Component extends DCLogic {
           isCheck, checkLabel: { 'ASSURANCE RC': 'Assurance RC fournie', 'CONTRAT DE PRÊT': 'Contrat de prêt signé', 'CHÈQUE DE CAUTION': 'Caution reçue', 'ASSURANCE': 'Assurance fournie' }[c] || c, checked: draft[i] === 'oui', checkMark: draft[i] === 'oui' ? '✓' : '',
           checkBox: 'width:22px; height:22px; flex:none; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ' + (draft[i] === 'oui' ? 'background:#2f7d3a; color:#fff; border:1.5px solid #2f7d3a' : 'background:#fff; border:1.5px solid #c9c7c1'),
           toggleCheck: (e) => { if (e) e.preventDefault(); setAt(i, draft[i] === 'oui' ? '' : 'oui'); },
-          isText: !multi && !isStatut && !isMode && !isAuto && !isPick && !isCotEl && !isCot && !isTriple && !isCheck && !isProfStat && !isVoix && !isAdrStat && !isRO && !isSuivi && !isFonction,
+          isText: !isFile && !multi && !isStatut && !isMode && !isAuto && !isPick && !isCotEl && !isCot && !isTriple && !isCheck && !isProfStat && !isVoix && !isAdrStat && !isRO && !isSuivi && !isFonction,
+          isFile, showLabel0: !isFile, ...(() => { if (!isFile) return {}; const v = String(draft[i] || ''), has = /^(srv|data):/.test(v), nm = v.split('|')[1] || 'fichier', ref = v.split('|')[0];
+            const put = (o) => this.setState(s => { const d = (s[dk] || pcols.map(() => '')).slice(); Object.keys(o).forEach(k => { const j = pcols.indexOf(k); if (j > -1 && (k !== 'DOCUMENT' || !String(d[j] || '').trim())) d[j] = o[k]; }); return { [dk]: d }; });
+            return { fileHas: has, fileNone: !has && !st.docBusy, fileName: nm, fileUrl: has ? espUrl(ref) : '', fileBusy: !!st.docBusy, fileErr: st.docErr || '', fileHasErr: !!st.docErr,
+              fileRemove: (e) => { if (e) e.preventDefault(); setVal(''); },
+              filePick: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+                const now = new Date(), meta = { DOCUMENT: f.name.replace(/\.[^.]+$/, ''), TYPE: ((f.name.split('.').pop() || '').toUpperCase()).slice(0, 8), 'MIS À JOUR': String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear() };
+                if (!(srvOn() && srvCode())) { if (f.size > 1500000) return this.setState({ docErr: 'Sur cet aperçu, le fichier doit faire moins de 1,5 Mo. Sur le site en ligne, il n’y a pas cette limite.' });
+                  const rd2 = new FileReader(); rd2.onload = () => { put({ ...meta, FICHIER: String(rd2.result) + '|' + f.name.replace(/\|/g, ' ') }); this.setState({ docErr: '' }); }; rd2.readAsDataURL(f); return; }
+                this.setState({ docBusy: true, docErr: '' });
+                this.srvUpload(f, f.name, f.type).then(r => { if (r.ok) { put({ ...meta, FICHIER: 'srv:' + r.id + '|' + f.name.replace(/\|/g, ' ') }); this.setState({ docBusy: false }); } else this.setState({ docBusy: false, docErr: r.error || 'Le fichier n’a pas pu être envoyé.' }); }); } }; })(),
           isRO, roVal: isRO ? eur(numEur(draft[i])) : '',
           isNewReg: isRO && c === 'RÉGLÉ' && cotRg0 < cotDu0, isSolde: isRO && c === 'RÉGLÉ' && cotDu0 > 0 && cotRg0 >= cotDu0,
           payDate: st.payDate == null ? todayFr() : st.payDate, setPayDate: (e) => this.setState({ payDate: e.target.value.replace(/[^\d\/]/g, '').slice(0, 10) }), newRegVal: st.newReg || '', setNewReg: (e) => this.setState({ newReg: e.target.value.replace(/[^\d,.]/g, '') }),
@@ -6518,7 +6560,7 @@ class Component extends DCLogic {
       rowSaveLabel: st.rowEdit === 'new' ? 'Ajouter' : 'Enregistrer les modifications',
       rowExisting: st.rowEdit !== null && st.rowEdit !== undefined && st.rowEdit !== 'new' && !/^L:/.test(String(st.rowEdit)),
       rowFields: buildFields(adminId, cols, rd, 'rowDraft', '').filter(f => !f.hide),
-      closeRow: (e) => { if (e) e.preventDefault(); this.setState({ rowEdit: null, rowDraft: null, dropOpen: null, newReg: '', payDate: null, relEd: null, relPop: false, profPay: null }); },
+      closeRow: (e) => { if (e) e.preventDefault(); this.setState({ rowEdit: null, rowDraft: null, dropOpen: null, newReg: '', payDate: null, relEd: null, relPop: false, profPay: null, docErr: '', docBusy: false }); },
       saveRow: (e) => {
         if (e) e.preventDefault();
         const newRowId = 't' + Date.now();
@@ -6889,9 +6931,9 @@ class Component extends DCLogic {
           cmpSendLabel: st.cmpSending ? 'Envoi en cours…' : union.length ? 'Envoyer à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') : 'Envoyer',
           cmpSend: (e) => { if (e) e.preventDefault(); if (!union.length) return this.setState({ cmpErr: 'Choisissez au moins un groupe ou ajoutez un destinataire.' }); if (!(st.cmpSubj || '').trim()) return this.setState({ cmpErr: 'Indiquez un objet.' });
             const toLabel = G.filter(g => sel.indexOf(g.k) > -1).map(g => g.l).concat(extra.map(x => x.name)).join(' + ');
-            if (isDirect()) { if ((st.cmpFiles || []).length) return this.setState({ cmpErr: "En envoi direct, les pièces jointes ne partent pas encore : retirez-les, insérez-les comme photos, ou repassez en mode « Ma messagerie » dans les réglages." });
+            if (isDirect()) {
               this.setState({ cmpErr: '', directMsg: 'Envoi en cours…', cmpSending: true });
-              return sendDirect(union, st.cmpSubj, st.cmpBody || '', st.cmpPhotos || []).then(r => { if (r && r.ok) this.flash('✓ E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + '.'); if (r && r.ok) this.setState(s => ({ cmpSending: false, cmpSent: true, cmpSubj: '', cmpBody: '', cmpPhotos: [], cmpSel: [], cmpExtra: [], directMsg: 'E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + ' (en copie cachée).', mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
+              return sendDirect(union, st.cmpSubj, st.cmpBody || '', st.cmpPhotos || [], st.cmpFiles || []).then(r => { if (r && r.ok) this.flash('✓ E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + '.'); if (r && r.ok) this.setState(s => ({ cmpSending: false, cmpSent: true, cmpSubj: '', cmpBody: '', cmpPhotos: [], cmpFiles: [], cmpSel: [], cmpExtra: [], directMsg: 'E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + ' (en copie cachée).', mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
                 else this.setState({ cmpSending: false, directMsg: '', cmpErr: "L'envoi a échoué : " + ((r && r.error) || 'erreur inconnue') }); }); }
             this.setState({ directMsg: '' });
             this.setState(s => ({ cmpSent: true, mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
@@ -6912,8 +6954,8 @@ class Component extends DCLogic {
       mailFiles: (st.mailFiles || []).map((f, k) => ({ name: f.name, size: f.size, isImg: !!f.url, thumb: f.url ? "width:40px; height:40px; flex:none; border-radius:6px; background:url('" + viewUrl(f.url) + "') center/cover no-repeat" : '', del: (e) => { if (e) e.preventDefault(); this.setState(s => ({ mailFiles: (s.mailFiles || []).filter((x, j) => j !== k) })); } })),
       hasMailFiles: (st.mailFiles || []).length > 0,
       mAtt: this.attVals('mailPhotos', 'mailFiles'), cAtt: this.attVals('cmpPhotos', 'cmpFiles'),
-      attNote: "Les photos insérées partent avec le message. Les pièces jointes, elles, sont à rajouter dans votre messagerie avant l'envoi, tant que le site n'est pas relié à l'hébergement.",
-      addMailFiles: (e) => { const fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; fs.forEach(f => { const item = { name: f.name, size: f.size > 1048576 ? (f.size / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(f.size / 1024)) + ' Ko', url: '' }; if (/^image\//.test(f.type)) compressImg(f, (url) => this.setState(s => ({ mailFiles: (s.mailFiles || []).concat([{ ...item, url }]) })), 200, 0.7); else this.setState(s => ({ mailFiles: (s.mailFiles || []).concat([item]) })); }); },
+      attNote: isDirect() ? 'Les photos et les pièces jointes partent avec le message (7 Mo au total au maximum).' : "Les photos insérées partent avec le message. Les pièces jointes, elles, sont à rajouter dans votre messagerie avant l'envoi.",
+      addMailFiles: (e) => { const fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; addAttFiles(this, 'mailFiles', fs); },
       mailToLabel: st.mailTo && st.mailTo.bcc ? 'En copie cachée :' : 'À :',
       mailOpen: !!st.mailTo, mailTo: st.mailTo || { name: '', email: '' }, mailSubj: st.mailSubj || '', mailBody: st.mailBody || '', mailSent: !!st.mailSent,
       setMailSubj: (e) => this.setState({ mailSubj: e.target.value }), setMailBody: (e) => this.setState({ mailBody: e.target.value }),
@@ -6932,9 +6974,9 @@ class Component extends DCLogic {
                 return { esp: nx, mailTo: null, mailSent: false, directMsg: '', mailFiles: [], mailPhotos: [], mailSubj: '', mailBody: '', mailLog: [{ ...logE, count: n, source: 'Espace membres · réponses par e-mail' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }; });
               this.flash('✓ Demande envoyée à ' + n + ' membre' + (n > 1 ? 's' : '') + ', avec les liens de réponse.' + (err ? ' Certains envois ont échoué.' : '')); }); });
           return; }
-        if (isDirect()) { if ((st.mailFiles || []).length) { this.setState({ mailSent: true, directMsg: "⚠ En envoi direct, les pièces jointes ne partent pas encore : retirez-les ou repassez en mode « Ma messagerie » dans Écrire / Emails › Réglages." }); return; }
+        if (isDirect()) {
           this.setState({ mailSent: true, directMsg: 'Envoi en cours…' });
-          sendDirect(String(t.email || '').split(/\s*,\s*/), st.mailSubj || '(sans objet)', st.mailBody || '', st.mailPhotos || []).then(r => { if (r && r.ok) { this.setState(s => ({ mailTo: null, mailSent: false, directMsg: '', mailFiles: [], mailPhotos: [], mailSubj: '', mailBody: '', mailLog: [{ ...logE, source: logE.source + ' · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) })); this.flash('✓ E-mail envoyé à ' + logE.count + ' destinataire' + (logE.count > 1 ? 's' : '') + '.');
+          sendDirect(String(t.email || '').split(/\s*,\s*/), st.mailSubj || '(sans objet)', st.mailBody || '', st.mailPhotos || [], st.mailFiles || []).then(r => { if (r && r.ok) { this.setState(s => ({ mailTo: null, mailSent: false, directMsg: '', mailFiles: [], mailPhotos: [], mailSubj: '', mailBody: '', mailLog: [{ ...logE, source: logE.source + ' · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) })); this.flash('✓ E-mail envoyé à ' + logE.count + ' destinataire' + (logE.count > 1 ? 's' : '') + '.');
             if (t.espItem) { const ep = this.state.esp || ESP_DEFAULT; const nx = { ...ep, items: (ep.items || []).map(i => i.id === t.espItem ? { ...i, mailedAt: new Date().toISOString(), mailedCount: t.count || 0 } : i) }; storeEsp(nx); this.setState({ esp: nx }); } }
             else this.setState({ directMsg: "⚠ L'envoi a échoué : " + ((r && r.error) || 'erreur inconnue') }); }); return; }
           this.setState({ directMsg: '' }); this.setState(s => ({ mailLog: [logE].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) })); const ph = st.mailPhotos || []; (ph.length ? copyMailHtml(st.mailBody || '', ph).then(ok => this.setState({ sigCopied: ok, photosCopied: ok })) : copySignature().then(ok => this.setState({ sigCopied: ok, photosCopied: false }))); window.location.href = (t.bcc ? 'mailto:?bcc=' + encodeURIComponent(t.email) + '&subject=' : 'mailto:' + encodeURIComponent(t.email) + '?subject=') + encodeURIComponent(st.mailSubj || '') + '&body=' + encodeURIComponent((st.mailBody || '') + sigTxt()); if (t.espItem) { const ep = this.state.esp || ESP_DEFAULT; const nx = { ...ep, items: (ep.items || []).map(i => i.id === t.espItem ? { ...i, mailedAt: new Date().toISOString(), mailedCount: t.count || 0 } : i) }; storeEsp(nx); this.setState({ esp: nx, mailSent: true }); } else this.setState({ mailSent: true }); },
