@@ -1,0 +1,70 @@
+# Envoie le site (dossier project/export-ovh/www) sur l'hébergement OVH par FTP.
+# - Automatiquement à chaque modification de ce dossier sur la branche principale du dépôt.
+# - À la demande : onglet « Actions » > « Déploiement sur OVH » > « Run workflow »
+#   (cocher « essai » pour voir ce qui serait envoyé, sans rien envoyer).
+# Seuls les fichiers modifiés depuis le dernier envoi sont transférés.
+# Jamais touchés sur le serveur : config-site.php, le dossier donnees-lyre (toutes les données du site)
+# et le dossier photos (photos déposées depuis le site).
+name: Déploiement sur OVH
+
+on:
+  push:
+    paths:
+      - 'project/export-ovh/www/**'
+      - '.github/workflows/deploiement-ovh.yml'
+  workflow_dispatch:
+    inputs:
+      essai:
+        description: "Essai seulement : montrer ce qui serait envoyé, sans rien envoyer"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploiement-ovh
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    # Sur un envoi automatique, seulement depuis la branche principale du dépôt.
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Récupérer le site
+        uses: actions/checkout@v4
+
+      - name: Vérifier les réglages
+        env:
+          SERVEUR: ${{ secrets.OVH_FTP_SERVEUR }}
+          IDENTIFIANT: ${{ secrets.OVH_FTP_IDENTIFIANT }}
+          MOT_DE_PASSE: ${{ secrets.OVH_FTP_MOT_DE_PASSE }}
+        run: |
+          manque=""
+          [ -n "$SERVEUR" ] || manque="$manque OVH_FTP_SERVEUR"
+          [ -n "$IDENTIFIANT" ] || manque="$manque OVH_FTP_IDENTIFIANT"
+          [ -n "$MOT_DE_PASSE" ] || manque="$manque OVH_FTP_MOT_DE_PASSE"
+          if [ -n "$manque" ]; then
+            echo "::error::Secrets GitHub manquants :$manque (voir DEPLOIEMENT-OVH.md)."
+            exit 1
+          fi
+          test -f project/export-ovh/www/index.html
+
+      - name: Envoyer sur OVH
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.OVH_FTP_SERVEUR }}
+          username: ${{ secrets.OVH_FTP_IDENTIFIANT }}
+          password: ${{ secrets.OVH_FTP_MOT_DE_PASSE }}
+          protocol: ${{ vars.OVH_FTP_PROTOCOLE || 'ftps' }}
+          port: ${{ vars.OVH_FTP_PORT || 21 }}
+          local-dir: ./project/export-ovh/www/
+          server-dir: ${{ vars.OVH_DOSSIER || 'www/' }}
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.essai }}
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            config-site.php
+            donnees-lyre/**
+            photos/**

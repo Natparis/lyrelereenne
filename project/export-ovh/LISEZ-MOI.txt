@@ -8,6 +8,9 @@ www/support.js   moteur d'affichage du site, à laisser à côté de index.html
 www/assets/      photos, logo, affiches
 www/donnees.php  enregistrement des données du site sur le serveur
 www/envoi-mail.php  envoi direct des e-mails aux membres
+www/reglages.php, reglages-lib.php  réglage de la clé Brevo depuis l'administration
+www/comptes.php  comptes du bureau : mots de passe vérifiés et chiffrés par le serveur
+www/membres.php  espace membres : connexion, fichiers (partitions, audios), inscriptions en ligne
 www/config-site.exemple.php  modèle du fichier de réglages (code du serveur, adresse d'envoi)
 www/donnees-lyre/  dossier où le serveur range les données (fermé au public)
 
@@ -19,7 +22,8 @@ Mise en ligne (hébergement web OVH)
 3. Ouvrez le dossier « www » sur le serveur OVH.
    Supprimez la page d'attente OVH (index.html ou index.php) si elle existe.
 4. Copiez le CONTENU du dossier www/ de cet export (index.html, support.js, assets/,
-   donnees.php, envoi-mail.php, config-site.exemple.php, donnees-lyre/)
+   donnees.php, envoi-mail.php, reglages.php, reglages-lib.php, comptes.php, membres.php,
+   config-site.exemple.php, donnees-lyre/)
    dans le dossier « www » du serveur.
 5. Ouvrez votre nom de domaine dans un navigateur : le site s'affiche.
 6. Dans OVH > onglet Multisite, activez le certificat SSL (https) pour le domaine.
@@ -49,21 +53,59 @@ Envoi direct des e-mails
 Dans l'administration, Écrire / Emails > Réglages des envois : choisissez
 « Envoi direct depuis le site », vérifiez l'adresse d'expédition et de réponse,
 puis cliquez sur « Envoyer un e-mail de test ».
-Pour une meilleure arrivée en boîte de réception, créez un compte gratuit sur
-brevo.com (300 e-mails par jour), validez votre adresse d'expédition, et collez
-la clé API dans brevo_key du fichier config-site.php.
+Pour une meilleure arrivée en boîte de réception, passez par Brevo
+(compte gratuit sur brevo.com, 300 e-mails par jour) :
+1. Brevo > Expéditeurs, domaines et IP dédiées : ajoutez et validez l'adresse
+   d'expédition (idéalement, authentifiez aussi votre domaine).
+2. Brevo > SMTP et API > Clés API > Générer une nouvelle clé API.
+   Accès « Restreint » : Emails transactionnels = Tous, Compte = Lues,
+   tout le reste = Aucune. Copiez la clé (elle commence par xkeysib-).
+3. Site > Administration > Écrire / Emails > Réglages des envois >
+   « Envoi direct depuis le site » > bloc Brevo : collez la clé,
+   « Enregistrer la clé », puis « Tester la clé » et « Envoyer un e-mail de test ».
+La clé est gardée sur le serveur (dossier donnees-lyre), jamais dans les navigateurs.
+Elle expire après 90 jours sans aucun envoi : il suffit alors d'en générer une nouvelle.
 Le message de bienvenue automatique part une fois par
 jour, quand un membre du bureau ouvre l'administration.
 
+Comptes du bureau, espace membres et inscriptions (tout est sur le serveur)
+---------------------------------------------------------------------------
+COMPTES DU BUREAU
+- Chaque personne du bureau entre avec son identifiant et son mot de passe.
+  Le mot de passe est vérifié par le serveur et gardé chiffré. Le « code du serveur »
+  n'est plus demandé : il ne sert qu'à la toute première mise en place.
+- Première mise en place : ouvrez l'administration sur un ordinateur où le code du
+  serveur est déjà enregistré. Les comptes de cet ordinateur sont envoyés au serveur.
+  Ensuite, changez les mots de passe provisoires dans « Comptes et droits ».
+- Après 8 essais ratés, la connexion est bloquée un quart d'heure.
+- À la déconnexion, les données privées sont retirées de l'ordinateur.
+
+ESPACE MEMBRES
+- La liste des membres, les annonces, partitions, disponibilités, covoiturages et
+  photos de profil sont sur le serveur : tous les membres voient la même chose,
+  sur téléphone comme sur ordinateur.
+- Le menu « Choisissez votre nom » affiche le prénom et l'initiale du nom.
+- Un membre ne voit que les noms, ensembles et pupitres des autres membres,
+  jamais leurs coordonnées. Il peut seulement modifier ses réponses, sa photo,
+  son profil et ses annonces de covoiturage.
+- Les fichiers déposés (partitions, audios, documents) sont rangés dans
+  donnees-lyre/fichiers et ne s'ouvrent qu'une fois connecté.
+  Taille maximale : celle de l'hébergement OVH (réglage PHP « upload_max_filesize »).
+
+INSCRIPTIONS EN LIGNE
+- Chaque fiche d'inscription validée par le public est gardée sur le serveur, en
+  plus de l'e-mail. Elle apparaît dans l'administration (Membres, Élèves, Chorale,
+  Harmonie) avec un bouton « Ajouter aux listes ».
+
+Sauvegarde : copiez régulièrement le dossier donnees-lyre par FTP. Il contient
+toutes les données, les comptes et les fichiers déposés.
+
 À savoir avant d'ouvrir l'administration au bureau
 ---------------------------------------------------
-- Les données saisies dans l'administration et l'espace membres (membres, élèves,
-  écritures comptables, disponibilités, covoiturage, comptes…) sont pour l'instant
-  enregistrées sur le serveur dès que le code du serveur est saisi (voir plus haut).
-  Restent pour l'instant dans le navigateur de chaque personne : les annonces et
-  le covoiturage de l'espace membres, les photos de profil et les comptes d'accès.
-- Les mots de passe provisoires (lyre2026) et le code d'accès membres sont visibles
-  dans le code du site. Ne les utilisez pas pour des informations sensibles avant
-  le passage sur la base de données.
+- Toutes les données sont enregistrées sur le serveur. Chaque navigateur n'en garde
+  qu'une copie de travail, pour continuer en cas de coupure de connexion.
+- Les mots de passe provisoires (lyre2026) doivent être changés : le site affiche
+  un rappel tant que ce n'est pas fait. Le code d'accès commun des membres se change
+  dans Administration > Espace membres.
 - Les e-mails partent depuis la messagerie de la personne connectée, ou directement
   depuis le site en mode « Envoi direct ».
