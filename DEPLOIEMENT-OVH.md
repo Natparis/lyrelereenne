@@ -1,7 +1,8 @@
 # Mise en ligne automatique sur OVH
 
-Chaque fois que le dossier `project/export-ovh/www` change sur la branche principale de ce dépôt,
-GitHub envoie tout seul les fichiers modifiés sur l'hébergement OVH (www.lalyrelereenne.fr).
+Chaque fois que le dossier `project/export-ovh/www` change sur la branche principale de ce dépôt
+ou sur une branche de travail de Claude (`claude/…`), GitHub envoie tout seul les fichiers modifiés
+sur l'hébergement OVH (www.lalyrelereenne.fr), sans demande de fusion à valider.
 Plus besoin de passer par le gestionnaire de fichiers d'OVH.
 
 **Ne sont jamais envoyés ni effacés sur le serveur** : `config-site.php`, le dossier `donnees-lyre`
