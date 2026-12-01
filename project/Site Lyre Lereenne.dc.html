@@ -2426,6 +2426,7 @@
                   <div style="display:flex; gap:8px; flex-wrap:wrap">
                     <sc-for list="{{ cmpGroups }}" as="g" hint-placeholder-count="5"><a href="#" onClick="{{ g.pick }}" style="{{ g.style }}">{{ g.label }} <span style="opacity:0.65; font-weight:500">{{ g.count }}</span></a></sc-for>
                   </div>
+                  <sc-for list="{{ cmpGrpInfo }}" as="gi" hint-placeholder-count="0"><div data-grpinfo="1" style="margin-top:10px; border:1px solid #f0d58a; background:#fff8d6; border-radius:12px; padding:10px 14px; font-size:13.5px; line-height:1.5; color:#4a3d00"><b>{{ gi.l }}</b> : {{ gi.txt }}<sc-if value="{{ gi.hasSans }}" hint-placeholder-val="{{ false }}"><span style="display:block">{{ gi.sans }}</span></sc-if><sc-if value="{{ gi.hasShared }}" hint-placeholder-val="{{ false }}"><span style="display:block">{{ gi.shared }}</span></sc-if></div></sc-for>
                   <div style="margin-top:12px; position:relative; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
                     <input type="text" value="{{ cmpAdd }}" onChange="{{ setCmpAdd }}" onKeyDown="{{ cmpKey }}" placeholder="Ajouter un membre (nom) ou une adresse e-mail" autocomplete="off" style="flex:1 1 260px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif">
                     <a href="#" onClick="{{ cmpAddBtn }}" style="border:1.5px solid #ffe14d; background:#ffe14d; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">+ Ajouter</a>
@@ -6896,15 +6897,25 @@ class Component extends DCLogic {
       editActu: !!st.editActu,
       ...(() => {
         const rowsP = (k) => { const p = PANELS[k], ed = (st.tableEdits || {})[k] || {}, ex = (st.tableExtra || {})[k] || []; return p.rows.map((r, i) => ({ id: i, cells: r })).concat(Array.isArray(ex) ? ex : []).filter(r => !gone(k, r.id)).map(r => { const a = ed[r.id] || r.cells; return p.columns.map((c, j) => (a && a[j] != null) ? String(a[j]) : ''); }); };
-        const em = (k, f) => { const cs = PANELS[k].columns, ie = cs.indexOf('EMAIL'); return rowsP(k).filter(c => !f || f(c, cs)).map(c => (c[ie] || '').trim()).filter(Boolean); };
+        // Groupes d'envoi : on part des personnes (pas des adresses) pour pouvoir dire qui n'a pas d'e-mail.
+        const nzN = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const okMail = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x || '').trim());
+        const nameOf = (c, cs) => [c[cs.indexOf('PRÉNOM')], c[cs.indexOf('NOM')]].filter(Boolean).join(' ').trim();
+        const mailBook = {}; ['membres', 'eleves', 'chorale', 'harmonie', 'profs'].forEach(k => { const cs = PANELS[k].columns; rowsP(k).forEach(c => { const n = nzN(nameOf(c, cs)), m = String(c[cs.indexOf('EMAIL')] || '').trim(); if (n && okMail(m) && !mailBook[n]) mailBook[n] = m.toLowerCase(); }); });
+        const pp = (k, f) => { const cs = PANELS[k].columns, ie = cs.indexOf('EMAIL'), ir = cs.indexOf('EMAIL REPRÉSENTANT 1'), ir2 = cs.indexOf('EMAIL REPRÉSENTANT 2');
+          return rowsP(k).filter(c => !f || f(c, cs)).map(c => { const name = nameOf(c, cs) || String(c[ie] || '').trim(); let m = String(c[ie] || '').trim(); if (!okMail(m) && ir > -1 && okMail(c[ir])) m = c[ir]; if (!okMail(m) && ir2 > -1 && okMail(c[ir2])) m = c[ir2]; if (!okMail(m)) m = mailBook[nzN(name)] || ''; return { name, email: okMail(m) ? String(m).trim().toLowerCase() : '' }; }); };
         const ensOf = (n) => (c, cs) => String(c[cs.indexOf('ENSEMBLES')] || '').split(/\s*,\s*/).indexOf(n) > -1;
         const G = [
-          ['membres', "Tous les membres de l'association", () => em('membres')],
-          ['orch', 'Orchestre / Harmonie', () => em('harmonie').concat(em('membres', ensOf('Orchestre')))],
-          ['chor', 'Chorale', () => em('chorale').concat(em('membres', ensOf('Chorale')))],
-          ['eleves', "Élèves de l'école de musique", () => em('eleves')],
-          ['profs', 'Professeurs', () => em('profs')]
-        ].map(([k, l, f]) => ({ k, l, list: Array.from(new Set(f())) }));
+          ['membres', "Tous les membres de l'association", () => pp('membres')],
+          ['orch', 'Orchestre / Harmonie', () => pp('harmonie').concat(pp('membres', ensOf('Orchestre')))],
+          ['chor', 'Chorale', () => pp('chorale').concat(pp('membres', ensOf('Chorale')))],
+          ['eleves', "Élèves de l'école de musique", () => pp('eleves')],
+          ['profs', 'Professeurs', () => pp('profs')]
+        ].map(([k, l, f]) => { const seen = {}, persons = []; f().forEach(x => { const key = nzN(x.name) || x.email; if (!key || seen[key]) return; seen[key] = 1; persons.push(x); });
+          const list = Array.from(new Set(persons.map(x => x.email).filter(Boolean))), sans = persons.filter(x => !x.email).map(x => x.name);
+          const byMail = {}; persons.forEach(x => { if (x.email) (byMail[x.email] = byMail[x.email] || []).push(x.name); });
+          const shared = Object.keys(byMail).filter(m => byMail[m].length > 1).map(m => byMail[m].join(' et ') + ' (' + m + ')');
+          return { k, l, list, nPers: persons.length, sans, shared }; });
         const sel = Array.isArray(st.cmpSel) ? st.cmpSel : [];
         const extra = Array.isArray(st.cmpExtra) ? st.cmpExtra : [];
         const people = []; ['membres', 'eleves', 'chorale', 'harmonie', 'profs'].forEach(k => { const cs = PANELS[k].columns, ie = cs.indexOf('EMAIL'); rowsP(k).forEach(c => { const em2 = (c[ie] || '').trim(); const nm = [c[cs.indexOf('PRÉNOM')], c[cs.indexOf('NOM')]].filter(Boolean).join(' '); if (em2 && !people.some(p => p.email === em2)) people.push({ name: nm || em2, email: em2 }); }); });
@@ -6998,7 +7009,8 @@ class Component extends DCLogic {
         };
         return {
           ...mailSettings,
-          cmpGroups: G.map(g => ({ label: g.l, count: g.list.length, style: (sel.indexOf(g.k) > -1 ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => { const c = Array.isArray(s.cmpSel) ? s.cmpSel : []; return { cmpSel: c.indexOf(g.k) > -1 ? c.filter(x => x !== g.k) : c.concat([g.k]), cmpSent: false, cmpErr: '' }; }); } })),
+          cmpGrpInfo: G.filter(g => sel.indexOf(g.k) > -1 && (g.sans.length || g.shared.length)).map(g => ({ l: g.l, txt: g.nPers + ' personnes, ' + g.list.length + ' adresse' + (g.list.length > 1 ? 's' : '') + ' e-mail.', hasSans: g.sans.length > 0, sans: 'Sans adresse e-mail (ne recevront rien) : ' + g.sans.join(', ') + '.', hasShared: g.shared.length > 0, shared: 'Même adresse pour plusieurs personnes (un seul e-mail) : ' + g.shared.join(' ; ') + '.' })),
+          cmpGroups: G.map(g => ({ label: g.l, count: g.nPers + (g.list.length !== g.nPers ? ' · ' + g.list.length + ' e-mails' : ''), style: (sel.indexOf(g.k) > -1 ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => { const c = Array.isArray(s.cmpSel) ? s.cmpSel : []; return { cmpSel: c.indexOf(g.k) > -1 ? c.filter(x => x !== g.k) : c.concat([g.k]), cmpSent: false, cmpErr: '' }; }); } })),
           cmpAdd: st.cmpAdd || '', setCmpAdd: (e) => this.setState({ cmpAdd: e.target.value, cmpErr: '' }),
           cmpSugg: sugg.map(p => ({ label: p.name, email: p.email, pick: (e) => { if (e) e.preventDefault(); addRecip(p); } })), hasCmpSugg: sugg.length > 0,
           cmpAddBtn: (e) => { if (e) e.preventDefault(); const v = String(st.cmpAdd || '').trim(); if (sugg.length === 1 && !/@/.test(v)) return addRecip(sugg[0]); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return this.setState({ cmpErr: 'Choisissez une personne dans la liste ou tapez une adresse e-mail valide.' }); const known = people.find(p => p.email.toLowerCase() === v.toLowerCase()); addRecip(known || { name: v, email: v }); },
