@@ -2836,30 +2836,6 @@
               </sc-if>
               </sc-if>
               <sc-if value="{{ tabBanque }}" hint-placeholder-val="{{ false }}">
-              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:14px">
-                <sc-for list="{{ compta.banques }}" as="b" hint-placeholder-count="2">
-                  <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#cdd9f5">
-                    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">{{ b.label }}</div>
-                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ b.solde }}</div>
-                  </div>
-                </sc-for>
-              </div>
-              <sc-if value="{{ chqAtt.show }}" hint-placeholder-val="{{ false }}">
-              <div data-chqatt="1" style="border:1px solid #d9d6cf; border-radius:16px; background:#fff; overflow:hidden">
-                <div style="padding:16px 18px; background:#fff8d1; border-bottom:1px solid #d9d6cf; display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap">
-                  <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0">Chèques à encaisser</h3>
-                  <span style="font-size:14px; font-weight:700">{{ chqAtt.n }} · {{ chqAtt.total }}</span>
-                </div>
-                <sc-for list="{{ chqAtt.rows }}" as="q" hint-placeholder-count="3">
-                  <div style="display:grid; grid-template-columns:96px minmax(0,1fr) auto; gap:4px 12px; padding:11px 18px; border-top:1px solid #eceae4; font-size:14px; align-items:baseline">
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ q.date }}</span>
-                    <span style="min-width:0"><b>{{ q.name }}</b><span style="display:block; font-size:12.5px; color:#5c5a64">{{ q.src }}</span></span>
-                    <span style="font-weight:700; white-space:nowrap">{{ q.amt }}</span>
-                  </div>
-                </sc-for>
-                <div style="padding:11px 18px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64; line-height:1.45">Chèques des cotisations gardés par la trésorière, classés par date d'encaissement prévue. Ils ne sont pas encore comptés dans le solde. Pour les remettre en banque : onglet « Chèques en attente » ci-dessus, ou rubrique Cotisations.</div>
-              </div>
-              </sc-if>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
                 <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
                   <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Saisir une remise en banque</h3>
@@ -2888,39 +2864,6 @@
                     <span style="font-size:13px; color:#5c5a64">La remise apparaît dans « Remises effectuées » et dans le rapprochement.</span>
                   </div>
                 </div>
-              </div>
-              <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
-                <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
-                  <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Virement de compte à compte</h3>
-                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Transfert entre deux comptes de l'association, par exemple du compte courant vers le Livret A. Il ne compte ni en recette ni en dépense.</p>
-                </div>
-                <div style="padding:18px; display:flex; flex-direction:column; gap:14px">
-                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px">
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE</div><input type="date" value="{{ vir.date }}" onChange="{{ virSet.date }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">MONTANT EN EUROS</div><input type="text" inputmode="decimal" value="{{ vir.montant }}" onChange="{{ virSet.montant }}" placeholder="ex. 1 000,00" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DU COMPTE</div><select value="{{ vir.de }}" onChange="{{ virSet.de }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">VERS LE COMPTE</div><select value="{{ vir.vers }}" onChange="{{ virSet.vers }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
-                    <div style="grid-column:1 / -1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">LIBELLÉ (FACULTATIF)</div><input type="text" value="{{ vir.libelle }}" onChange="{{ virSet.libelle }}" placeholder="ex. Placement sur le Livret A" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
-                  </div>
-                  <sc-if value="{{ hasVirErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#c0162b; font-weight:600">{{ virErr }}</div></sc-if>
-                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
-                    <a href="#" onClick="{{ virSave }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer le virement</a>
-                  </div>
-                </div>
-                <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; border-top:1px solid #d9d6cf; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
-                  <span style="flex:1">DATE</span><span style="flex:2.4">VIREMENT</span><span style="flex:1; text-align:right">MONTANT</span><span style="width:92px"></span>
-                </div>
-                <sc-for list="{{ virRows }}" as="v" hint-placeholder-count="0">
-                  <div style="display:flex; gap:10px 14px; padding:12px 18px; border-top:1px solid #eceae4; font-size:14px; align-items:center; flex-wrap:wrap">
-                    <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ v.date }}</span>
-                    <span style="flex:2.4; display:flex; flex-direction:column; gap:2px"><span style="font-weight:600">{{ v.sens }}</span><span style="font-size:12.5px; color:#5c5a64">{{ v.libelle }}</span></span>
-                    <span style="flex:1; text-align:right; font-weight:700">{{ v.montant }}</span>
-                    <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ v.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap">Supprimer</a></span>
-                  </div>
-                </sc-for>
-                <sc-if value="{{ virNone }}" hint-placeholder-val="{{ true }}">
-                  <div style="padding:16px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun virement interne enregistré.</div>
-                </sc-if>
               </div>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
@@ -2982,6 +2925,50 @@
                 </sc-if>
               </div>
 
+              </sc-if>
+              <sc-if value="{{ tabComptes }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:14px; color:#4a4853; line-height:1.5">Les comptes de l'association : soldes, virements de l'un à l'autre et rapprochement avec les relevés de la banque.</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:14px">
+                <sc-for list="{{ compta.banques }}" as="b" hint-placeholder-count="2">
+                  <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#cdd9f5">
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">{{ b.label }}</div>
+                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ b.solde }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
+                <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
+                  <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Virement de compte à compte</h3>
+                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Transfert entre deux comptes de l'association, par exemple du compte courant vers le Livret A. Il ne compte ni en recette ni en dépense.</p>
+                </div>
+                <div style="padding:18px; display:flex; flex-direction:column; gap:14px">
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px">
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE</div><input type="date" value="{{ vir.date }}" onChange="{{ virSet.date }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">MONTANT EN EUROS</div><input type="text" inputmode="decimal" value="{{ vir.montant }}" onChange="{{ virSet.montant }}" placeholder="ex. 1 000,00" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DU COMPTE</div><select value="{{ vir.de }}" onChange="{{ virSet.de }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">VERS LE COMPTE</div><select value="{{ vir.vers }}" onChange="{{ virSet.vers }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
+                    <div style="grid-column:1 / -1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">LIBELLÉ (FACULTATIF)</div><input type="text" value="{{ vir.libelle }}" onChange="{{ virSet.libelle }}" placeholder="ex. Placement sur le Livret A" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
+                  </div>
+                  <sc-if value="{{ hasVirErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#c0162b; font-weight:600">{{ virErr }}</div></sc-if>
+                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+                    <a href="#" onClick="{{ virSave }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer le virement</a>
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; border-top:1px solid #d9d6cf; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
+                  <span style="flex:1">DATE</span><span style="flex:2.4">VIREMENT</span><span style="flex:1; text-align:right">MONTANT</span><span style="width:92px"></span>
+                </div>
+                <sc-for list="{{ virRows }}" as="v" hint-placeholder-count="0">
+                  <div style="display:flex; gap:10px 14px; padding:12px 18px; border-top:1px solid #eceae4; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ v.date }}</span>
+                    <span style="flex:2.4; display:flex; flex-direction:column; gap:2px"><span style="font-weight:600">{{ v.sens }}</span><span style="font-size:12.5px; color:#5c5a64">{{ v.libelle }}</span></span>
+                    <span style="flex:1; text-align:right; font-weight:700">{{ v.montant }}</span>
+                    <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ v.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap">Supprimer</a></span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ virNone }}" hint-placeholder-val="{{ true }}">
+                  <div style="padding:16px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun virement interne enregistré.</div>
+                </sc-if>
+              </div>
               <div style="border:1px solid #bcd0ea; border-radius:16px; background:#eef4fb; overflow:hidden">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px; background:#d9e6f6; border-bottom:1px solid #bcd0ea">
                   <div>
@@ -2991,16 +2978,16 @@
                   <div style="font-size:13px; color:#5c5a64">{{ rpLast }}</div>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px; padding:18px; border-bottom:1px solid #c9daef">
-                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE DU RELEVÉ</div><input type="date" value="{{ rpDate }}" onChange="{{ rpSetDate }}" style="width:100%; box-sizing:border-box; border:1px solid #c9daef; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
+                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">COMPTE</div><select value="{{ compta.rp.compte }}" onChange="{{ compta.rp.setCompte }}" style="width:100%; box-sizing:border-box; border:1px solid #c9daef; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"><sc-for list="{{ compta.rp.comptes }}" as="o" hint-placeholder-count="2"><option value="{{ o }}">{{ o }}</option></sc-for></select></div><div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE DU RELEVÉ</div><input type="date" value="{{ rpDate }}" onChange="{{ rpSetDate }}" style="width:100%; box-sizing:border-box; border:1px solid #c9daef; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
                   <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">SOLDE DU RELEVÉ</div><input type="text" inputmode="decimal" value="{{ rpReleve }}" onChange="{{ rpSetReleve }}" placeholder="ex. 6 240,00" style="width:100%; box-sizing:border-box; border:1px solid #c9daef; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"></div>
-                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">SOLDE COMPTABLE</div><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; padding-top:6px">{{ rpComptable }}</div></div>
-                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">NON POINTÉ</div><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; padding-top:6px">{{ rpNonPointe }}</div></div>
+                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">SOLDE COMPTABLE</div><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; padding-top:6px">{{ compta.rp.comptable }}</div></div>
+                  <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">NON POINTÉ</div><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; padding-top:6px">{{ compta.rp.nonPointe }}</div></div>
                 </div>
                 <div style="padding:14px 18px 10px; font-size:15px; font-weight:700; color:#17161c">Opérations comptabilisées n'apparaissant pas encore sur le relevé bancaire</div>
                 <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#dfe9f6; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
                   <span style="width:26px"></span><span style="flex:1">DATE</span><span style="flex:2.4">OPÉRATION</span><span style="flex:1">RÈGLEMENT</span><span style="flex:1; text-align:right">MONTANT</span>
                 </div>
-                <sc-for list="{{ rpRows }}" as="r" hint-placeholder-count="5">
+                <sc-for list="{{ compta.rp.rows }}" as="r" hint-placeholder-count="5">
                   <a href="#" onClick="{{ r.toggle }}" style="{{ r.rowStyle }}">
                     <span style="{{ r.boxStyle }}">{{ r.mark }}</span>
                     <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ r.date }}</span>
@@ -3010,7 +2997,7 @@
                   </a>
                 </sc-for>
                 <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:16px 18px; border-top:1px solid #c9daef; background:#e4edf8">
-                  <span style="{{ rpEcartStyle }}">{{ rpEcartLabel }}</span>
+                  <span style="{{ compta.rp.ecartStyle }}">{{ compta.rp.ecartLabel }}</span>
                   <a href="#" onClick="{{ rpValidate }}" style="margin-left:auto; background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700">Valider le rapprochement</a>
                 </div>
               </div>
@@ -3090,7 +3077,7 @@
                   </div>
                 </sc-for>
               </div>
-              </sc-if>
+                            </sc-if>
               <sc-if value="{{ tabCheques }}" hint-placeholder-val="{{ false }}">
               <div data-compta-chq="1">
 <div style="border:1px solid #d9d6cf; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px">
@@ -6091,6 +6078,20 @@ class Component extends DCLogic {
       ecritures: EC_F.map(r => ({ date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
       comptes: COMPTE_NOMS.map(c => ({ label: c, solde: eur2(soldeOf(c)) })),
       banques: COMPTE_NOMS.filter(c => !/caisse/i.test(c)).map(c => ({ label: c.toUpperCase(), solde: eur2(soldeOf(c)) })),
+      rp: (() => { const BANKS = COMPTE_NOMS.filter(c => !/caisse/i.test(c)), acc = BANKS.indexOf(st.rpCompte) > -1 ? st.rpCompte : BANKS[0], pts2 = st.pointes || {};
+        const sg = (n) => (n < 0 ? '− ' : '+ ') + fmtAmt(Math.abs(n)) + ' €';
+        const moves = ALL_EC.filter(r => anCptOf(r) === acc && ['chèque', 'chèques'].indexOf(r.reglement) === -1).map(r => ({ key: 'e' + r.id, date: r.date, libelle: r.libelle, reglement: r.reglement, amt: (r.type === 'recette' ? 1 : -1) * parseAmt(r.montant) }))
+          .concat((st.remises || []).filter(r => (r.compte || BANKS[0]) === acc).map(r => ({ key: 'r' + r.id, date: r.date, libelle: 'Remise ' + (r.manual ? r.type : 'chèques / espèces') + (r.bord ? ' · bordereau ' + r.bord : ''), reglement: 'remise', amt: r.total })))
+          .concat(VIRS.filter(v => v.de === acc || v.vers === acc).map(v => ({ key: 'v' + v.id, date: v.date, libelle: v.de === acc ? 'Virement vers ' + v.vers : 'Virement depuis ' + v.de, reglement: 'virement interne', amt: v.de === acc ? -v.montant : v.montant })))
+          .sort((x, y) => x.date < y.date ? -1 : 1);
+        const nonPt = moves.filter(m => !pts2[m.key]).reduce((t, m) => t + m.amt, 0), comptable = soldeOf(acc);
+        const releve = st.rpReleve ? parseAmt(String(st.rpReleve).replace(/\s|€/g, '')) : null, ecart = releve === null ? null : Math.round((releve - (comptable - nonPt)) * 100) / 100;
+        return { comptes: BANKS, compte: acc, setCompte: (e) => this.setState({ rpCompte: e.target.value, rpReleve: '' }), comptable: eur2(comptable), nonPointe: sg(nonPt),
+          ecartLabel: ecart === null ? '' : ecart === 0 ? 'Rapprochement équilibré : écart 0 €.' : 'Écart à expliquer : ' + sg(ecart), ecartStyle: 'font-size:14px; font-weight:700; color:' + (ecart === null ? '#5c5a64' : ecart === 0 ? '#2f5a1f' : '#c0162b'),
+          rows: moves.map(m => { const on = !!pts2[m.key]; return { date: frDate(m.date), libelle: m.libelle, reglement: m.reglement, montant: sg(m.amt), mark: on ? '✓' : '',
+            boxStyle: 'width:22px; height:22px; flex:none; margin-right:4px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ' + (on ? 'background:#2f7d3a; color:#fff; border:1px solid #2f7d3a' : 'border:1px solid #c9c7c1; background:#fff'),
+            rowStyle: 'display:flex; gap:14px; padding:12px 18px; border-top:1px solid #c9daef; font-size:14px; align-items:center; color:#17161c; background:' + (on ? '#f1f6e6' : '#eef4fb'),
+            toggle: (e) => { if (e) e.preventDefault(); this.setState(s => ({ pointes: { ...(s.pointes || {}), [m.key]: !(s.pointes || {})[m.key] } })); } }; }) }; })(),
       caisseSolde: eur2(COMPTE_NOMS.filter(c => /caisse/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
       banqueTotal: eur2(COMPTE_NOMS.filter(c => !/caisse|livret/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
       livretSolde: eur2(COMPTE_NOMS.filter(c => /livret/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
@@ -6939,8 +6940,8 @@ class Component extends DCLogic {
       ...ecfVals, ...agVals,
       isCompta: panel.kind === 'compta', notCompta: panel.kind !== 'compta' && panel.kind !== 'espace' && panel.kind !== 'emails', isTenues: panel.kind === 'tenues', isAdmCovoit: panel.kind === 'covoit', isEspace: panel.kind === 'espace',
       ...(() => { const ct = st.comptaTab === 'ecritures' ? 'depenses' : st.comptaTab; const cur = (st.ecEdit !== null && st.ecEdit !== undefined) ? (ct === 'recettes' ? 'recettes' : 'depenses') : (ct || 'recettes');
-        return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', tabCheques: cur === 'cheques', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
-          comptaTabs: [['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['cheques', 'Chèques en attente'], ['avances', 'Avances membres'], ['chiffres', 'Chiffres clés']].map(([k, label]) => ({ label,
+        return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', tabCheques: cur === 'cheques', tabComptes: cur === 'comptes', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
+          comptaTabs: [['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Remise en banque'], ['cheques', 'Chèques en attente'], ['comptes', 'Comptes bancaires'], ['avances', 'Avances membres'], ['chiffres', 'Chiffres clés']].map(([k, label]) => ({ label,
             pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: (k === 'depenses' || k === 'recettes') ? 'new' : null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
             style: 'padding:11px 18px; font-size:14.5px; font-weight:700; margin-bottom:-1px; white-space:nowrap; flex:none; border-bottom:3px solid ' + (cur === k ? '#e3106e; color:#17161c' : 'transparent; color:#8b8893') })) }; })(),
       submitted: st.submitted,
