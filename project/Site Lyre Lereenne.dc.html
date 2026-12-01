@@ -3052,7 +3052,7 @@
                     </sc-if>
                     <sc-if value="{{ compta.imp.hasIgnored }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64">{{ compta.imp.ignored }}</div></sc-if>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:12px 14px; border-top:1px solid #eceae4">
-                      <a href="#" onClick="{{ compta.imp.confirm }}" style="background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700">Importer les écritures cochées</a>
+                      <a href="#" onClick="{{ compta.imp.confirm }}" style="background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700">Valider : pointer et créer les écritures cochées</a>
                       <a href="#" onClick="{{ compta.imp.reset }}" style="border:1px solid #c9c7c1; padding:9px 18px; border-radius:999px; font-size:13.5px">Annuler</a>
                       <sc-if value="{{ compta.imp.noneOn }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; font-weight:600; color:#c0162b">Cochez au moins une écriture.</span></sc-if>
                     </div>
@@ -4656,9 +4656,10 @@ class Component extends DCLogic {
     const nz = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     const ALIAS = { 'DATE': 'DATE', 'DATE OPERATION': 'DATE', 'LIBELLE': 'LIB', 'OPERATION': 'LIB', 'INTITULE': 'LIB', 'POSTE': 'POSTE', 'CATEGORIE': 'POSTE',
       'DEBIT': 'DEBIT', 'CREDIT': 'CREDIT', 'MONTANT': 'MONTANT', 'REGLEMENT': 'REG', 'MODE': 'REG', 'MODE DE REGLEMENT': 'REG', 'COMPTE': 'COMPTE', 'PIECE': 'PIECE', 'NOTE': 'NOTE' };
-    const hi = grid.findIndex(r => r.some(c => H(c) === 'DATE') && r.some(c => ALIAS[H(c)] === 'LIB'));
+    const hi = grid.findIndex(r => r.some(c => /^DATE/.test(H(c))) && r.some(c => ALIAS[H(c)] === 'LIB' || /LIBELLE/.test(H(c))));
     if (hi < 0) return { err: 'Colonnes DATE et LIBELLÉ introuvables. Partez du modèle téléchargeable.' };
-    const head = grid[hi].map(c => ALIAS[H(c)] || null);
+    const colOf = (h) => ALIAS[h] || (/^DEBIT/.test(h) ? 'DEBIT' : /^CREDIT/.test(h) ? 'CREDIT' : /LIBELLE/.test(h) ? 'LIB' : /^DATE( OP|$)/.test(h) ? 'DATE' : /^MONTANT/.test(h) ? 'MONTANT' : null);
+    const head = []; grid[hi].forEach(c => { const k = colOf(H(c)); head.push(k && head.indexOf(k) < 0 ? k : null); });
     if (!head.includes('DEBIT') && !head.includes('CREDIT') && !head.includes('MONTANT')) return { err: 'Aucune colonne DÉBIT, CRÉDIT ou MONTANT trouvée.' };
     const ignored = grid[hi].filter((c, i) => !head[i] && String(c).trim()).map(String);
     const amt = (s) => { let t = String(s || '').replace(/[\s\u00a0\u202f€]/g, ''); if (!t) return 0; if (t.indexOf(',') > -1 && t.indexOf('.') > -1) t = t.replace(/\./g, ''); t = t.replace(',', '.'); const v = parseFloat(t); return isNaN(v) ? NaN : v; };
@@ -4668,7 +4669,7 @@ class Component extends DCLogic {
     const findIn = (v, list) => { const n = nz(v); if (!n) return ''; return list.find(x => nz(x) === n) || list.find(x => n.indexOf(nz(x)) > -1 || nz(x).indexOf(n) > -1) || ''; };
     const REG_ALIAS = { 'cheque': 'chèque', 'cheques': 'chèque', 'cb': 'carte', 'carte bancaire': 'carte', 'especes': 'espèces', 'liquide': 'espèces', 'prelevement': 'prélèvement', 'vir': 'virement' };
     const existing = new Set(ctx.ALL_EC.map(e => e.date + '|' + e.type + '|' + String(e.montant).replace(',', '.') * 1 + '|' + nz(e.libelle)));
-    const rows = [], errors = [];
+    const rows = [], errors = [], used = new Set();
     grid.slice(hi + 1).forEach((row, n) => {
       if (!row.some(c => String(c || '').trim())) return;
       const r = {}; head.forEach((k, i) => { if (k) r[k] = String(row[i] == null ? '' : row[i]).trim(); });
@@ -4684,12 +4685,14 @@ class Component extends DCLogic {
       const postes = type === 'recette' ? ctx.RECETTE_POSTES : ctx.DEPENSE_POSTES;
       const poste = findIn(r.POSTE, postes);
       const regN = nz(r.REG); const reg = REG_ALIAS[regN] || findIn(r.REG, ctx.REGLEMENTS) || (r.REG ? '' : 'virement');
-      const compte = findIn(r.COMPTE, ctx.COMPTE_NOMS) || (reg === 'espèces' ? (ctx.COMPTE_NOMS.find(c => /caisse/i.test(c)) || ctx.COMPTE_NOMS[0]) : ctx.COMPTE_NOMS[0]);
+      const compte = findIn(r.COMPTE, ctx.COMPTE_NOMS) || (reg === 'espèces' ? (ctx.COMPTE_NOMS.find(c => /caisse/i.test(c)) || ctx.COMPTE_NOMS[0]) : (ctx.rpAcc || ctx.COMPTE_NOMS[0]));
       const warns = [];
       if (!poste) warns.push(r.POSTE ? 'poste « ' + r.POSTE + ' » inconnu' : 'poste vide');
       if (!reg) warns.push('règlement « ' + r.REG + ' » inconnu');
-      const dup = existing.has(d + '|' + type + '|' + m + '|' + nz(r.LIB));
-      rows.push({ line: hi + n + 2, type, date: d, montant: String(m).replace('.', ','), m, libelle: r.LIB, poste: poste || 'À affecter', reglement: reg || 'virement', compte, piece: r.PIECE || '', note: r.NOTE || '', fichier: '', warn: warns.join(' · '), dup });
+      const sgnd = (type === 'recette' ? 1 : -1) * m, dd = (a, b) => Math.abs((new Date(a) - new Date(b)) / 86400000);
+      const match = (ctx.rpMoves || []).filter(mv => !used.has(mv.key) && Math.abs(mv.amt - sgnd) < 0.01 && dd(mv.date, d) <= 10).sort((a, b) => dd(a.date, d) - dd(b.date, d))[0] || null; if (match) used.add(match.key);
+      const dup = !!match || existing.has(d + '|' + type + '|' + m + '|' + nz(r.LIB));
+      rows.push({ line: hi + n + 2, type, date: d, montant: String(m).replace('.', ','), m, libelle: r.LIB, poste: poste || 'À affecter', reglement: reg || 'virement', compte, piece: r.PIECE || '', note: r.NOTE || '', fichier: '', warn: warns.join(' · '), dup, match });
     });
     if (!rows.length) return { err: 'Aucune écriture exploitable dans ce fichier.', errors };
     const sel = {}; rows.forEach((x, i) => { sel[i] = !x.dup; });
@@ -4706,7 +4709,7 @@ class Component extends DCLogic {
         .catch(() => set({ busy: false, err: "Impossible de lire ce fichier. Dans Excel, faites « Enregistrer sous » au format CSV, puis recommencez." })); };
     const picked = rows.filter((x, i) => sel[i]);
     const tR = picked.filter(x => x.type === 'recette').reduce((a, x) => a + x.m, 0), tD = picked.filter(x => x.type !== 'recette').reduce((a, x) => a + x.m, 0);
-    const nDup = rows.filter(x => x.dup).length, nWarn = rows.filter(x => x.warn).length;
+    const nDup = rows.filter(x => x.dup).length, nWarn = rows.filter(x => x.warn && !x.dup).length, nMatch = rows.filter(x => x.match).length;
     const allOn = rows.length > 0 && picked.length === rows.length;
     const frD = (iso) => iso.split('-').reverse().join('/');
     return {
@@ -4723,18 +4726,19 @@ class Component extends DCLogic {
         dateFr: frD(x.date), amount: (x.type === 'recette' ? '+ ' : '− ') + ctx.fmtAmt(x.m) + ' €',
         amtStyle: 'font-weight:700; white-space:nowrap; text-align:right; color:' + (x.type === 'recette' ? '#2f7d3a' : '#c0162b'),
         rowStyle: 'display:grid; grid-template-columns:28px 92px minmax(0,1.6fr) minmax(0,1fr) 100px 96px; gap:10px; align-items:center; padding:10px 14px; border-top:1px solid #eceae4; font-size:13.5px; cursor:pointer; ' + (sel[i] ? '' : 'opacity:0.45'),
-        hasFlag: !!(x.warn || x.dup), flag: x.dup ? 'déjà en comptabilité' : x.warn,
-        flagStyle: 'display:inline-block; margin-top:3px; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; ' + (x.dup ? 'background:#f1efe9; color:#5c5a64' : 'background:#ffe9a8; color:#6b5200') })),
+        hasFlag: true, flag: x.match ? '✓ déjà en comptabilité : ' + x.match.libelle + ' (' + frD(x.match.date) + ')' : x.dup ? 'déjà en comptabilité' : 'nouvelle écriture à créer' + (x.warn ? ' · ' + x.warn : ''),
+        flagStyle: 'display:inline-block; margin-top:3px; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; ' + (x.match ? 'background:#e7f0c9; color:#2f5a1f' : x.dup ? 'background:#f1efe9; color:#5c5a64' : 'background:#ffe9a8; color:#6b5200') })),
       allOn, toggleAll: () => { const v = !allOn, s2 = {}; rows.forEach((x, i) => { s2[i] = v; }); set({ sel: s2, done: '' }); },
       summary: picked.length + ' écriture' + (picked.length > 1 ? 's' : '') + ' cochée' + (picked.length > 1 ? 's' : '') + ' sur ' + rows.length + ' · recettes ' + ctx.fmtAmt(tR) + ' € · dépenses ' + ctx.fmtAmt(tD) + ' €',
-      notes: [nDup ? nDup + ' déjà présente' + (nDup > 1 ? 's' : '') + ' en comptabilité, décochée' + (nDup > 1 ? 's' : '') + ' par défaut' : '', nWarn ? nWarn + ' à vérifier (poste « À affecter » à corriger après import)' : ''].filter(Boolean).join(' · '),
+      notes: [nMatch ? nMatch + ' ligne' + (nMatch > 1 ? 's' : '') + ' du relevé retrouvée' + (nMatch > 1 ? 's' : '') + ' en comptabilité (' + (ctx.rpAcc || 'compte') + ') : ' + (nMatch > 1 ? 'elles seront pointées' : 'elle sera pointée') + ' au rapprochement' : '', (nDup - nMatch) > 0 ? (nDup - nMatch) + ' déjà présente' + (nDup - nMatch > 1 ? 's' : '') + ' en comptabilité, décochée' + (nDup - nMatch > 1 ? 's' : '') + ' par défaut' : '', (rows.length - nDup) ? (rows.length - nDup) + ' absente' + (rows.length - nDup > 1 ? 's' : '') + ' de la comptabilité : écriture' + (rows.length - nDup > 1 ? 's préparées et cochées' : ' préparée et cochée') : '', nWarn ? nWarn + ' à vérifier (poste « À affecter » à corriger après import)' : ''].filter(Boolean).join(' · '),
       hasErrors: (I.errors || []).length > 0, errors: (I.errors || []).slice(0, 6), errorsMore: (I.errors || []).length > 6 ? 'et ' + ((I.errors || []).length - 6) + ' autres lignes ignorées' : '',
       hasIgnored: (I.ignored || []).length > 0, ignored: 'Colonnes non reconnues, ignorées : ' + (I.ignored || []).join(', '),
-      noneOn: picked.length === 0,
-      confirm: (e) => { if (e) e.preventDefault(); if (!picked.length) return;
+      noneOn: picked.length === 0 && !rows.some(x => x.match),
+      confirm: (e) => { if (e) e.preventDefault(); if (!picked.length && !rows.some(x => x.match)) return;
         const yr = new Date().getFullYear(); let n = ctx.ALL_EC.length; const t0 = Date.now();
-        const add = picked.map((x, k) => { n++; const { line, m, warn, dup, ...ec } = x; return { ...ec, piece: ec.piece || 'P-' + yr + '-' + String(n).padStart(3, '0'), id: 'ecimp' + t0 + '-' + k }; });
-        this.setState(s => ({ ecExtra: (s.ecExtra || []).concat(add), ecImp: { done: add.length + ' écriture' + (add.length > 1 ? 's' : '') + ' importée' + (add.length > 1 ? 's' : '') + ' depuis ' + I.fileName + '.' } })); },
+        const add = picked.map((x, k) => { n++; const { line, m, warn, dup, match, ...ec } = x; return { ...ec, piece: ec.piece || 'P-' + yr + '-' + String(n).padStart(3, '0'), id: 'ecimp' + t0 + '-' + k }; });
+        const pt = {}; rows.forEach(x => { if (x.match) pt[x.match.key] = true; }); add.forEach(x => { pt['e' + x.id] = true; }); const nP = rows.filter(x => x.match).length;
+        this.setState(s => ({ ecExtra: (s.ecExtra || []).concat(add), pointes: { ...(s.pointes || {}), ...pt }, ecImp: { done: add.length + ' écriture' + (add.length > 1 ? 's' : '') + ' créée' + (add.length > 1 ? 's' : '') + ' depuis ' + I.fileName + (nP ? ', ' + nP + ' opération' + (nP > 1 ? 's' : '') + ' déjà en comptabilité pointée' + (nP > 1 ? 's' : '') : '') + '. Vérifiez le rapprochement ci-dessus.' } })); },
       reset: (e) => { if (e) e.preventDefault(); this.setState({ ecImp: null }); },
       isDone: !!I.done, done: I.done || ''
     };
@@ -6061,6 +6065,11 @@ class Component extends DCLogic {
       ecfOn: !!(ecf.q || ecf.type || ecf.poste || ecf.regl),
       ecfReset: (ev) => { if (ev) ev.preventDefault(); this.setState({ ecf: null }); }
     };
+    const BANKS_ = COMPTE_NOMS.filter(c => !/caisse/i.test(c)), rpAcc = BANKS_.indexOf(st.rpCompte) > -1 ? st.rpCompte : BANKS_[0];
+    const rpMovesOf = (acc) => ALL_EC.filter(r => anCptOf(r) === acc && ['chèque', 'chèques'].indexOf(r.reglement) === -1).map(r => ({ key: 'e' + r.id, date: r.date, libelle: r.libelle, reglement: r.reglement, amt: (r.type === 'recette' ? 1 : -1) * parseAmt(r.montant) }))
+      .concat((st.remises || []).filter(r => (r.compte || BANKS_[0]) === acc).map(r => ({ key: 'r' + r.id, date: r.date, libelle: 'Remise ' + (r.manual ? r.type : 'chèques / espèces') + (r.bord ? ' · bordereau ' + r.bord : ''), reglement: 'remise', amt: r.total })))
+      .concat(VIRS.filter(v => v.de === acc || v.vers === acc).map(v => ({ key: 'v' + v.id, date: v.date, libelle: v.de === acc ? 'Virement vers ' + v.vers : 'Virement depuis ' + v.de, reglement: 'virement interne', amt: v.de === acc ? -v.montant : v.montant })))
+      .sort((x, y) => x.date < y.date ? -1 : 1);
     const compta = {
       exOptions: exList.map(y => ({ v: String(y), t: 'Exercice ' + y + '–' + (y + 1) })), exValue: String(exSel),
       exSet: (ev) => this.setState({ exSel: ev.target.value }),
@@ -6078,12 +6087,9 @@ class Component extends DCLogic {
       ecritures: EC_F.map(r => ({ date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
       comptes: COMPTE_NOMS.map(c => ({ label: c, solde: eur2(soldeOf(c)) })),
       banques: COMPTE_NOMS.filter(c => !/caisse/i.test(c)).map(c => ({ label: c.toUpperCase(), solde: eur2(soldeOf(c)) })),
-      rp: (() => { const BANKS = COMPTE_NOMS.filter(c => !/caisse/i.test(c)), acc = BANKS.indexOf(st.rpCompte) > -1 ? st.rpCompte : BANKS[0], pts2 = st.pointes || {};
+      rp: (() => { const BANKS = BANKS_, acc = rpAcc, pts2 = st.pointes || {};
         const sg = (n) => (n < 0 ? '− ' : '+ ') + fmtAmt(Math.abs(n)) + ' €';
-        const moves = ALL_EC.filter(r => anCptOf(r) === acc && ['chèque', 'chèques'].indexOf(r.reglement) === -1).map(r => ({ key: 'e' + r.id, date: r.date, libelle: r.libelle, reglement: r.reglement, amt: (r.type === 'recette' ? 1 : -1) * parseAmt(r.montant) }))
-          .concat((st.remises || []).filter(r => (r.compte || BANKS[0]) === acc).map(r => ({ key: 'r' + r.id, date: r.date, libelle: 'Remise ' + (r.manual ? r.type : 'chèques / espèces') + (r.bord ? ' · bordereau ' + r.bord : ''), reglement: 'remise', amt: r.total })))
-          .concat(VIRS.filter(v => v.de === acc || v.vers === acc).map(v => ({ key: 'v' + v.id, date: v.date, libelle: v.de === acc ? 'Virement vers ' + v.vers : 'Virement depuis ' + v.de, reglement: 'virement interne', amt: v.de === acc ? -v.montant : v.montant })))
-          .sort((x, y) => x.date < y.date ? -1 : 1);
+        const moves = rpMovesOf(acc);
         const nonPt = moves.filter(m => !pts2[m.key]).reduce((t, m) => t + m.amt, 0), comptable = soldeOf(acc);
         const releve = st.rpReleve ? parseAmt(String(st.rpReleve).replace(/\s|€/g, '')) : null, ecart = releve === null ? null : Math.round((releve - (comptable - nonPt)) * 100) / 100;
         return { comptes: BANKS, compte: acc, setCompte: (e) => this.setState({ rpCompte: e.target.value, rpReleve: '' }), comptable: eur2(comptable), nonPointe: sg(nonPt),
@@ -6112,7 +6118,7 @@ class Component extends DCLogic {
       duCount: AVANCES.filter((a, i) => !gone('avances', i)).filter((a, i) => ((st.avEdits || {})[i] ? st.avEdits[i].statut : a[4]) !== 'remboursé').length + ' notes de frais en attente',
       modele: { columns: MODELE.columns, rows: MODELE.rows },
       dlModele: csv('modele-import-ecritures.csv', MODELE.columns, MODELE.rows),
-      imp: this.ecImpVals({ ALL_EC, RECETTE_POSTES, DEPENSE_POSTES, REGLEMENTS, COMPTE_NOMS, fmtAmt }),
+      imp: this.ecImpVals({ ALL_EC, RECETTE_POSTES, DEPENSE_POSTES, REGLEMENTS, COMPTE_NOMS, fmtAmt, rpAcc, rpMoves: rpMovesOf(rpAcc), pointes: st.pointes || {} }),
       dlEcritures: csv('ecritures-2026-2027.csv', ['DATE', 'LIBELLÉ', 'POSTE', 'DÉBIT', 'CRÉDIT', 'RÈGLEMENT', 'COMPTE', 'NOTE'], ALL_EC.map(r => [frDate(r.date), r.libelle, r.poste, r.type !== 'recette' ? r.montant : '', r.type === 'recette' ? r.montant : '', r.reglement, r.compte, r.note])),
       dlAvances: csv('avances-membres-2026-2027.csv', ['MEMBRE', 'OBJET', 'DATE', 'MONTANT', 'STATUT', 'SUIVI'], AVANCES),
       dlBilan: csv('bilan-2026-2027.csv', ['TYPE', 'POSTE', 'RÉALISÉ', 'BUDGET'],
