@@ -2184,6 +2184,84 @@
         </div>
       </sc-if>
 
+          <!-- instruments : stock, prêts, retours -->
+          <sc-if value="{{ isInstrPanel }}" hint-placeholder-val="{{ false }}">
+            <div data-inpanel="1" style="display:flex; flex-direction:column; gap:16px">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr)); gap:10px">
+                <sc-for list="{{ inTiles }}" as="k" hint-placeholder-count="5">
+                  <a href="#" onClick="{{ k.pick }}" style="{{ k.style }}"><span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em; opacity:0.8">{{ k.l }}</span><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:26px; line-height:1.1">{{ k.v }}</span><span style="font-size:12px; opacity:0.85">{{ k.sub }}</span></a>
+                </sc-for>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+                <sc-for list="{{ inTabs }}" as="t" hint-placeholder-count="4"><a href="#" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }} <span style="opacity:0.65; font-weight:500">{{ t.count }}</span></a></sc-for>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+                <label style="flex:2 1 220px; display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">RECHERCHE</span><input type="search" value="{{ inQ }}" onChange="{{ setInQ }}" placeholder="Instrument, n° d'inventaire, emprunteur…" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif; background:#fff"></label>
+                <label style="flex:1 1 150px; display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">FAMILLE</span><select value="{{ inFam }}" onChange="{{ setInFam }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ inFamOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></label>
+              </div>
+              <sc-if value="{{ inShowList }}" hint-placeholder-val="{{ true }}">
+                <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
+                  <div style="padding:10px 16px; background:#f1efe9; font-size:13px; color:#4a4853; line-height:1.45">{{ inListHint }}</div>
+                  <sc-for list="{{ inList }}" as="r" hint-placeholder-count="4">
+                    <div data-inrow="1" style="border-top:1px solid #eceae4; padding:12px 16px; display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; cursor:pointer" onClick="{{ r.open }}" title="Cliquer pour ouvrir la fiche" style-hover="background:#fdf6d8">
+                      <div style="flex:2 1 220px; min-width:0"><div style="font-weight:800; font-size:15px">{{ r.titre }}</div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#6d6b74; margin-top:3px">{{ r.meta }}</div></div>
+                      <div style="flex:0 0 auto; display:flex; gap:6px; flex-wrap:wrap"><span style="{{ r.statStyle }}">{{ r.stat }}</span><span style="{{ r.etatStyle }}">{{ r.etat }}</span></div>
+                      <div style="flex:2 1 220px; min-width:0; font-size:13.5px; line-height:1.45"><b>{{ r.who }}</b><sc-if value="{{ r.hasWhen }}" hint-placeholder-val="{{ false }}"><span style="display:block; {{ r.whenStyle }}">{{ r.when }}</span></sc-if><sc-if value="{{ r.hasChecks }}" hint-placeholder-val="{{ false }}"><span style="display:block; font-size:12.5px; color:#4a4853">{{ r.checks }}</span></sc-if></div>
+                      <div style="flex:0 0 auto; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end" onClick="{{ r.stop }}">
+                        <sc-if value="{{ r.canLend }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ r.lend }}" style="background:#ffe14d; color:#17161c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Prêter</a></sc-if>
+                        <sc-if value="{{ r.canBack }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ r.back }}" style="background:#17161c; color:#fff; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Retour</a><a href="#" onClick="{{ r.editLoan }}" style="background:#fff; border:1.5px solid #17161c; color:#17161c; padding:6px 13px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Modifier le prêt</a></sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ inEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">{{ inEmptyMsg }}</div></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ inShowHist }}" hint-placeholder-val="{{ false }}">
+                <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
+                  <div style="padding:10px 16px; background:#f1efe9; font-size:13px; color:#4a4853; line-height:1.45">Prêts terminés, du plus récent au plus ancien. Une ligne s'ajoute à chaque retour enregistré.</div>
+                  <sc-for list="{{ inHist }}" as="h" hint-placeholder-count="2">
+                    <div style="border-top:1px solid #eceae4; padding:11px 16px; display:flex; gap:8px 16px; flex-wrap:wrap; align-items:center; font-size:14px">
+                      <span style="flex:2 1 220px; min-width:0"><b>{{ h.inst }}</b> <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#6d6b74">{{ h.inv }}</span><br>Prêté à <b>{{ h.qui }}</b> · du {{ h.du }} au {{ h.au }}</span>
+                      <span style="flex:1 1 160px; font-size:13px; color:#4a4853">{{ h.etat }}<sc-if value="{{ h.hasNote }}" hint-placeholder-val="{{ false }}"> · {{ h.note }}</sc-if></span>
+                      <a href="#" onClick="{{ h.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b">Retirer</a>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ inHistEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:18px 16px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun prêt terminé pour l'instant.</div></sc-if>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ inModal.show }}" hint-placeholder-val="{{ false }}">
+              <div data-inmodal="1" style="position:fixed; inset:0; z-index:210; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:28px 12px; overflow:auto">
+                <div style="background:#fff; width:100%; max-width:680px; border:1px solid #17161c; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:14px; box-shadow:0 24px 60px rgba(23,22,28,0.3)">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px">{{ inModal.title }}</div><a href="#" onClick="{{ inModal.close }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
+                  <sc-if value="{{ inModal.hasSub }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#4a4853; line-height:1.5; background:#f5f4f1; border-radius:10px; padding:10px 12px">{{ inModal.sub }}</div></sc-if>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:12px">
+                    <sc-for list="{{ inModal.fields }}" as="f" hint-placeholder-count="6">
+                      <div style="{{ f.wrap }}">
+                        <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ f.label }}</span><input type="{{ f.type }}" list="{{ f.list }}" value="{{ f.value }}" onChange="{{ f.set }}" placeholder="{{ f.ph }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif; background:#fff"></label></sc-if>
+                        <sc-if value="{{ f.isSel }}" hint-placeholder-val="{{ false }}"><label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ f.label }}</span><select value="{{ f.value }}" onChange="{{ f.set }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select></label></sc-if>
+                        <sc-if value="{{ f.isCheck }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ f.toggle }}" style="display:flex; align-items:center; gap:10px; min-height:44px; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:0 13px; font-size:14.5px; font-weight:600; color:#17161c; background:#fff"><span style="{{ f.box }}">{{ f.mark }}</span>{{ f.label }}</a></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <datalist id="in-personnes"><sc-for list="{{ inPeople }}" as="pp" hint-placeholder-count="3"><option value="{{ pp }}"></option></sc-for></datalist>
+                  <sc-if value="{{ inModal.hasErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; font-weight:600; color:#c0162b">{{ inModal.err }}</div></sc-if>
+                  <sc-if value="{{ inModal.hasHist }}" hint-placeholder-val="{{ false }}">
+                    <div style="border-top:1px solid #eceae4; padding-top:12px; display:flex; flex-direction:column; gap:6px">
+                      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">PRÊTS DE CET INSTRUMENT</div>
+                      <sc-for list="{{ inModal.hist }}" as="h" hint-placeholder-count="2"><div style="font-size:13.5px; line-height:1.45">{{ h }}</div></sc-for>
+                    </div>
+                  </sc-if>
+                  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; border-top:1px solid #eceae4; padding-top:14px">
+                    <a href="#" onClick="{{ inModal.save }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">{{ inModal.saveLabel }}</a>
+                    <a href="#" onClick="{{ inModal.close }}" style="border:1px solid #c9c7c1; padding:10px 20px; border-radius:999px; font-size:13.5px; color:#17161c">Annuler</a>
+                    <sc-if value="{{ inModal.canDel }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ inModal.del }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; border:1px solid #efc2c8; padding:9px 16px; border-radius:999px">Supprimer l'instrument</a></sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+
           <!-- tenues -->
           <sc-if value="{{ isTenues }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:16px">
@@ -3863,8 +3941,8 @@ const PANELS = {
     ] },
   tenues: { label: 'Tenues', title: 'Tenues', hint: 'Tenues confiées aux membres, par modèle et par taille.', action: '', kind: 'tenues' },
   covoit: { label: 'Covoiturage', title: 'Covoiturage', hint: 'Proposez ou cherchez une place pour un concert ou une répétition. Les membres voient les mêmes annonces.', action: '', kind: 'covoit' },
-  instruments: { label: "Prêt d'instruments", title: "Prêt d'instruments", hint: "Parc de l'association et instruments sortis.", action: '+ Nouveau prêt', kind: 'table',
-    columns: ['INSTRUMENT', 'N° INVENTAIRE', 'ÉTAT', 'PRÊTÉ À', 'DATE', 'CONTRAT DE PRÊT', 'CHÈQUE DE CAUTION', 'ASSURANCE'],
+  instruments: { label: "Prêt d'instruments", title: "Prêt d'instruments", hint: "Stock des instruments de l'association, prêts en cours, retours et historique.", action: '+ Nouvel instrument', kind: 'instruments',
+    columns: ['INSTRUMENT', 'N° INVENTAIRE', 'ÉTAT', 'PRÊTÉ À', 'DATE', 'CONTRAT DE PRÊT', 'CHÈQUE DE CAUTION', 'ASSURANCE', 'FAMILLE', 'MARQUE / MODÈLE', 'N° DE SÉRIE', 'STATUT', 'EMPLACEMENT', 'VALEUR', 'ACHAT', 'RETOUR PRÉVU', 'CAUTION', 'NOTES', 'PRÊT NOTE'],
     rows: [
       ['Clarinette Buffet', 'INV-014', 'bon', '', ''],
       ['Trombone Yamaha', 'INV-021', 'à réviser', '', ''],
@@ -6982,6 +7060,98 @@ class Component extends DCLogic {
           this.setState({ directMsg: '' }); this.setState(s => ({ mailLog: [logE].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) })); const ph = st.mailPhotos || []; (ph.length ? copyMailHtml(st.mailBody || '', ph).then(ok => this.setState({ sigCopied: ok, photosCopied: ok })) : copySignature().then(ok => this.setState({ sigCopied: ok, photosCopied: false }))); window.location.href = (t.bcc ? 'mailto:?bcc=' + encodeURIComponent(t.email) + '&subject=' : 'mailto:' + encodeURIComponent(t.email) + '?subject=') + encodeURIComponent(st.mailSubj || '') + '&body=' + encodeURIComponent((st.mailBody || '') + sigTxt()); if (t.espItem) { const ep = this.state.esp || ESP_DEFAULT; const nx = { ...ep, items: (ep.items || []).map(i => i.id === t.espItem ? { ...i, mailedAt: new Date().toISOString(), mailedCount: t.count || 0 } : i) }; storeEsp(nx); this.setState({ esp: nx, mailSent: true }); } else this.setState({ mailSent: true }); },
       ...editVals, ...galVals, ...tarifVals, ...ecVals, ...remVals, ...rowVals,
       adminIdV: adminId, adminOpts: sections.map(x => ({ v: x.id, t: x.label })), adminPick: (e) => { const v = e.target.value; this.setState({ rowEdit: null, rowDraft: null, rowHover: null, admin: v }); window.scrollTo(0, 0); },
+      ...(() => { // Prêt d'instruments : stock, prêts en cours, retours, historique
+        if (panel.kind !== 'instruments') return { isInstrPanel: false, inModal: { show: false } };
+        const IC = PANELS.instruments.columns, ix = (n) => IC.indexOf(n);
+        const nz = (x) => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+        const fmtD = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(v || ''); };
+        const isoD = (v) => { const s = String(v || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
+        const today = new Date().toISOString().slice(0, 10);
+        const finSaison = (() => { const t = new Date(); return (t.getMonth() >= 6 ? t.getFullYear() + 1 : t.getFullYear()) + '-06-30'; })();
+        const guessFam = (n) => { const s = nz(n); return /clarin|flute|saxo|hautbois|basson|piccolo/.test(s) ? 'Bois' : /trompet|trombon|tuba|cor\b|cornet|euphon|bugle|baryton|soubas/.test(s) ? 'Cuivres' : /caisse|batter|timbal|xylo|vibra|percu|cymbal|grosse|glock|tambour/.test(s) ? 'Percussions' : /violon|alto\b|violoncel|contrebas|guitar|harpe/.test(s) ? 'Cordes' : /piano|clavier|synth|orgue/.test(s) ? 'Claviers' : ''; };
+        const famOf = (c) => c[ix('FAMILLE')] || guessFam(c[0]) || 'Autre';
+        const chez = (c) => /atelier|luthier|r[ée]par/i.test(c[ix('PRÊTÉ À')] || ''), statOf = (c) => String(c[ix('PRÊTÉ À')] || '').trim() ? (chez(c) ? 'En réparation' : 'Prêté') : (c[ix('STATUT')] || (/hors/i.test(c[ix('ÉTAT')] || '') ? 'Hors service' : /répar/i.test(c[ix('ÉTAT')] || '') ? 'En réparation' : 'Disponible'));
+        const STAT_STY = { 'Disponible': 'background:#e7f0c9; color:#2f5a1f', 'Prêté': 'background:#cdd9f5; color:#1f3a6b', 'Réservé': 'background:#ffe9a8; color:#6b5200', 'En réparation': 'background:#fde3c8; color:#7a3d00', 'Hors service': 'background:#f7dde0; color:#8f1d2c' };
+        const badge = (sty) => (sty || 'background:#f1efe9; color:#4a4853') + '; display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap';
+        const rows = srcRows('instruments').filter(r => !gone('instruments', r.id)).map(r => ({ id: r.id, c: IC.map((x, j) => r.cells[j] != null ? String(r.cells[j]) : '') }));
+        const late = (c) => statOf(c) === 'Prêté' && isoD(c[ix('RETOUR PRÉVU')]) && isoD(c[ix('RETOUR PRÉVU')]) < today;
+        const tab = st.inTab || 'stock', q = nz(st.inQ), fam = st.inFam || '';
+        const cnt = { all: rows.length, dispo: rows.filter(r => ['Disponible', 'Réservé'].indexOf(statOf(r.c)) > -1).length, prets: rows.filter(r => statOf(r.c) === 'Prêté').length, late: rows.filter(r => late(r.c)).length, atelier: rows.filter(r => ['En réparation', 'Hors service'].indexOf(statOf(r.c)) > -1).length };
+        const H = (Array.isArray(st.pretHist) ? st.pretHist : []);
+        const go = (t) => (e) => { if (e) e.preventDefault(); this.setState({ inTab: t }); };
+        const tileSty = (on, bg) => 'display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-radius:14px; text-decoration:none; color:#17161c; border:1.5px solid ' + (on ? '#17161c' : '#e3e1db') + '; background:' + bg;
+        const inTiles = [['stock', 'AU PARC', cnt.all, cnt.all > 1 ? 'instruments' : 'instrument', '#fff'], ['dispo', 'À PRÊTER', cnt.dispo, 'disponibles', '#e7f0c9'], ['prets', 'PRÊTÉS', cnt.prets, 'prêts en cours', '#cdd9f5'], ['retard', 'EN RETARD', cnt.late, 'retour dépassé', cnt.late ? '#f7dde0' : '#fff'], ['atelier', 'ATELIER', cnt.atelier, 'réparation, hors service', '#fde3c8']]
+          .map(([k, l, v, sub, bg]) => ({ l, v: String(v), sub, pick: go(k), style: tileSty(tab === k, bg) }));
+        const tabSty = (on) => 'padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; text-decoration:none; ' + (on ? 'background:#17161c; color:#fff' : 'background:#fff; color:#17161c; border:1px solid #d9d6cf');
+        const inTabs = [['stock', 'Tout le stock', cnt.all], ['dispo', 'À prêter', cnt.dispo], ['prets', 'Prêts en cours', cnt.prets], ['atelier', 'Réparation / hors service', cnt.atelier], ['hist', 'Historique', H.length]].map(([k, label, n]) => ({ label, count: String(n), pick: go(k), style: tabSty(tab === k || (k === 'prets' && tab === 'retard')) }));
+        const passTab = (c) => tab === 'stock' ? true : tab === 'dispo' ? ['Disponible', 'Réservé'].indexOf(statOf(c)) > -1 : tab === 'prets' ? statOf(c) === 'Prêté' : tab === 'retard' ? late(c) : tab === 'atelier' ? ['En réparation', 'Hors service'].indexOf(statOf(c)) > -1 : false;
+        const list = rows.filter(r => passTab(r.c) && (!fam || famOf(r.c) === fam) && (!q || nz(r.c.join(' ')).indexOf(q) > -1))
+          .sort((a, b) => (tab === 'prets' || tab === 'retard') ? (isoD(a.c[ix('RETOUR PRÉVU')]) || '9').localeCompare(isoD(b.c[ix('RETOUR PRÉVU')]) || '9') : (famOf(a.c) + ' ' + a.c[0]).localeCompare(famOf(b.c) + ' ' + b.c[0], 'fr', { sensitivity: 'base' }));
+        const people = (() => { const s = new Set(); ['membres', 'eleves', 'harmonie', 'chorale'].forEach(k => { const pc = PANELS[k].columns; srcRows(k).forEach(r => { const n = [r.cells[pc.indexOf('PRÉNOM')], r.cells[pc.indexOf('NOM')]].filter(Boolean).join(' ').trim(); if (n) s.add(n); }); }); return Array.from(s).sort((a, b) => a.localeCompare(b, 'fr')); })();
+        const put = (id, cells) => this.setState(s => id === 'new' ? { tableExtra: { ...(s.tableExtra || {}), instruments: ((s.tableExtra || {}).instruments || []).concat([{ id: 't' + Date.now(), cells }]) } } : { tableEdits: { ...(s.tableEdits || {}), instruments: { ...((s.tableEdits || {}).instruments || {}), [id]: cells } } });
+        const cellsOf = (id) => (rows.find(r => String(r.id) === String(id)) || { c: IC.map(() => '') }).c.slice();
+        const nextInv = () => { let mx = 0; rows.forEach(r => { const m = /(\d+)\s*$/.exec(r.c[ix('N° INVENTAIRE')] || ''); if (m) mx = Math.max(mx, +m[1]); }); return 'INV-' + String(mx + 1).padStart(3, '0'); };
+        const openM = (mode, id) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } const c = id === 'new' ? IC.map(() => '') : cellsOf(id), d = {}; IC.forEach((n, j) => { d[n] = c[j]; });
+          if (mode === 'fiche') { if (id === 'new') { d['N° INVENTAIRE'] = nextInv(); d['ÉTAT'] = 'Bon'; d['STATUT'] = 'Disponible'; } d['FAMILLE'] = d['FAMILLE'] || (id === 'new' ? '' : famOf(c)); d['ACHAT'] = isoD(d['ACHAT']); }
+          if (mode === 'pret') { d['DATE'] = isoD(d['DATE']) || today; d['RETOUR PRÉVU'] = isoD(d['RETOUR PRÉVU']) || finSaison; }
+          if (mode === 'retour') { d._date = today; d._etat = 'Bon'; d._caution = d['CHÈQUE DE CAUTION'] === 'oui' ? 'oui' : ''; d._note = ''; }
+          this.setState({ inM: { mode, id, d, err: '', edit: mode === 'pret' && !!String(c[ix('PRÊTÉ À')] || '').trim() } }); };
+        const histOf = (c) => H.filter(h => (c[ix('N° INVENTAIRE')] && h.inv === c[ix('N° INVENTAIRE')]) || (!h.inv && nz(h.inst) === nz(c[0])));
+        const inList = list.map(r => { const c = r.c, s = statOf(c), lt = late(c), out = !!String(c[ix('PRÊTÉ À')] || '').trim(), lent = s === 'Prêté', ret = isoD(c[ix('RETOUR PRÉVU')]);
+          const days = lt ? Math.round((new Date(today) - new Date(ret)) / 86400000) : 0;
+          return { titre: c[0] + (c[ix('MARQUE / MODÈLE')] ? ' · ' + c[ix('MARQUE / MODÈLE')] : ''), meta: [c[ix('N° INVENTAIRE')] || 'sans n° d’inventaire', famOf(c), c[ix('N° DE SÉRIE')] ? 'série ' + c[ix('N° DE SÉRIE')] : ''].filter(Boolean).join(' · '),
+            stat: lt ? 'En retard' : s, statStyle: badge(lt ? STAT_STY['Hors service'] : STAT_STY[s]), etat: 'État : ' + (c[ix('ÉTAT')] || '—'), etatStyle: badge(/r[ée]vis|mauvais|répar|hors/i.test(c[ix('ÉTAT')] || '') ? 'background:#fde3c8; color:#7a3d00' : ''),
+            who: out ? (lent ? 'Prêté à ' : 'Chez ') + c[ix('PRÊTÉ À')] : (c[ix('EMPLACEMENT')] ? 'Rangé : ' + c[ix('EMPLACEMENT')] : (s === 'Disponible' ? 'Disponible au local' : '')),
+            hasWhen: out, when: out ? (c[ix('DATE')] ? 'depuis le ' + fmtD(c[ix('DATE')]) : 'date de départ non notée') + ' · retour prévu ' + (ret ? fmtD(ret) : 'non fixé') + (lt ? ' · en retard de ' + days + ' jour' + (days > 1 ? 's' : '') : '') : '', whenStyle: lt ? 'color:#c0162b; font-weight:700' : 'color:#4a4853',
+            hasChecks: lent, checks: lent ? [(c[ix('CONTRAT DE PRÊT')] === 'oui' ? '✓' : '✗') + ' contrat', (c[ix('CHÈQUE DE CAUTION')] === 'oui' ? '✓' : '✗') + ' caution' + (c[ix('CAUTION')] ? ' ' + c[ix('CAUTION')] + ' €' : ''), (c[ix('ASSURANCE')] === 'oui' ? '✓' : '✗') + ' assurance'].join(' · ') : '',
+            canLend: s === 'Disponible' || s === 'Réservé', canBack: out, lend: openM('pret', r.id), back: openM('retour', r.id), editLoan: openM('pret', r.id), open: openM('fiche', r.id), stop: (e) => e.stopPropagation() }; });
+        const M = st.inM, FAMS = ['Bois', 'Cuivres', 'Percussions', 'Cordes', 'Claviers', 'Autre'], ETATS = ['Très bon', 'Bon', 'Moyen', 'À réviser', 'Mauvais'], STATS = ['Disponible', 'Réservé', 'En réparation', 'Hors service'];
+        const inModal = (() => { if (!M) return { show: false };
+          const d = M.d || {}, upd = (k, v) => this.setState(s => ({ inM: { ...s.inM, err: '', d: { ...(s.inM.d || {}), [k]: v } } }));
+          const close = (e) => { if (e) e.preventDefault(); this.setState({ inM: null }); };
+          const withCur = (opts, v) => v && opts.indexOf(v) < 0 ? opts.concat([v]) : opts;
+          const fld = (k, label, kind, o) => { o = o || {}; const v = d[k] || ''; return { label, isText: !kind || kind === 'date' || kind === 'num', type: kind === 'date' ? 'date' : 'text', list: o.list || '', ph: o.ph || '', isSel: kind === 'sel', isCheck: kind === 'chk', opts: kind === 'sel' ? withCur(o.opts, v) : [],
+            value: v, set: (e) => upd(k, kind === 'num' ? e.target.value.replace(/[^\d,.]/g, '') : e.target.value), wrap: o.wide ? 'grid-column:1 / -1' : '',
+            toggle: (e) => { if (e) e.preventDefault(); upd(k, v === 'oui' ? '' : 'oui'); }, mark: v === 'oui' ? '✓' : '', box: 'width:22px; height:22px; flex:none; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ' + (v === 'oui' ? 'background:#2f7d3a; color:#fff; border:1.5px solid #2f7d3a' : 'background:#fff; border:1.5px solid #c9c7c1') }; };
+          const cur = M.id === 'new' ? IC.map(() => '') : cellsOf(M.id), nom = cur[0] || d['INSTRUMENT'] || 'Instrument';
+          const err = (m) => this.setState(s => ({ inM: { ...s.inM, err: m } }));
+          const base = { show: true, close, err: M.err || '', hasErr: !!M.err, canDel: false, hasHist: false, hist: [], hasSub: false, sub: '' };
+          if (M.mode === 'fiche') { const lent = !!String(cur[ix('PRÊTÉ À')] || '').trim(), hs = histOf(cur);
+            return { ...base, title: M.id === 'new' ? 'Nouvel instrument' : 'Fiche · ' + nom, saveLabel: M.id === 'new' ? 'Ajouter au stock' : 'Enregistrer',
+              hasSub: lent, sub: lent ? 'Actuellement ' + (chez(cur) ? 'chez ' : 'prêté à ') + cur[ix('PRÊTÉ À')] + (cur[ix('DATE')] ? ' depuis le ' + fmtD(cur[ix('DATE')]) : '') + '. Pour le récupérer, utilisez « Retour » dans la liste.' : '',
+              fields: [fld('INSTRUMENT', 'INSTRUMENT', '', { ph: 'ex. Clarinette si bémol' }), fld('FAMILLE', 'FAMILLE', 'sel', { opts: [''].concat(FAMS) }), fld('MARQUE / MODÈLE', 'MARQUE / MODÈLE', '', { ph: 'ex. Buffet Crampon E11' }), fld('N° DE SÉRIE', 'N° DE SÉRIE'),
+                fld('N° INVENTAIRE', 'N° D’INVENTAIRE'), fld('ÉTAT', 'ÉTAT', 'sel', { opts: ETATS }), ...(lent ? [] : [fld('STATUT', 'STATUT', 'sel', { opts: STATS })]), fld('EMPLACEMENT', 'RANGÉ OÙ', '', { ph: 'ex. local, armoire 2' }),
+                fld('VALEUR', 'VALEUR (€)', 'num', { ph: '0' }), fld('ACHAT', 'DATE D’ACHAT', 'date'), fld('NOTES', 'NOTES', '', { wide: true, ph: 'Accessoires fournis, réparations, remarques…' })],
+              canDel: M.id !== 'new', del: (e) => { if (e) e.preventDefault(); this.setState({ inM: null }); ask('instruments', M.id, nom)(); },
+              hasHist: hs.length > 0, hist: hs.map(h => 'Prêté à ' + h.qui + ' du ' + h.du + ' au ' + h.au + (h.etat ? ' · ' + h.etat : '')),
+              save: (e) => { if (e) e.preventDefault(); const n = String(d['INSTRUMENT'] || '').trim(); if (!n) return err('Indiquez le nom de l’instrument.');
+                const inv = String(d['N° INVENTAIRE'] || '').trim(); if (inv && rows.some(r => String(r.id) !== String(M.id) && nz(r.c[ix('N° INVENTAIRE')]) === nz(inv))) return err('Ce numéro d’inventaire est déjà utilisé par un autre instrument.');
+                const c = cur.slice(); ['FAMILLE', 'MARQUE / MODÈLE', 'N° DE SÉRIE', 'ÉTAT', 'STATUT', 'EMPLACEMENT', 'VALEUR', 'ACHAT', 'NOTES'].forEach(k => { if (k === 'STATUT' && lent) return; c[ix(k)] = String(d[k] || '').trim(); });
+                c[0] = n; c[ix('N° INVENTAIRE')] = inv; put(M.id, c); this.setState({ inM: null }); this.flash(M.id === 'new' ? '✓ « ' + n + ' » ajouté au stock.' : '✓ Fiche enregistrée.'); } }; }
+          if (M.mode === 'pret') return { ...base, title: (M.edit ? 'Modifier le prêt · ' : 'Prêter · ') + nom + (cur[ix('N° INVENTAIRE')] ? ' (' + cur[ix('N° INVENTAIRE')] + ')' : ''), saveLabel: M.edit ? 'Enregistrer' : 'Enregistrer le prêt',
+            fields: [fld('PRÊTÉ À', 'PRÊTÉ À', '', { list: 'in-personnes', ph: 'Nom de l’élève ou du musicien' }), fld('DATE', 'DATE DU PRÊT', 'date'), fld('RETOUR PRÉVU', 'RETOUR PRÉVU LE', 'date'), fld('CAUTION', 'MONTANT DE LA CAUTION (€)', 'num', { ph: '0' }),
+              fld('CHÈQUE DE CAUTION', 'Chèque de caution reçu', 'chk'), fld('CONTRAT DE PRÊT', 'Contrat de prêt signé', 'chk'), fld('ASSURANCE', 'Attestation d’assurance fournie', 'chk'), fld('PRÊT NOTE', 'REMARQUE', '', { wide: true, ph: 'ex. avec étui, 2 anches, pupitre' })],
+            save: (e) => { if (e) e.preventDefault(); const who = String(d['PRÊTÉ À'] || '').trim(); if (!who) return err('Indiquez à qui l’instrument est prêté.'); if (!d['DATE']) return err('Indiquez la date du prêt.');
+              const c = cur.slice(); ['PRÊTÉ À', 'DATE', 'RETOUR PRÉVU', 'CAUTION', 'CHÈQUE DE CAUTION', 'CONTRAT DE PRÊT', 'ASSURANCE', 'PRÊT NOTE'].forEach(k => { c[ix(k)] = String(d[k] || '').trim(); }); c[ix('PRÊTÉ À')] = who;
+              put(M.id, c); this.setState({ inM: null, inTab: 'prets' }); this.flash(M.edit ? '✓ Prêt modifié.' : '✓ ' + nom + ' prêté à ' + who + '.'); } };
+          if (M.mode === 'retour') return { ...base, title: 'Retour · ' + nom, saveLabel: 'Enregistrer le retour', hasSub: true, sub: (chez(cur) ? 'Chez ' : 'Prêté à ') + cur[ix('PRÊTÉ À')] + (cur[ix('DATE')] ? ' depuis le ' + fmtD(cur[ix('DATE')]) : '') + (cur[ix('CAUTION')] ? ' · caution ' + cur[ix('CAUTION')] + ' €' : '') + '.',
+            fields: [fld('_date', 'DATE DU RETOUR', 'date'), fld('_etat', 'ÉTAT AU RETOUR', 'sel', { opts: ['Bon', 'À réviser', 'À réparer', 'Hors service'] }), fld('_caution', 'Caution rendue', 'chk'), fld('_note', 'REMARQUE', '', { wide: true, ph: 'ex. tampon à changer, étui abîmé' })],
+            save: (e) => { if (e) e.preventDefault(); if (!d._date) return err('Indiquez la date du retour.');
+              const c = cur.slice(), et = d._etat || 'Bon';
+              const h = { id: 'ph' + Date.now(), inst: c[0] + (c[ix('MARQUE / MODÈLE')] ? ' · ' + c[ix('MARQUE / MODÈLE')] : ''), inv: c[ix('N° INVENTAIRE')] || '', qui: c[ix('PRÊTÉ À')], du: fmtD(c[ix('DATE')]), au: fmtD(d._date), etat: 'rendu ' + et.toLowerCase() + (c[ix('CHÈQUE DE CAUTION')] === 'oui' || c[ix('CAUTION')] ? (d._caution === 'oui' ? ' · caution rendue' : ' · caution gardée') : ''), note: String(d._note || '').trim() };
+              ['PRÊTÉ À', 'DATE', 'RETOUR PRÉVU', 'CAUTION', 'CHÈQUE DE CAUTION', 'CONTRAT DE PRÊT', 'ASSURANCE', 'PRÊT NOTE'].forEach(k => { c[ix(k)] = ''; });
+              c[ix('ÉTAT')] = et === 'Bon' ? 'Bon' : et === 'Hors service' ? 'Mauvais' : 'À réviser'; c[ix('STATUT')] = et === 'À réparer' ? 'En réparation' : et === 'Hors service' ? 'Hors service' : 'Disponible';
+              put(M.id, c); this.setState(s => ({ inM: null, pretHist: [h].concat(Array.isArray(s.pretHist) ? s.pretHist : []).slice(0, 1000) })); this.flash('✓ Retour enregistré : ' + nom + ' est ' + (c[ix('STATUT')] === 'Disponible' ? 'de nouveau disponible.' : c[ix('STATUT')].toLowerCase() + '.')); } };
+          return { show: false }; })();
+        const HL = H.filter(h => (!q || nz([h.inst, h.inv, h.qui, h.etat, h.note].join(' ')).indexOf(q) > -1));
+        return { isInstrPanel: true, inTiles, inTabs, inQ: st.inQ || '', setInQ: (e) => this.setState({ inQ: e.target.value }), inFam: fam, setInFam: (e) => this.setState({ inFam: e.target.value }),
+          inFamOpts: [{ v: '', t: 'Toutes' }].concat(FAMS.map(f => ({ v: f, t: f + ' (' + rows.filter(r => famOf(r.c) === f).length + ')' }))),
+          inShowList: tab !== 'hist', inShowHist: tab === 'hist', inList, inEmpty: !inList.length,
+          inEmptyMsg: rows.length ? 'Aucun instrument dans cette liste.' : 'Le stock est vide : ajoutez les instruments de l’association avec « + Nouvel instrument ».',
+          inListHint: tab === 'stock' ? 'Tous les instruments de l’association, classés par famille. Cliquez sur une ligne pour ouvrir la fiche ; « Prêter » enregistre un prêt.' : tab === 'dispo' ? 'Instruments disponibles au local, prêts à être confiés à un élève ou un musicien.' : tab === 'atelier' ? 'Instruments en réparation ou hors service : ils ne peuvent pas être prêtés.' : 'Prêts en cours, classés par date de retour prévue. « Retour » remet l’instrument en stock et garde une trace dans l’historique.',
+          inHist: HL.map(h => ({ ...h, etat: h.etat || '', hasNote: !!h.note, note: h.note || '', del: (e) => { if (e) e.preventDefault(); if (window.confirm('Retirer cette ligne de l’historique ?')) this.setState(s => ({ pretHist: (s.pretHist || []).filter(x => x.id !== h.id) })); } })), inHistEmpty: !HL.length,
+          inPeople: people, inModal };
+      })(),
       ...(() => { // Anciens prêts (historique) et tenues
         const nz = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const q = nz((st.tblQ || {}).instruments), H = (Array.isArray(st.pretHist) ? st.pretHist : []).filter(h => !q || nz([h.inst, h.inv, h.qui].join(' ')).indexOf(q) > -1);
@@ -7026,7 +7196,7 @@ class Component extends DCLogic {
               people: !open ? [] : people.filter(pp => ids.indexOf(pp.id) === -1 && (!tq2 || nz(pp.name).indexOf(tq2) > -1)).map(pp => ({ name: pp.name, mark: '', style: 'display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; font-size:14.5px; font-weight:500; color:#17161c; border:1.5px solid #d9d6cf; background:#fff', box: 'width:20px; height:20px; flex:none; border-radius:5px; border:1.5px solid #9b98a2; background:#fff',
                 pick: (e) => { if (e) e.preventDefault(); setTN(l => l.map(y => y.id !== x.id ? y : { ...y, ids: (y.ids || []).concat([pp.id]) })); } })) }; }) }; })(),
       hdrAction: panel.kind !== 'galerie' && panel.kind !== 'tenues' && panel.kind !== 'covoit', canExport: adminId === 'membres', exportTable: csv('membres-lyre-lereenne.csv', cols, allRows.map(r => r.cells)),
-      onAction: (e) => { if (e) e.preventDefault(); if (panel.kind === 'galerie') { this.setState({ newAlbum: '' }); return; } if (adminId === 'droits') { openAcct(null)(); return; } if (panel.kind === 'table') { this.setState({ rowEdit: 'new', rowDraft: (panel.columns || []).map(c => adminId === 'membres' && c === 'STATUT' ? 'À régler' : '') }); return; } if (adminId === 'compta') { this.setState({ ecEdit: 'new', ec: ecBlank(), ecError: '', ecSaved: '' }); return; } if (adminId === 'agenda') { this.setState({ evEdit: 'new', evd: { title: '', date: '', year: String(new Date().getFullYear()), time: '', place: '', who: '', color: '#e3106e' }, evError: '' }); return; } if (adminId === 'actus') this.setState({ editActu: 'new', draft: { title: '', text: '', date: '', cat: 'concert', big: false, image: '' } }); },
+      onAction: (e) => { if (e) e.preventDefault(); if (adminId === 'instruments') { const nx = (() => { let mx = 0; srcRows('instruments').forEach(r => { const m = /(\d+)\s*$/.exec(r.cells[1] || ''); if (m) mx = Math.max(mx, +m[1]); }); return 'INV-' + String(mx + 1).padStart(3, '0'); })(); this.setState({ inM: { mode: 'fiche', id: 'new', d: { 'N° INVENTAIRE': nx, 'ÉTAT': 'Bon', 'STATUT': 'Disponible' }, err: '' } }); return; } if (panel.kind === 'galerie') { this.setState({ newAlbum: '' }); return; } if (adminId === 'droits') { openAcct(null)(); return; } if (panel.kind === 'table') { this.setState({ rowEdit: 'new', rowDraft: (panel.columns || []).map(c => adminId === 'membres' && c === 'STATUT' ? 'À régler' : '') }); return; } if (adminId === 'compta') { this.setState({ ecEdit: 'new', ec: ecBlank(), ecError: '', ecSaved: '' }); return; } if (adminId === 'agenda') { this.setState({ evEdit: 'new', evd: { title: '', date: '', year: String(new Date().getFullYear()), time: '', place: '', who: '', color: '#e3106e' }, evError: '' }); return; } if (adminId === 'actus') this.setState({ editActu: 'new', draft: { title: '', text: '', date: '', cat: 'concert', big: false, image: '' } }); },
       closeActu: (e) => { if (e) e.preventDefault(); this.setState({ editActu: false, draft: null }); },
       pwd: st.pwd || '', pwdError: !!st.pwdError, loginId: st.loginId || '', loginError: st.loginError || 'Identifiant ou mot de passe incorrect.',
       onPwd: (e) => this.setState({ pwd: e.target.value, pwdError: false }),
