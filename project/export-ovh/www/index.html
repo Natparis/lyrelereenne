@@ -2857,7 +2857,7 @@
                     <span style="font-weight:700; white-space:nowrap">{{ q.amt }}</span>
                   </div>
                 </sc-for>
-                <div style="padding:11px 18px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64; line-height:1.45">Chèques des cotisations gardés par la trésorière, classés par date d'encaissement prévue. Ils ne sont pas encore comptés dans le solde. Pour les remettre en banque : rubrique Cotisations, « Chèques en attente ».</div>
+                <div style="padding:11px 18px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64; line-height:1.45">Chèques des cotisations gardés par la trésorière, classés par date d'encaissement prévue. Ils ne sont pas encore comptés dans le solde. Pour les remettre en banque : onglet « Chèques en attente » ci-dessus, ou rubrique Cotisations.</div>
               </div>
               </sc-if>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
@@ -3089,6 +3089,37 @@
                     </sc-for>
                   </div>
                 </sc-for>
+              </div>
+              </sc-if>
+              <sc-if value="{{ tabCheques }}" hint-placeholder-val="{{ false }}">
+              <div data-compta-chq="1">
+<div style="border:1px solid #d9d6cf; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap">
+                  <span style="font-size:13px; color:#5c5a64">{{ chqSummary }}</span>
+                </div>
+                <p style="font-size:13.5px; color:#5c5a64; margin:0; line-height:1.5">Chèques reçus avec les fiches École, Chorale et Harmonie, classés par date d'encaissement, avec un sous-total par date. « Remettre en banque » les enregistre en recette, puis ils passent dans le bordereau de Comptabilité › Remises en banque.</p>
+                <sc-if value="{{ hasChqSaved }}" hint-placeholder-val="{{ false }}"><div style="background:#e7f0c9; color:#2f5a1f; border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:600">{{ chqSaved }}</div></sc-if>
+                <sc-if value="{{ chqEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#5c5a64">Aucun chèque en attente.</div></sc-if>
+                <sc-for list="{{ chqGroups }}" as="g" hint-placeholder-count="2">
+                  <div style="border:1px solid #e3e1db; border-radius:12px; background:#fbf8f1; overflow:hidden">
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:12px 14px; background:#f1efe9">
+                      <span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:16px">{{ g.label }}</span>
+                      <span style="{{ g.tagStyle }}">{{ g.tag }}</span>
+                      <span style="font-size:13px; color:#5c5a64">{{ g.sub }}</span>
+                      <a href="#" onClick="{{ g.remettre }}" style="margin-left:auto; background:#ffe14d; color:#17161c; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ g.btn }}</a>
+                    </div>
+                    <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+                      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 14px; border-top:1px solid #eceae4; font-size:14px">
+                        <span style="flex:1 1 160px; min-width:0; font-weight:600">{{ it.name }}</span>
+                        <span style="flex:1 1 200px; min-width:0; font-size:13px; color:#5c5a64">{{ it.src }}</span>
+                        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; white-space:nowrap">{{ it.date }}</span>
+                        <span style="min-width:70px; text-align:right; font-weight:700; white-space:nowrap">{{ it.amount }}</span>
+                        <a href="#" onClick="{{ it.remettre }}" style="font-size:12.5px; font-weight:700; color:#e3106e; white-space:nowrap">Remettre</a>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
               </div>
               </sc-if>
               <sc-if value="{{ tabAvances }}" hint-placeholder-val="{{ false }}">
@@ -6377,7 +6408,7 @@ class Component extends DCLogic {
           style: 'display:flex; gap:10px 12px; align-items:center; flex-wrap:wrap; padding:14px 16px; margin-bottom:' + (acc === k ? '10px' : '12px') + '; border-radius:14px; color:#17161c; text-decoration:none; border:1.5px solid ' + (acc === k ? '#17161c; background:#ffe14d' : '#d9d6cf; background:#fff') });
         return { table: !on || acc === 'ok' || acc === 'ko', gap: on ? '14px' : '0', koTop: on && acc === 'ko', koBot: on && acc !== 'ko', tarifs: mk('tarifs', tarifsCur.length + (tarifsCur.length > 1 ? ' tarifs' : ' tarif')), ok: mk('ok', nOk + (nOk > 1 ? ' personnes' : ' personne')), ko: mk('ko', nKo + (nKo > 1 ? ' personnes' : ' personne')),
           chq: mk('chq', chq.length ? chq.length + (chq.length > 1 ? ' chèques · ' : ' chèque · ') + eur(Math.round(chq.reduce((a, x) => a + x.amt, 0) * 100) / 100) : 'aucun') }; })(),
-      ...(() => { const z = { chqGroups: [], chqEmpty: false, chqSummary: '', hasChqSaved: !!st.chqSaved, chqSaved: st.chqSaved || '' }; if (adminId !== 'cotisations') return z;
+      ...(() => { const z = { chqGroups: [], chqEmpty: false, chqSummary: '', hasChqSaved: !!st.chqSaved, chqSaved: st.chqSaved || '' }; if (adminId !== 'cotisations' && adminId !== 'compta') return z;
         const pl = (n, a, b) => n + ' ' + (n > 1 ? b : a);
         const MO = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
         const t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -6893,8 +6924,8 @@ class Component extends DCLogic {
       ...ecfVals, ...agVals,
       isCompta: panel.kind === 'compta', notCompta: panel.kind !== 'compta' && panel.kind !== 'espace' && panel.kind !== 'emails', isTenues: panel.kind === 'tenues', isAdmCovoit: panel.kind === 'covoit', isEspace: panel.kind === 'espace',
       ...(() => { const ct = st.comptaTab === 'ecritures' ? 'depenses' : st.comptaTab; const cur = (st.ecEdit !== null && st.ecEdit !== undefined) ? (ct === 'recettes' ? 'recettes' : 'depenses') : (ct || 'chiffres');
-        return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
-          comptaTabs: [['chiffres', 'Chiffres clés'], ['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['avances', 'Avances membres']].map(([k, label]) => ({ label,
+        return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', tabCheques: cur === 'cheques', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
+          comptaTabs: [['chiffres', 'Chiffres clés'], ['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['cheques', 'Chèques en attente'], ['avances', 'Avances membres']].map(([k, label]) => ({ label,
             pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: (k === 'depenses' || k === 'recettes') ? 'new' : null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
             style: 'padding:11px 18px; font-size:14.5px; font-weight:700; margin-bottom:-1px; white-space:nowrap; flex:none; border-bottom:3px solid ' + (cur === k ? '#e3106e; color:#17161c' : 'transparent; color:#8b8893') })) }; })(),
       submitted: st.submitted,
