@@ -4392,6 +4392,8 @@ const cotCtx = (st) => {
   return { rows, amt, covered, du, partsOf, nameOf, meta, duOf, baseOf };
 };
 const cotR2 = (n) => Math.round(n * 100) / 100;
+// Un chèque dont la date d'encaissement est arrivée compte comme réglé, même s'il n'a pas encore été remis en banque dans le site.
+const chqDue = (d) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(d || '')); if (!m) return false; const t = new Date(); return (m[3] + m[2] + m[1]) <= (String(t.getFullYear()) + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0')); };
 // Règlements d'une fiche : ceux qui ont une date (journal) et le reste éventuel, saisi avant sans date.
 const cotSplit = (st, pt) => { const pc = PANELS[pt.k].columns, c = pt.cells, isM = pt.k === 'cotisations', ech = isM ? [] : parseEch(c[pc.indexOf('ÉCHÉANCES')]);
   const log = (((st.cotPay || {})[pt.k + ':' + pt.id]) || []).map((x, li) => ({ ...x, li })), sl = cotR2(log.reduce((a, x) => a + numEur(x.m), 0)), cash = cotR2(numEur(c[pc.indexOf('RÉGLÉ')]) - ech.reduce((a, x) => a + numEur(x.montant), 0));
@@ -4407,6 +4409,7 @@ const cotReleve = (st, cx, parts) => {
     const reg = (isM ? c[ci('MODE')] : c[ci('RÈGLEMENT')]) || '', S = cotSplit(st, pt);
     S.ech.forEach((x, xi) => { const o = { a: 'Chèque' + (x.num ? ' n° ' + x.num : '') + (x.banque ? ' · ' + x.banque : '') + suf, v: numEur(x.montant), ek: 'c' + pi + ':' + xi + ':m', dk: 'c' + pi + ':' + xi + ':d', xk: 'c' + pi + ':' + xi + ':x' };
       if (x.statut !== 'dossier') { const d = x.statut.replace(/^remis:/, ''); paid.push({ ...o, b: 'encaissé le ' + d, date: d, dlab: 'encaissé le' }); }
+      else if (chqDue(x.date)) paid.push({ ...o, b: 'encaissement prévu le ' + x.date + ' · à remettre en banque', date: x.date, dlab: 'encaissement prévu le' });
       else pend.push({ ...o, b: x.date ? 'encaissement prévu le ' + x.date : "date d'encaissement à préciser", date: x.date || '', dlab: 'encaissement prévu le' }); });
     S.log.forEach(x => paid.push({ a: (x.mode || reg || 'Règlement') + suf, b: 'le ' + x.d, v: numEur(x.m), ek: 'l' + pi + ':' + x.li + ':m', dk: 'l' + pi + ':' + x.li + ':d', xk: 'l' + pi + ':' + x.li + ':x', date: x.d, dlab: 'le' }));
     if (S.und > 0.009) paid.push({ a: ((isChqReg(reg) ? '' : reg) || 'Règlement') + suf, b: 'date non notée', v: S.und, ek: 'u' + pi + ':m', dk: 'u' + pi + ':d', xk: 'u' + pi + ':x', date: '', dlab: 'le' });
@@ -6196,7 +6199,7 @@ class Component extends DCLogic {
     const linkedRows = adminId !== 'cotisations' ? [] : COT_SRC.flatMap(([k, lbl]) => { const pc = PANELS[k].columns; return srcRows(k).map(r => { const c = r.cells, key = k + ':' + r.id, m = cotMeta[key] || {};
       const cov = ADH.covered(k, c); const du = String(ADH.du(k, c));
       if (cov && numEur(du) === 0 && !numEur(c[pc.indexOf('RÉGLÉ')])) return null;
-      return { id: 'L:' + key, linked: true, srcLabel: lbl + (cov ? ' · adhésion incluse via ' + cov : ''), cells: [[c[pc.indexOf('PRÉNOM')], c[pc.indexOf('NOM')]].filter(Boolean).join(' '), saisonCur, eur(numEur(du)), eur(numEur(c[pc.indexOf('RÉGLÉ')])), c[pc.indexOf('RÈGLEMENT')] || m.mode || 'chèque', parseEch(c[pc.indexOf('ÉCHÉANCES')]).map(x => x.date.slice(0, 5) + ' : ' + x.montant + ' €' + (x.statut !== 'dossier' ? ' (remis)' : '')).join(' · ') || m.ech || ''] }; }).filter(Boolean); });
+      return { id: 'L:' + key, linked: true, srcLabel: lbl + (cov ? ' · adhésion incluse via ' + cov : ''), cells: [[c[pc.indexOf('PRÉNOM')], c[pc.indexOf('NOM')]].filter(Boolean).join(' '), saisonCur, eur(numEur(du)), eur(numEur(c[pc.indexOf('RÉGLÉ')])), c[pc.indexOf('RÈGLEMENT')] || m.mode || 'chèque', parseEch(c[pc.indexOf('ÉCHÉANCES')]).map(x => x.date.slice(0, 5) + ' : ' + x.montant + ' €' + (x.statut !== 'dossier' ? ' (remis)' : chqDue(x.date) ? ' (à remettre)' : '')).join(' · ') || m.ech || '', parseEch(c[pc.indexOf('ÉCHÉANCES')]).some(x => x.statut === 'dossier' && !chqDue(x.date)) ? '1' : '0'] }; }).filter(Boolean); });
     const allRows = linkedRows.concat(baseRows.concat(Array.isArray(tExtra) ? tExtra : []).map(r => ({ ...r, cells: withAge(cols, pad(tEd[r.id] || r.cells)) })));
     const openRow = (r) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ rowEdit: r.id, rowDraft: r.cells.slice(), rowHover: null, dropOpen: null, relEd: null, relPop: false, payDate: null }); window.scrollTo(0, 0); };
     const mf = st.memFilter || { ens: '', pup: '', stat: '' };
@@ -6302,7 +6305,7 @@ class Component extends DCLogic {
         { text: eur(du), style: 'font-weight:600' },
         { text: eur(rg), style: '' },
         { text: rs > 0 ? eur(rs) : 'Soldé', style: (rs > 0 ? 'background:#f7dde0; color:#8f1d2c' : 'background:#e7f0c9; color:#2f5a1f') + pillCss },
-        { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: !!c[ci('ÉCHÉANCIER CONVENU')], badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
+        { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: c.length > cols.length ? c[cols.length] === '1' : !!c[ci('ÉCHÉANCIER CONVENU')], badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
       ]; };
     const harmOnly = (c) => { const ci = (n) => cols.indexOf(n); const cov = ADH.covered('harmonie', c); const du = ADH.du('harmonie', c), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg);
       return [
