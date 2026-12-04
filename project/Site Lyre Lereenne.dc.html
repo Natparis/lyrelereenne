@@ -4482,7 +4482,8 @@ const cotReleve = (st, cx, parts) => {
   return { rows: R, du: r2(tDu), paid: r2(tPaid), pend: r2(tPend), reste, ap };
 };
 // Statut de cotisation d'un membre, d'après son relevé : réglée, chèques en attente d'encaissement, ou à régler.
-const cotStatut = (rel, nParts) => !nParts ? 'Non renouvelée' : (rel.pend > 0.009 ? 'Échéancier chèque' : (rel.du > 0 && rel.reste <= 0.009 ? 'Cotisation 2026 OK' : 'À régler'));
+// Les chèques remis à la trésorière (même encaissés plus tard) comptent comme réglés : « échéancier » est seulement indiqué en dessous.
+const cotStatut = (rel, nParts) => !nParts ? 'Non renouvelée' : (rel.du > 0 && rel.reste <= 0.009 ? 'Cotisation 2026 OK' : (rel.pend > 0.009 ? 'Échéancier chèque' : 'À régler'));
 // Applique les corrections saisies dans le relevé (adhésion, prix, montants, dates, suppressions).
 const cotApply = (st, cx, parts0, E, final) => { const r2 = cotR2, ap = cotReleve(st, cx, parts0).ap, pay = {}, meta = {}; const okD = (d) => /^\d{2}\/\d{2}\/\d{4}$/.test(d || '');
   const parts = parts0.map((pt, pi) => { const k = pt.k, pc = PANELS[k].columns, c = pt.cells.slice(), isM = k === 'cotisations', key = k + ':' + pt.id, iD = pc.indexOf('MONTANT DÛ'), iG = pc.indexOf('RÉGLÉ'), iE = pc.indexOf('ÉCHÉANCES');
@@ -6339,14 +6340,16 @@ class Component extends DCLogic {
       return { amt, covered, du };
     })();
     const memStat = (() => { const cx = cotCtx(st), cache = {};
-      return (c) => { const mi2 = (n) => PANELS.membres.columns.indexOf(n); const full = [c[mi2('PRÉNOM')], c[mi2('NOM')]].filter(Boolean).join(' ');
-        if (cache[full] == null) { const parts = cx.partsOf(full); cache[full] = cotStatut(cotReleve(st, cx, parts), parts.length); } return cache[full]; };
+      const f = (c) => { const mi2 = (n) => PANELS.membres.columns.indexOf(n); const full = [c[mi2('PRÉNOM')], c[mi2('NOM')]].filter(Boolean).join(' ');
+        if (cache[full] == null) { const parts = cx.partsOf(full), rel = cotReleve(st, cx, parts); cache[full] = cotStatut(rel, parts.length); cache['ech:' + full] = rel.pend > 0.009; } return cache[full]; };
+      f.ech = (full) => !!cache['ech:' + full]; return f;
     })();
+    const memEch = (c) => { const mi2 = (n) => PANELS.membres.columns.indexOf(n); const s0 = memStat(c), full = [c[mi2('PRÉNOM')], c[mi2('NOM')]].filter(Boolean).join(' '); return s0 === 'Cotisation 2026 OK' && memStat.ech(full); };
     const memberCells = (c) => [
       { text: [fmtTel(c[mIdx('TÉLÉPHONE')]), c[mIdx('EMAIL')]].filter(Boolean).join('\n') || '—', style: 'white-space:pre-line; font-size:13px; color:#4a4853; overflow-wrap:anywhere' },
       { text: String(c[mIdx('ENSEMBLES')] || '').split(/\s*,\s*/).filter(Boolean).join('\n') || '—', style: 'white-space:pre-line' },
       { text: String(c[mIdx('PUPITRES / INSTRUMENTS')] || '').split(/\s*,\s*/).filter(Boolean).join('\n') || '—', style: 'white-space:pre-line' },
-      { text: memStat(c), style: STATUTS_MEMBRE[memStat(c)] ? STATUTS_MEMBRE[memStat(c)] + '; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3' : '' }
+      { text: memStat(c) + (memEch(c) ? '\nÉchéancier' : ''), style: STATUTS_MEMBRE[memStat(c)] ? STATUTS_MEMBRE[memStat(c)] + '; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3; white-space:pre-line; text-align:center' : '' }
     ];
     const pad = (arr) => cols.map((c, i) => (Array.isArray(arr) && arr[i] != null) ? String(arr[i]) : '');
     const srcRows = (k) => { const p = PANELS[k], ed = (st.tableEdits || {})[k] || {}, ex = (st.tableExtra || {})[k] || []; return p.rows.map((r, i) => ({ id: i, cells: r })).concat(Array.isArray(ex) ? ex : []).filter(r => !gone(k, r.id)).map(r => { const a = ed[r.id] || r.cells; return { id: r.id, cells: p.columns.map((c, j) => (a && a[j] != null) ? String(a[j]) : '') }; }); };
@@ -6355,7 +6358,7 @@ class Component extends DCLogic {
     const linkedRows = adminId !== 'cotisations' ? [] : COT_SRC.flatMap(([k, lbl]) => { const pc = PANELS[k].columns; return srcRows(k).map(r => { const c = r.cells, key = k + ':' + r.id, m = cotMeta[key] || {};
       const cov = ADH.covered(k, c); const du = String(ADH.du(k, c));
       if (cov && numEur(du) === 0 && !numEur(c[pc.indexOf('RÉGLÉ')])) return null;
-      return { id: 'L:' + key, linked: true, srcLabel: lbl + (cov ? ' · adhésion incluse via ' + cov : ''), cells: [[c[pc.indexOf('PRÉNOM')], c[pc.indexOf('NOM')]].filter(Boolean).join(' '), saisonCur, eur(numEur(du)), eur(numEur(c[pc.indexOf('RÉGLÉ')])), c[pc.indexOf('RÈGLEMENT')] || m.mode || 'chèque', parseEch(c[pc.indexOf('ÉCHÉANCES')]).map(x => x.date.slice(0, 5) + ' : ' + x.montant + ' €' + (x.statut !== 'dossier' ? ' (remis)' : chqDue(x.date) ? ' (à remettre)' : '')).join(' · ') || m.ech || '', parseEch(c[pc.indexOf('ÉCHÉANCES')]).some(x => x.statut === 'dossier' && !chqDue(x.date)) ? '1' : '0'] }; }).filter(Boolean); });
+      return { id: 'L:' + key, linked: true, nomKey: [c[pc.indexOf('NOM')], c[pc.indexOf('PRÉNOM')]].filter(Boolean).join(' '), srcLabel: lbl + (cov ? ' · adhésion incluse via ' + cov : ''), cells: [[c[pc.indexOf('PRÉNOM')], c[pc.indexOf('NOM')]].filter(Boolean).join(' '), saisonCur, eur(numEur(du)), eur(numEur(c[pc.indexOf('RÉGLÉ')])), c[pc.indexOf('RÈGLEMENT')] || m.mode || 'chèque', parseEch(c[pc.indexOf('ÉCHÉANCES')]).map(x => x.date.slice(0, 5) + ' : ' + x.montant + ' €' + (x.statut !== 'dossier' ? ' (remis)' : chqDue(x.date) ? ' (à remettre)' : '')).join(' · ') || m.ech || '', parseEch(c[pc.indexOf('ÉCHÉANCES')]).some(x => x.statut === 'dossier' && !chqDue(x.date)) ? '1' : '0'] }; }).filter(Boolean); });
     const allRows = linkedRows.concat(baseRows.concat(Array.isArray(tExtra) ? tExtra : []).map(r => ({ ...r, cells: withAge(cols, pad(tEd[r.id] || r.cells)) })));
     const openRow = (r) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ rowEdit: r.id, rowDraft: r.cells.slice(), rowHover: null, dropOpen: null, relEd: null, relPop: false, payDate: null }); window.scrollTo(0, 0); };
     const mf = st.memFilter || { ens: '', pup: '', stat: '' };
@@ -6460,7 +6463,7 @@ class Component extends DCLogic {
         { text: c[ci('SAISON')] || '—', style: '' },
         { text: eur(du), style: 'font-weight:600' },
         { text: eur(rg), style: '' },
-        { text: rs > 0 ? eur(rs) : 'Soldé', style: (rs > 0 ? 'background:#f7dde0; color:#8f1d2c' : 'background:#e7f0c9; color:#2f5a1f') + pillCss },
+        { text: rs > 0 ? eur(rs) : (c.length > cols.length && c[cols.length] === '1' ? 'Réglée\nÉchéancier' : 'Réglée'), style: (rs > 0 ? 'background:#f7dde0; color:#8f1d2c' : 'background:#e7f0c9; color:#2f5a1f') + pillCss + '; white-space:pre-line; text-align:center' },
         { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: c.length > cols.length ? c[cols.length] === '1' : !!c[ci('ÉCHÉANCIER CONVENU')], badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
       ]; };
     const harmOnly = (c) => { const ci = (n) => cols.indexOf(n); const cov = ADH.covered('harmonie', c); const du = ADH.du('harmonie', c), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg);
@@ -6492,14 +6495,14 @@ class Component extends DCLogic {
       ? { text: [fmtTel(c[cols.indexOf('TÉLÉPHONE')]), c[cols.indexOf('EMAIL')]].filter(Boolean).join('\n') || '—', style: 'white-space:pre-line; font-size:13px; color:#4a4853; overflow-wrap:anywhere' }
       : adminId === 'eleves' && x.name === 'ASSURANCE RC' ? { text: x.t === 'oui' ? 'RC fournie' : 'RC manquante', style: (x.t === 'oui' ? 'background:#e7f0c9; color:#2f5a1f' : 'background:#f1efe9; color:#7b7982') + '; white-space:nowrap; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3' } : adminId === 'eleves' && x.name === 'MONTANT DÛ' ? (() => { const du = numEur(c[cols.indexOf('MONTANT DÛ')]), rg = numEur(c[cols.indexOf('RÉGLÉ')]), stt = cotState(du, rg); return { text: stt === 'Partielle' ? 'Reste ' + eur(du - rg) : stt, style: COT_ELEVE[stt] + '; white-space:nowrap; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3' }; })() : adminId === 'eleves' && x.name === 'COTISATION' ? { text: x.t || 'À régler', style: COT_ELEVE[x.t || 'À régler'] + '; white-space:nowrap; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3' } : { text: x.name === 'ÂGE' && x.t ? x.t + ' ans' : (x.t || '—'), style: '' });
     const instTab = st.instTab || 'prets', passInst = (c) => adminId !== 'instruments' || (instTab === 'tous' ? true : instTab === 'hist' ? false : (!!String(c[cols.indexOf('PRÊTÉ À')] || '').trim()) === (instTab === 'prets'));
-    const alphaKey = (r) => { const iN = cols.indexOf('NOM'), iP = cols.indexOf('PRÉNOM'); return ((iN > -1 ? r.cells[iN] : '') + ' ' + (iP > -1 ? r.cells[iP] : '')).trim() || String(r.cells[0] || ''); };
-    const alpha = ['membres', 'eleves', 'chorale', 'harmonie', 'profs'].indexOf(adminId) > -1;
+    const alphaKey = (r) => { if (r.nomKey) return r.nomKey; if (adminId === 'cotisations') { const w = String(r.cells[0] || '').trim().split(/\s+/); return w.length > 1 ? w.slice(1).join(' ') + ' ' + w[0] : w[0] || ''; } const iN = cols.indexOf('NOM'), iP = cols.indexOf('PRÉNOM'); return ((iN > -1 ? r.cells[iN] : '') + ' ' + (iP > -1 ? r.cells[iP] : '')).trim() || String(r.cells[0] || ''); };
+    const alpha = ['membres', 'eleves', 'chorale', 'harmonie', 'profs', 'cotisations'].indexOf(adminId) > -1;
     const cotSolde = (c) => { const du = numEur(c[cols.indexOf('MONTANT DÛ')]), rg = numEur(c[cols.indexOf('RÉGLÉ')]); return rg >= du - 0.009; };
     const passCot = (c) => { if (adminId !== 'cotisations') return true; const a = st.cotAcc === undefined ? 'ko' : st.cotAcc; return a === 'ok' ? cotSolde(c) : a === 'ko' ? !cotSolde(c) : true; };
     const panelRows = allRows.filter(r => !gone(adminId, r.id) && passMem(r.cells) && passEl(r.cells) && passCh(r.cells) && passHm(r.cells) && passInst(r.cells) && passQ(r) && passCot(r.cells)).slice().sort((a, b) => alpha ? alphaKey(a).localeCompare(alphaKey(b), 'fr', { sensitivity: 'base' }) : 0).map(r => {
       const hov = st.rowHover === adminId + ':' + r.id;
       return {
-        canDel: adminId !== 'cotisations', cells: r.cells, first: r.linked ? r.cells[0] + '\n' + r.srcLabel : adminId === 'membres' ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('FONCTION')] && r.cells[cols.indexOf('FONCTION')] !== 'Membre' ? '\n' + r.cells[cols.indexOf('FONCTION')] : '') : adminId === 'eleves' ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('ÂGE')] ? '\n' + r.cells[cols.indexOf('ÂGE')] + ' ans' : '') : adminId === 'membres' || twoNames ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') : r.cells[0], rest: r.cells.slice(1), hover: hov,
+        canDel: adminId !== 'cotisations', cells: r.cells, first: r.linked ? r.cells[0] + '\n' + r.srcLabel : adminId === 'membres' ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('FONCTION')] && r.cells[cols.indexOf('FONCTION')] !== 'Membre' ? '\n' + r.cells[cols.indexOf('FONCTION')] : '') : adminId === 'eleves' ? [r.cells[1], r.cells[0]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('ÂGE')] ? '\n' + r.cells[cols.indexOf('ÂGE')] + ' ans' : '') : adminId === 'membres' || twoNames ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') : r.cells[0], rest: r.cells.slice(1), hover: hov,
         restCells: (adminId === 'membres' ? memberCells(r.cells) : adminId === 'eleves' ? eleveOnly(r.cells) : adminId === 'chorale' ? choraleOnly(r.cells) : adminId === 'instruments' ? instrOnly(r.cells) : adminId === 'documents' ? docOnly(r.cells) : adminId === 'profs' ? profOnly(r.cells) : adminId === 'harmonie' ? harmOnly(r.cells) : adminId === 'cotisations' ? cotisOnly(r.cells) : (hasContact || twoNames) ? eleveCells(r.cells) : r.cells.slice(1).map((t, i) => ({ i, t })).map(({ t, i }) => ({ text: t, style: adminId === 'membres' && cols[i + 1] === 'STATUT' && STATUTS_MEMBRE[t] ? STATUTS_MEMBRE[t] + '; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; white-space:nowrap' : '' }))).map((x, k) => ({ ...x, grow: colGrow(k + 1) })).map((x, k) => { const em = (r.cells[cols.indexOf('EMAIL')] || '').trim(); const isC = MAIL_PANELS.indexOf(adminId) > -1 && (adminId === 'membres' ? k === 0 : dispCols[k + 1] === 'CONTACT'); const ls = String(x.text || '').split('\n'), ix = ls.indexOf(em), hm = isC && !!em && ix > -1; return { ...x, hasMail: hm, noMail: !hm, pre: hm ? ls.slice(0, ix).join('\n') : '', em, post: hm ? ls.slice(ix + 1).join('\n') : '', openMail: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ mailTo: { name: [r.cells[cols.indexOf('PRÉNOM')], r.cells[cols.indexOf('NOM')]].filter(Boolean).join(' ') || r.cells[0], email: em }, mailSubj: '', mailBody: '', mailSent: false, mailFiles: [], mailPhotos: [] }); } }; }),
         details: cols.slice(1).map((c, i) => ({ label: c, value: r.cells[i + 1] || '—' })),
         rowStyle: 'position:relative; cursor:pointer; display:grid; grid-template-columns:' + gridCols + '; gap:12px; padding:12px 16px; border-top:1px solid #eceae4; font-size:14px; align-items:center; background:' + (st.rowEdit === r.id ? '#fdf0f5' : hov ? '#f4efe4' : '#fbf8f1'),
@@ -6817,7 +6820,7 @@ class Component extends DCLogic {
         const pt = { k: adminId, id: st.rowEdit, cells: cur };
         const edit = { E: ed, only: /^p/, set: (key) => (e) => { const v = clean(e.target.value, 'm'), nc = cotApply(st, cx, [pt], { [key]: v }, false).parts[0].cells, iD = cols.indexOf('MONTANT DÛ'); this.setState(s => { const d = (s.rowDraft || cols.map(() => '')).slice(); d[iD] = nc[iD]; return { rowDraft: d, relEd: { ...(s.relEd || {}), [key]: v } }; }); } };
         return { ...none, rowRel: relView(cotReleve(st, cx, [pt]).rows, '· ' + COT_LBL[adminId], edit) }; })(),
-      rowTitle: st.rowEdit === 'new' ? (panel.action || '').replace(/^\+\s*/, '') : ((adminId === 'membres' ? [rd[0], rd[1]].filter(Boolean).join(' ') : rd[0]) || 'Fiche'),
+      rowTitle: st.rowEdit === 'new' ? (panel.action || '').replace(/^\+\s*/, '') : (((cols.indexOf('PRÉNOM') > -1 && cols.indexOf('NOM') > -1) ? [rd[cols.indexOf('PRÉNOM')], rd[cols.indexOf('NOM')]].filter(Boolean).join(' ') : rd[0]) || 'Fiche'),
       rowSaveLabel: st.rowEdit === 'new' ? 'Ajouter' : 'Enregistrer les modifications',
       rowExisting: st.rowEdit !== null && st.rowEdit !== undefined && st.rowEdit !== 'new' && !/^L:/.test(String(st.rowEdit)),
       rowFields: buildFields(adminId, cols, rd, 'rowDraft', '').filter(f => !f.hide),
