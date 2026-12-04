@@ -3093,7 +3093,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap">
                   <span style="font-size:13px; color:#5c5a64">{{ chqSummary }}</span>
                 </div>
-                <p style="font-size:13.5px; color:#5c5a64; margin:0; line-height:1.5">Chèques reçus avec les fiches École, Chorale et Harmonie, classés par date d'encaissement, avec un sous-total par date. « Remettre en banque » les enregistre en recette, puis ils passent dans le bordereau de Comptabilité › Remises en banque.</p>
+                <p style="font-size:13.5px; color:#5c5a64; margin:0; line-height:1.5">Chèques reçus avec les fiches École, Chorale et Harmonie, classés par date d'encaissement puis par nom de famille, avec un sous-total par date. Cochez les chèques (ou « Tout sélectionner »), choisissez une date de remise : « Remettre en banque » les enregistre en recette, puis ils passent dans le bordereau de Comptabilité › Remises en banque.</p>
                 <sc-if value="{{ hasChqSaved }}" hint-placeholder-val="{{ false }}"><div style="background:#e7f0c9; color:#2f5a1f; border-radius:10px; padding:10px 14px; font-size:13.5px; font-weight:600">{{ chqSaved }}</div></sc-if>
                 <sc-if value="{{ chqEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#5c5a64">Aucun chèque en attente.</div></sc-if>
                 <sc-for list="{{ chqGroups }}" as="g" hint-placeholder-count="2">
@@ -3102,12 +3102,22 @@
                       <span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:16px">{{ g.label }}</span>
                       <span style="{{ g.tagStyle }}">{{ g.tag }}</span>
                       <span style="font-size:13px; color:#5c5a64">{{ g.sub }}</span>
-                      <a href="#" onClick="{{ g.remettre }}" style="margin-left:auto; background:#ffe14d; color:#17161c; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ g.btn }}</a><a href="#" onClick="{{ g.dejaToggle }}" style="background:#fff; border:1.5px solid #17161c; color:#17161c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Déjà remis</a>
+                      <label style="margin-left:auto; display:flex; gap:8px; align-items:center; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap"><input type="checkbox" data-chqall checked="{{ g.allOn }}" onChange="{{ g.toggleAll }}" style="width:18px; height:18px; margin:0; accent-color:#17161c">Tout sélectionner</label>
                       <sc-if value="{{ g.dejaOpen }}" hint-placeholder-val="{{ false }}"><div style="flex:1 1 100%; display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fff; border:1px solid #d9d6cf; border-radius:10px; padding:8px 10px; font-size:13px"><span style="font-weight:600">Remis en banque le</span><input type="date" aria-label="Date de remise" value="{{ g.dejaD }}" onChange="{{ g.dejaSet }}" placeholder="jj/mm/aaaa" style="width:150px; box-sizing:border-box; border:1.5px solid #17161c; border-radius:9px; padding:6px 9px; font-size:14px; font-weight:700; font-family:'DM Sans',sans-serif; background:#fffbe0"><a href="#" onClick="{{ g.dejaGo }}" style="background:#17161c; color:#fff; padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap">Valider</a><span style="flex:1 1 200px; font-size:12px; color:#5c5a64">Le chèque sort de la liste, sans nouvelle recette en comptabilité.</span><sc-if value="{{ g.dejaHasErr }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; color:#c0162b; font-weight:600">{{ g.dejaErr }}</span></sc-if></div></sc-if>
                     </div>
+                    <sc-if value="{{ g.hasSel }}" hint-placeholder-val="{{ false }}">
+                      <div data-chqbar style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 14px; background:#fff9d6; border-top:1px solid #eceae4; font-size:13px">
+                        <span style="font-weight:700">{{ g.selTxt }}</span>
+                        <span style="font-weight:600">Date de remise</span><input type="date" aria-label="Date de remise" value="{{ g.selD }}" onChange="{{ g.setSelD }}" style="width:150px; box-sizing:border-box; border:1.5px solid #17161c; border-radius:9px; padding:6px 9px; font-size:14px; font-weight:700; font-family:'DM Sans',sans-serif; background:#fff">
+                        <a href="#" onClick="{{ g.selRemettre }}" style="background:#ffe14d; color:#17161c; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ g.selBtn }}</a>
+                        <a href="#" onClick="{{ g.selDeja }}" style="background:#fff; border:1.5px solid #17161c; color:#17161c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">Déjà remis à cette date</a>
+                        <span style="flex:1 1 100%; font-size:12px; color:#5c5a64">« Remettre en banque » crée la recette à cette date ; « Déjà remis » note seulement la date, sans nouvelle recette.</span>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ g.noSel }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 14px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64">Cochez les chèques à remettre (ou « Tout sélectionner »), puis choisissez une seule date de remise.</div></sc-if>
                     <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
                       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 14px; border-top:1px solid #eceae4; font-size:14px">
-                        <span style="flex:1 1 160px; min-width:0; font-weight:600">{{ it.name }}</span>
+                        <label style="flex:1 1 180px; min-width:0; display:flex; gap:10px; align-items:center; font-weight:600; cursor:pointer"><input type="checkbox" data-chqone checked="{{ it.on }}" onChange="{{ it.toggle }}" style="width:18px; height:18px; margin:0; flex:none; accent-color:#17161c"><span style="min-width:0">{{ it.disp }}</span></label>
                         <span style="flex:1 1 200px; min-width:0; font-size:13px; color:#5c5a64">{{ it.src }}</span>
                         <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; white-space:nowrap">{{ it.date }}</span>
                         <span style="min-width:70px; text-align:right; font-weight:700; white-space:nowrap">{{ it.amount }}</span>
@@ -6512,33 +6522,42 @@ class Component extends DCLogic {
         const t0 = new Date(); t0.setHours(0, 0, 0, 0);
         const toD = (s) => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
         const all = []; let nRemis = 0;
-        COT_SRC.forEach(([k, lbl]) => { const pc = PANELS[k].columns, iE = pc.indexOf('ÉCHÉANCES'); srcRows(k).forEach(r => { const l = parseEch(r.cells[iE]); const name = [r.cells[pc.indexOf('PRÉNOM')], r.cells[pc.indexOf('NOM')]].filter(Boolean).join(' ');
-          l.forEach((x, idx) => { if (x.statut !== 'dossier') { nRemis++; return; } all.push({ k, id: r.id, idx, name, src: lbl, n: l.length > 1 ? 'chèque ' + (idx + 1) + '/' + l.length : 'chèque unique', date: x.date || 'sans date', d: toD(x.date), amt: numEur(x.montant), num: x.num, banque: x.banque }); }); }); });
-        const remettre = (its) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } const today = new Date().toISOString().slice(0, 10), tf = todayFr(), bank = (COMPTES.find(c => !/caisse/i.test(c[0])) || COMPTES[0])[0];
+        COT_SRC.forEach(([k, lbl]) => { const pc = PANELS[k].columns, iE = pc.indexOf('ÉCHÉANCES'); srcRows(k).forEach(r => { const l = parseEch(r.cells[iE]); const prenom = r.cells[pc.indexOf('PRÉNOM')] || '', nom = r.cells[pc.indexOf('NOM')] || '', name = [prenom, nom].filter(Boolean).join(' ');
+          l.forEach((x, idx) => { if (x.statut !== 'dossier') { nRemis++; return; } all.push({ k, id: r.id, idx, name, nom, prenom, disp: [String(nom).toUpperCase(), prenom].filter(Boolean).join(' '), src: lbl, n: l.length > 1 ? 'chèque ' + (idx + 1) + '/' + l.length : 'chèque unique', date: x.date || 'sans date', d: toD(x.date), amt: numEur(x.montant), num: x.num, banque: x.banque }); }); }); });
+        const remettre = (its, dFr) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } const tf = /^\d{2}\/\d{2}\/\d{4}$/.test(dFr || '') ? dFr : todayFr(), today = toIsoD(tf), bank = (COMPTES.find(c => !/caisse/i.test(c[0])) || COMPTES[0])[0];
           this.setState(s => { const te = { ...(s.tableEdits || {}) }, ecs = [];
             its.forEach(it => { const pc = PANELS[it.k].columns, iE = pc.indexOf('ÉCHÉANCES'); const cur0 = (te[it.k] || {})[it.id] || (srcRows(it.k).find(r => String(r.id) === String(it.id)) || {}).cells; if (!cur0) return;
               const c = pc.map((x, j) => cur0[j] != null ? String(cur0[j]) : ''); const l = parseEch(c[iE]); const x = l[it.idx]; if (!x || x.statut !== 'dossier') return;
               l[it.idx] = { ...x, statut: 'remis:' + tf }; c[iE] = serEch(l); te[it.k] = { ...(te[it.k] || {}), [it.id]: c };
               ecs.push({ id: 'ec' + Date.now() + '-' + ecs.length, type: 'recette', date: today, montant: centsStr(numEur(x.montant) * 100), libelle: 'Cotisation ' + it.name + ' (' + it.src + ')' + (l.length > 1 ? ' · chèque ' + (it.idx + 1) + '/' + l.length : ''), poste: 'Adhésions, cotisations, membres', reglement: 'chèque', compte: bank, piece: x.num ? 'Chèque n° ' + x.num : '', note: 'Chèque sorti du dossier des cotisations', fichier: '', auto: true }); });
             const tot = ecs.reduce((a, x) => a + numEur(x.montant), 0);
-            return { tableEdits: te, ecExtra: (s.ecExtra || []).concat(ecs), chqSaved: ecs.length ? pl(ecs.length, 'chèque remis', 'chèques remis') + ' (' + eur(tot) + '). ' + (ecs.length > 1 ? 'Ils sont enregistrés' : 'Il est enregistré') + ' en recette et ' + (ecs.length > 1 ? 'attendent' : 'attend') + ' le bordereau dans Comptabilité › Remises en banque.' : '' }; }); };
+            return { tableEdits: te, chqSel: {}, ecExtra: (s.ecExtra || []).concat(ecs), chqSaved: ecs.length ? pl(ecs.length, 'chèque remis', 'chèques remis') + ' (' + eur(tot) + '). ' + (ecs.length > 1 ? 'Ils sont enregistrés' : 'Il est enregistré') + ' en recette et ' + (ecs.length > 1 ? 'attendent' : 'attend') + ' le bordereau dans Comptabilité › Remises en banque.' : '' }; }); };
         // Chèques déjà déposés en banque hors du site : on note seulement la date, sans créer de recette (elle est déjà en comptabilité).
         const deja = (its, d) => { const tf = d; this.setState(s => { const te = { ...(s.tableEdits || {}) }; let n = 0, tot = 0;
             its.forEach(it => { const pc = PANELS[it.k].columns, iE = pc.indexOf('ÉCHÉANCES'); const cur0 = (te[it.k] || {})[it.id] || (srcRows(it.k).find(r => String(r.id) === String(it.id)) || {}).cells; if (!cur0) return;
               const c = pc.map((x, j) => cur0[j] != null ? String(cur0[j]) : ''); const l = parseEch(c[iE]); const x = l[it.idx]; if (!x || x.statut !== 'dossier') return;
               l[it.idx] = { ...x, statut: 'remis:' + tf }; c[iE] = serEch(l); te[it.k] = { ...(te[it.k] || {}), [it.id]: c }; n++; tot += numEur(x.montant); });
-            return { tableEdits: te, chqDeja: null, chqSaved: n ? pl(n, 'chèque noté', 'chèques notés') + ' « déjà remis » le ' + tf + ' (' + eur(tot) + '). Aucune recette n’a été ajoutée : elle est censée être déjà en comptabilité.' : '' }; }); };
+            return { tableEdits: te, chqDeja: null, chqSel: {}, chqSaved: n ? pl(n, 'chèque noté', 'chèques notés') + ' « déjà remis » le ' + tf + ' (' + eur(tot) + '). Aucune recette n’a été ajoutée : elle est censée être déjà en comptabilité.' : '' }; }); };
         const dejaUi = (key, its) => { const D = st.chqDeja, open = !!D && D.key === key, dv = open ? D.d : todayFr();
           return { dejaOpen: open, dejaD: toIsoD(dv), dejaToggle: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ chqDeja: open ? null : { key, d: todayFr(), err: '' } }); },
             dejaSet: (e) => { const v = frIn(e.target.value).replace(/[^\d\/]/g, '').slice(0, 10); this.setState(s => ({ chqDeja: { ...(s.chqDeja || { key }), d: v, err: '' } })); },
             dejaErr: open ? (D.err || '') : '', dejaHasErr: open && !!D.err,
             dejaGo: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dv)) return this.setState(s => ({ chqDeja: { ...(s.chqDeja || {}), err: 'Indiquez la date de remise sous la forme jj/mm/aaaa.' } })); deja(its, dv); } }; };
         const groups = {}; all.forEach(it => { const key = it.d ? it.d.getFullYear() + '-' + String(it.d.getMonth() + 1).padStart(2, '0') + '-' + String(it.d.getDate()).padStart(2, '0') : '0000'; (groups[key] = groups[key] || []).push(it); });
-        const chqGroups = Object.keys(groups).sort().map(key => { const its = groups[key].sort((a, b) => ((a.d || 0) - (b.d || 0)) || a.name.localeCompare(b.name)); const tot = its.reduce((a, x) => a + x.amt, 0); const due = its.some(x => !x.d || x.d <= t0); const [y, m, dd] = key.split('-');
+        const chqGroups = Object.keys(groups).sort().map(key => { const its = groups[key].sort((a, b) => String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' }) || String(a.prenom).localeCompare(String(b.prenom), 'fr', { sensitivity: 'base' }) || (a.idx - b.idx));
+          const ik = (x) => x.k + ':' + x.id + ':' + x.idx, SEL = st.chqSel || {}, selIts = its.filter(x => SEL[ik(x)]), selTot = selIts.reduce((a, x) => a + x.amt, 0);
+          const allOn = its.length > 0 && selIts.length === its.length, RD = (st.chqRemD || {})[key] || todayFr();
+          const setSel = (list, v) => this.setState(s2 => { const o = { ...(s2.chqSel || {}) }; list.forEach(x => { if (v) o[ik(x)] = true; else delete o[ik(x)]; }); return { chqSel: o, chqSaved: '' }; }); const tot = its.reduce((a, x) => a + x.amt, 0); const due = its.some(x => !x.d || x.d <= t0); const [y, m, dd] = key.split('-');
           return { label: key === '0000' ? 'Sans date' : (+dd === 1 ? '1er' : String(+dd)) + ' ' + MO[+m - 1] + ' ' + y, tag: due ? 'À remettre' : 'En attente',
             tagStyle: 'font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; ' + (due ? 'background:#f7dde0; color:#8f1d2c' : 'background:#ffe9a8; color:#6b5200'),
             sub: pl(its.length, 'chèque', 'chèques') + ' · sous-total ' + eur(tot), btn: 'Remettre en banque (' + eur(tot) + ')', remettre: remettre(its), ...dejaUi('g:' + key, its),
-            items: its.map(x => ({ name: x.name, src: x.src + ' · ' + x.n + (x.num ? ' · n° ' + x.num : '') + (x.banque ? ' · ' + x.banque : ''), date: x.date, amount: eur(x.amt), remettre: remettre([x]), ...dejaUi('i:' + x.k + ':' + x.id + ':' + x.idx, [x]) })) }; });
+            allOn, toggleAll: () => setSel(its, !allOn), hasSel: selIts.length > 0, noSel: !selIts.length,
+            selTxt: pl(selIts.length, 'chèque sélectionné', 'chèques sélectionnés') + ' sur ' + its.length + ' · ' + eur(selTot),
+            selD: toIsoD(RD), setSelD: (e) => { const v = frIn(e.target.value); this.setState(s2 => ({ chqRemD: { ...(s2.chqRemD || {}), [key]: v } })); },
+            selRemettre: (e) => { if (!/^\d{2}\/\d{2}\/\d{4}$/.test(RD)) { if (e) e.preventDefault(); return; } remettre(selIts, RD)(e); },
+            selDeja: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (/^\d{2}\/\d{2}\/\d{4}$/.test(RD)) deja(selIts, RD); },
+            selBtn: 'Remettre en banque (' + eur(selTot) + ')',
+            items: its.map(x => ({ on: !!SEL[ik(x)], toggle: () => setSel([x], !SEL[ik(x)]), disp: x.disp || x.name, name: x.name, src: x.src + ' · ' + x.n + (x.num ? ' · n° ' + x.num : '') + (x.banque ? ' · ' + x.banque : ''), date: x.date, amount: eur(x.amt), remettre: remettre([x]), ...dejaUi('i:' + x.k + ':' + x.id + ':' + x.idx, [x]) })) }; });
         const totAll = all.reduce((a, x) => a + x.amt, 0);
         return { ...z, chqGroups, chqEmpty: !all.length, chqSummary: (all.length ? pl(all.length, 'chèque', 'chèques') + ' en dossier · ' + eur(totAll) : 'Dossier vide') + (nRemis ? ' · ' + pl(nRemis, 'déjà remis', 'déjà remis') : '') }; })(),
       tarifRows: tarifsCur.map((t, k) => { const ed = st.tarifEdit === k, dr = st.tarifDraft || t; return { isAdh: /adh[ée]sion/i.test(t.label || ''), label: t.label || '(sans libellé)', amount: eur(numEur(t.montant)), editing: ed, view: !ed,
