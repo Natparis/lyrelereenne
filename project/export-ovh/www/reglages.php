@@ -55,6 +55,14 @@ if ($action === 'creer') {
   if (!lyre_tech_creer($c)) out(500, ['ok' => false, 'error' => 'Écriture impossible sur le serveur (droits du dossier donnees-lyre).']);
   out(200, $etat());
 }
+// Code des réglages oublié : un compte qui gère les droits du bureau (ou le code du bureau) peut l'effacer.
+// Les clés Brevo et Claude restent en place ; un nouveau code est choisi ensuite.
+if ($action === 'reinit_tech') {
+  $qui = lyre_bureau($cfg);
+  if (!lyre_droit($qui, 'droits')) out(403, ['ok' => false, 'error' => 'Seul un compte qui gère les droits du bureau (le président) peut remettre ce code à zéro.']);
+  if (!lyre_tech_effacer()) out(500, ['ok' => false, 'error' => 'Écriture impossible sur le serveur (droits du dossier donnees-lyre).']);
+  out(200, $etat());
+}
 if ($action === 'verifier') {
   if (!lyre_tech_ok((string)($in['tech'] ?? ''))) { sleep(1); out(403, ['ok' => false, 'error' => 'Code des réglages incorrect.']); }
   out(200, $etat());

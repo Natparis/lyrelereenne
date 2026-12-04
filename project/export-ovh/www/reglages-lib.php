@@ -28,6 +28,7 @@ function lyre_claude_http($k, $method, $path, $body = null, $beta = '', $timeout
 }
 function lyre_tech_defini() { $r = lyre_reglages_lire(); return !empty($r['tech_hash']); }
 function lyre_tech_ok($code) { $r = lyre_reglages_lire(); return !empty($r['tech_hash']) && $code !== '' && password_verify($code, $r['tech_hash']); }
+function lyre_tech_effacer() { $r = lyre_reglages_lire(); unset($r['tech_hash']); return lyre_reglages_ecrire($r); }
 function lyre_tech_creer($code) { $r = lyre_reglages_lire(); $r['tech_hash'] = password_hash($code, PASSWORD_DEFAULT); return lyre_reglages_ecrire($r); }
 
 // ---- Fichiers protégés, jetons de session, comptes du bureau ----
