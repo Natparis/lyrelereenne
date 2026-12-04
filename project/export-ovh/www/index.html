@@ -2836,6 +2836,14 @@
               </sc-if>
               </sc-if>
               <sc-if value="{{ tabBanque }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:14px">
+                <sc-for list="{{ compta.banques }}" as="b" hint-placeholder-count="2">
+                  <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#cdd9f5">
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">{{ b.label }}</div>
+                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ b.solde }}</div>
+                  </div>
+                </sc-for>
+              </div>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
                 <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
                   <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Saisir une remise en banque</h3>
@@ -2899,45 +2907,9 @@
                 </sc-if>
               </div>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
-                  <div>
-                    <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Chèques en attente d'être déposés</h3>
-                    <p style="font-size:13.5px; color:#5c5a64; margin:0">Cochez les chèques déposés ensemble à la banque, puis cliquez sur « Valider ».</p>
-                  </div>
-                  <div style="text-align:right">
-                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:22px">{{ remPendingTotal }}</div>
-                    <div style="font-size:12.5px; color:#5c5a64">{{ remPendingCount }}</div>
-                  </div>
-                </div>
-                <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
-                  <span style="width:78px">DÉPOSÉ</span><span style="flex:1">DATE</span><span style="flex:2.4">ÉMETTEUR / LIBELLÉ</span><span style="flex:1">RÈGLEMENT</span><span style="flex:1; text-align:right">MONTANT</span>
-                </div>
-                <sc-for list="{{ remPending }}" as="r" hint-placeholder-count="2">
-                  <a href="#" onClick="{{ r.toggle }}" style="{{ r.rowStyle }}">
-                    <span style="{{ r.boxStyle }}">{{ r.mark }}</span>
-                    <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ r.date }}</span>
-                    <span style="flex:2.4">{{ r.libelle }}</span>
-                    <span style="flex:1; color:#5c5a64">{{ r.reglement }}</span>
-                    <span style="flex:1; text-align:right; font-weight:700">{{ r.montant }}</span>
-                  </a>
-                </sc-for>
-                <sc-if value="{{ remNone }}" hint-placeholder-val="{{ false }}">
-                  <div style="padding:20px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun chèque en attente de dépôt.</div>
-                </sc-if>
-                <sc-if value="{{ remHasPending }}" hint-placeholder-val="{{ true }}">
-                  <div style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; padding:16px 18px; border-top:1px solid #d9d6cf; background:#faf9f7">
-                    <div style="display:flex; gap:12px; align-items:center; margin-left:auto; flex-wrap:wrap">
-                      <a href="#" onClick="{{ remSelectAll }}" style="font-size:13px; color:#2b6fb5; font-weight:600">Tout cocher</a>
-                      <span style="font-size:14px"><strong>{{ remSelTotal }}</strong> · {{ remSelCount }}</span>
-                      <a href="#" onClick="{{ createRemise }}" style="{{ remBtnStyle }}">Valider</a>
-                    </div>
-                  </div>
-                </sc-if>
-              </div>
-              <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
                 <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
                   <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Remises comptabilisées</h3>
-                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Remises de chèques déjà créées, avec leur bordereau.</p>
+                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Remises déjà enregistrées, avec le compte crédité et leur bordereau.</p>
                 </div>
                 <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
                   <span style="flex:1">DATE</span><span style="flex:2.4">REMISE</span><span style="flex:1; text-align:right">MONTANT</span><span style="width:190px"></span>
@@ -5924,7 +5896,7 @@ class Component extends DCLogic {
       remNoDone: !(st.remises || []).length, remHasDone: (st.remises || []).length > 0,
       remDone: (st.remises || []).map(r => ({
         date: frDate(r.date), total: fmtAmt(r.total) + ' €',
-        label: r.manual ? 'Remise ' + r.type + (r.nb ? ' · ' + plural(parseInt(r.nb, 10) || 0, 'chèque', 'chèques') : '') + (r.bord ? ' · bordereau ' + r.bord : '') : plural(r.items.length, 'encaissement', 'encaissements') + ' · ' + r.compte,
+        label: r.manual ? 'Remise ' + r.type + (r.nb ? ' · ' + plural(parseInt(r.nb, 10) || 0, 'chèque', 'chèques') : '') + (r.bord ? ' · bordereau ' + r.bord : '') + ' · ' + (r.compte || COMPTE_NOMS[0]) : plural(r.items.length, 'encaissement', 'encaissements') + ' · ' + r.compte,
         download: csv('remise-banque-' + r.date + '.csv', ['DATE', 'LIBELLÉ', 'RÈGLEMENT', 'MONTANT'], r.lines.concat([['', 'TOTAL DE LA REMISE', '', String(r.total).replace('.', ',')]])),
         cancel: (e) => { if (e) e.preventDefault(); this.setState(s => ({ remises: (s.remises || []).filter(x => x.id !== r.id) })); }
       }))
@@ -6953,7 +6925,7 @@ class Component extends DCLogic {
       isCompta: panel.kind === 'compta', notCompta: panel.kind !== 'compta' && panel.kind !== 'espace' && panel.kind !== 'emails', isTenues: panel.kind === 'tenues', isAdmCovoit: panel.kind === 'covoit', isEspace: panel.kind === 'espace',
       ...(() => { const ct = st.comptaTab === 'ecritures' ? 'depenses' : st.comptaTab; const cur = (st.ecEdit !== null && st.ecEdit !== undefined) ? (ct === 'recettes' ? 'recettes' : 'depenses') : (ct || 'recettes');
         return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', tabCheques: cur === 'cheques', tabComptes: cur === 'comptes', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
-          comptaTabs: [['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Remise en banque'], ['cheques', 'Chèques en attente'], ['comptes', 'Comptes bancaires'], ['avances', 'Avances membres'], ['chiffres', 'Chiffres clés']].map(([k, label]) => ({ label,
+          comptaTabs: [['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['cheques', 'Chèques en attente'], ['comptes', 'Comptes bancaires'], ['avances', 'Avances membres'], ['chiffres', 'Chiffres clés']].map(([k, label]) => ({ label,
             pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: (k === 'depenses' || k === 'recettes') ? 'new' : null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
             style: 'padding:11px 18px; font-size:14.5px; font-weight:700; margin-bottom:-1px; white-space:nowrap; flex:none; border-bottom:3px solid ' + (cur === k ? '#e3106e; color:#17161c' : 'transparent; color:#8b8893') })) }; })(),
       submitted: st.submitted,
