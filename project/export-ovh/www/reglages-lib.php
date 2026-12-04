@@ -13,6 +13,19 @@ function lyre_reglages_ecrire($arr) {
 }
 function lyre_brevo_saved() { $r = lyre_reglages_lire(); return (string)($r['brevo_key'] ?? ''); }
 function lyre_brevo_save($k) { $r = lyre_reglages_lire(); if ($k === '') unset($r['brevo_key']); else $r['brevo_key'] = $k; return lyre_reglages_ecrire($r); }
+function lyre_claude_saved() { $r = lyre_reglages_lire(); return (string)($r['claude_key'] ?? ''); }
+function lyre_claude_save($k) { $r = lyre_reglages_lire(); if ($k === '') unset($r['claude_key']); else $r['claude_key'] = $k; return lyre_reglages_ecrire($r); }
+// Appel à l'API Claude (Anthropic) depuis le serveur : la clé ne quitte jamais le serveur.
+function lyre_claude_http($k, $method, $path, $body = null, $beta = '', $timeout = 30) {
+  $h = ['x-api-key: ' . $k, 'anthropic-version: 2026-10-21', 'content-type: application/json'];
+  if ($beta !== '') $h[] = 'anthropic-beta: ' . $beta;
+  $ch = curl_init((getenv('LYRE_ANTHROPIC_BASE') ?: 'https://api.anthropic.com') . $path);
+  $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_HTTPHEADER => $h];
+  if ($method === 'POST') { $o[CURLOPT_POST] = true; $o[CURLOPT_POSTFIELDS] = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
+  curl_setopt_array($ch, $o);
+  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  return [$code, json_decode((string)$res, true)];
+}
 function lyre_tech_defini() { $r = lyre_reglages_lire(); return !empty($r['tech_hash']); }
 function lyre_tech_ok($code) { $r = lyre_reglages_lire(); return !empty($r['tech_hash']) && $code !== '' && password_verify($code, $r['tech_hash']); }
 function lyre_tech_creer($code) { $r = lyre_reglages_lire(); $r['tech_hash'] = password_hash($code, PASSWORD_DEFAULT); return lyre_reglages_ecrire($r); }
@@ -61,30 +74,6 @@ function lyre_essais($cle, $echec = null) {
   return count($t[$k] ?? []) < 8;
 }
 function lyre_ip() { return (string)($_SERVER['REMOTE_ADDR'] ?? ''); }
-// Envoi d'un e-mail à une seule personne (mot de passe oublié…) : Brevo si une clé est réglée, sinon l'hébergement OVH.
-// Expéditeur : celui des réglages des envois du site, sinon celui de config-site.php.
-function lyre_mail($cfg, $to, $subject, $text, $html) {
-  $p = lyre_fichier_lire('prive'); $mc = (is_array($p) && isset($p['mailCfg']) && is_array($p['mailCfg'])) ? $p['mailCfg'] : [];
-  $from = trim((string)($mc['fromEmail'] ?? '')); if (!filter_var($from, FILTER_VALIDATE_EMAIL)) $from = trim((string)($cfg['from_email'] ?? ''));
-  $name = trim(str_replace(["\r", "\n"], ' ', (string)($mc['fromName'] ?? ''))) ?: (string)($cfg['from_name'] ?? 'La Lyre Léréenne');
-  if (!filter_var($from, FILTER_VALIDATE_EMAIL) || stripos($from, 'votre-domaine') !== false) return [false, 'adresse d’expédition non réglée'];
-  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return [false, 'adresse du destinataire invalide'];
-  $key = lyre_brevo_saved(); if ($key === '') $key = (string)($cfg['brevo_key'] ?? '');
-  if ($key !== '' && function_exists('curl_init')) {
-    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
-    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
-      CURLOPT_HTTPHEADER => ['api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
-      CURLOPT_POSTFIELDS => json_encode(['sender' => ['name' => $name, 'email' => $from], 'to' => [['email' => $to]], 'subject' => $subject, 'textContent' => $text, 'htmlContent' => $html], JSON_UNESCAPED_UNICODE)]);
-    $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-    if ($code >= 200 && $code < 300) return [true, 'brevo'];
-    $j = json_decode((string)$res, true); return [false, 'Brevo : ' . (string)($j['message'] ?? ('code ' . $code))];
-  }
-  $enc = function ($s) { return '=?UTF-8?B?' . base64_encode($s) . '?='; }; $b = 'b_' . md5(uniqid('', true));
-  $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
-        . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
-  $h = "From: " . $enc($name) . " <$from>\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$b\"\r\n";
-  return @mail($to, $enc($subject), $body, $h, '-f' . $from) ? [true, 'ovh'] : [false, 'l’hébergement OVH a refusé l’envoi'];
-}
 function lyre_norm($s) { $s = strtr(mb_strtolower(trim((string)$s), 'UTF-8'), ['à'=>'a','â'=>'a','ä'=>'a','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','î'=>'i','ï'=>'i','ô'=>'o','ö'=>'o','ù'=>'u','û'=>'u','ü'=>'u','ç'=>'c','œ'=>'oe']); return preg_replace('/\s+/', ' ', $s); }
 
 // ---- Espace membres ----

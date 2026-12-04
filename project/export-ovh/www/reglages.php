@@ -1,5 +1,5 @@
 <?php
-// Réglages Brevo enregistrés depuis l'administration du site.
+// Réglages Brevo et clé Claude (analyse des relevés) enregistrés depuis l'administration du site.
 // La clé est gardée sur le serveur (donnees-lyre/reglages.json.php) et n'est jamais renvoyée en entier.
 // GET  reglages.php            + X-Code -> état (clé présente, 4 derniers caractères)
 // POST reglages.php {action}   + X-Code -> action = enregistrer (cle), retirer, tester (expediteur)
@@ -16,7 +16,7 @@ $fileKey = lyre_brevo_saved();
 $cfgKey = (string)($cfg['brevo_key'] ?? '');
 $key = $fileKey !== '' ? $fileKey : $cfgKey;
 $etat = function () use (&$key, &$fileKey, $cfgKey) {
-  return ['ok' => true, 'techSet' => lyre_tech_defini(), 'brevo' => $key !== '', 'fin' => $key !== '' ? substr($key, -4) : '', 'source' => $fileKey !== '' ? 'site' : ($cfgKey !== '' ? 'config' : '')];
+  return ['ok' => true, 'techSet' => lyre_tech_defini(), 'brevo' => $key !== '', 'fin' => $key !== '' ? substr($key, -4) : '', 'source' => $fileKey !== '' ? 'site' : ($cfgKey !== '' ? 'config' : ''), 'claude' => lyre_claude_saved() !== '', 'claudeFin' => lyre_claude_saved() !== '' ? substr(lyre_claude_saved(), -4) : ''];
 };
 function lyre_refus_droits($j) { $m = strtolower((string)(is_array($j) ? ($j['message'] ?? '') . ' ' . ($j['code'] ?? '') : '')); return (bool)preg_match('/permission|scope|not allowed|forbidden|restricted|access/', $m) && !preg_match('/key not found|invalid|disabled/', $m); }
 $brevo = function ($k, $path) {
@@ -72,6 +72,17 @@ if ($action === 'enregistrer') {
   $key = $k; $fileKey = $k;
   out(200, $etat() + ['compte' => $restreinte ? '' : (string)($j['email'] ?? ''), 'restreinte' => $restreinte]);
 }
+if ($action === 'claude_enregistrer') {
+  $k = trim((string)($in['cle'] ?? ''));
+  if (!preg_match('/^sk-ant-[A-Za-z0-9_-]{20,}$/', $k)) out(400, ['ok' => false, 'error' => 'Ce n’est pas une clé API Claude (elle commence par « sk-ant- »).']);
+  [$code, $j] = lyre_claude_http($k, 'GET', '/v1/models?limit=1');
+  if ($code === 0) out(502, ['ok' => false, 'error' => 'Le serveur OVH n’arrive pas à joindre Anthropic. Réessayez dans quelques minutes.']);
+  if ($code === 401 || $code === 403) out(400, ['ok' => false, 'error' => 'Anthropic refuse cette clé : vérifiez qu’elle est copiée en entier et active.']);
+  if ($code < 200 || $code >= 300) out(502, ['ok' => false, 'error' => 'Réponse inattendue d’Anthropic (code ' . $code . ')' . (is_array($j) && isset($j['error']['message']) ? ' : « ' . $j['error']['message'] . ' »' : '') . '.']);
+  if (!lyre_claude_save($k)) out(500, ['ok' => false, 'error' => 'Écriture impossible sur le serveur (droits du dossier donnees-lyre).']);
+  out(200, $etat());
+}
+if ($action === 'claude_retirer') { lyre_claude_save(''); out(200, $etat()); }
 if ($action === 'retirer') {
   lyre_brevo_save('');
   $fileKey = ''; $key = $cfgKey;

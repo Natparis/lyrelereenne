@@ -2974,33 +2974,59 @@
                 </div>
               </div>
               <div style="border:1px solid #e3e1db; border-radius:14px; padding:18px">
-                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:6px">IMPORT EXCEL</div>
-                <p style="font-size:13.5px; color:#5c5a64; margin:0 0 14px; line-height:1.5">Déposez le relevé de la banque ou votre tableau de saisie. Les colonnes sont reconnues d'après le modèle ci-dessous. Vous cochez ensuite les écritures à garder avant de valider.</p>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:6px">RELEVÉ BANCAIRE · PHOTO, SCAN, PDF OU EXCEL</div>
+                <p style="font-size:13.5px; color:#5c5a64; margin:0 0 14px; line-height:1.5">Photographiez ou scannez le relevé papier, ou déposez le PDF ou l'export Excel de la banque. Une photo ou un PDF est lu par Claude : chaque opération est comparée à la comptabilité ({{ compta.rp.compte }}). Celles déjà enregistrées sont pointées, les autres sont préparées : vous vérifiez, puis vous confirmez.</p>
                 <div onDragOver="{{ compta.imp.dragOver }}" onDragLeave="{{ compta.imp.dragLeave }}" onDrop="{{ compta.imp.drop }}" style="{{ compta.imp.dropStyle }}">
-                  <span>glisser un fichier .xlsx ou .csv ici</span>
+                  <span>glisser ici une photo, un PDF, un .xlsx ou un .csv</span>
                   <sc-if value="{{ compta.imp.fileName }}" hint-placeholder-val="{{ false }}"><span style="font-weight:700; color:#17161c">{{ compta.imp.fileName }}</span></sc-if>
-                  <sc-if value="{{ compta.imp.busy }}" hint-placeholder-val="{{ false }}"><span>Lecture du fichier…</span></sc-if>
+                  <sc-if value="{{ compta.imp.fileBusy }}" hint-placeholder-val="{{ false }}"><span>Lecture du fichier…</span></sc-if>
+                  <sc-if value="{{ compta.imp.aiBusy }}" hint-placeholder-val="{{ false }}"><span data-aibusy style="font-weight:700; color:#2b6fb5">Claude lit le relevé… comptez 30 secondes à 2 minutes.</span></sc-if>
                 </div>
-                <input type="file" ref="{{ compta.imp.inputRef }}" accept=".csv,.xlsx,.xls,text/csv" onChange="{{ compta.imp.pick }}" style="display:none">
+                <input type="file" ref="{{ compta.imp.inputRef }}" accept=".csv,.xlsx,.xls,text/csv,image/*,application/pdf,.pdf,.heic" onChange="{{ compta.imp.pick }}" style="display:none">
+                <input type="file" ref="{{ compta.imp.camRef }}" accept="image/*" capture="environment" onChange="{{ compta.imp.pick }}" style="display:none">
                 <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
-                  <a href="#" onClick="{{ compta.imp.browse }}" style="background:#17161c; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">Choisir le fichier</a>
+                  <a href="#" onClick="{{ compta.imp.camera }}" data-cam style="background:#2b6fb5; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">📷 Photographier le relevé</a>
+                  <a href="#" onClick="{{ compta.imp.browse }}" style="background:#17161c; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">Choisir un fichier (photo, PDF, Excel)</a>
                   <a href="#" onClick="{{ compta.dlModele }}" style="border:1px solid #d9d6cf; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600">Télécharger le modèle</a>
                 </div>
                 <sc-if value="{{ compta.imp.hasErr }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top:14px; background:#fbe9eb; color:#8f1d2c; border-radius:10px; padding:12px 14px; font-size:13.5px; font-weight:600">{{ compta.imp.err }}</div>
                 </sc-if>
+                <div data-claudekey style="margin-top:14px; border-top:1px solid #eceae4; padding-top:12px; display:flex; flex-direction:column; gap:10px">
+                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span style="{{ compta.ck.statusStyle }}">{{ compta.ck.status }}</span><a href="#" onClick="{{ compta.ck.toggle }}" style="color:#4a4853; font-size:13px; font-weight:600; text-decoration:underline">{{ compta.ck.toggleLabel }}</a></div>
+                  <sc-if value="{{ compta.ck.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="background:#fbf8f1; border:1px solid #e3e1db; border-radius:12px; padding:14px; display:grid; gap:10px">
+                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">CLÉ API CLAUDE (ANTHROPIC)</span><input type="password" value="{{ compta.ck.keyIn }}" onChange="{{ compta.ck.setKeyIn }}" autocomplete="off" placeholder="sk-ant-…" style="border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></label>
+                      <sc-if value="{{ compta.ck.needTech }}" hint-placeholder-val="{{ false }}"><label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">CODE DES RÉGLAGES</span><input type="password" value="{{ compta.ck.techIn }}" onChange="{{ compta.ck.setTechIn }}" autocomplete="off" style="border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></label></sc-if>
+                      <div style="display:flex; gap:10px; flex-wrap:wrap">
+                        <a href="#" onClick="{{ compta.ck.save }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer la clé</a>
+                        <sc-if value="{{ compta.ck.has }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ compta.ck.remove }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; color:#17161c">Retirer la clé</a></sc-if>
+                      </div>
+                      <sc-if value="{{ compta.ck.hasMsg }}" hint-placeholder-val="{{ false }}"><div style="{{ compta.ck.msgStyle }}">{{ compta.ck.msg }}</div></sc-if>
+                      <div style="font-size:12.5px; color:#5c5a64; line-height:1.5">Clé à créer sur console.anthropic.com › API Keys (prévoir quelques euros de crédit : une analyse de relevé coûte quelques centimes). Elle est gardée sur le serveur, protégée par le code des réglages (le même que pour Brevo), et n'est jamais affichée dans le site.</div>
+                    </div>
+                  </sc-if>
+                </div>
                 <sc-if value="{{ compta.imp.isDone }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top:14px; background:#e7f0c9; color:#2f5a1f; border-radius:10px; padding:12px 14px; font-size:13.5px; font-weight:600">{{ compta.imp.done }}</div>
                 </sc-if>
                 <sc-if value="{{ compta.imp.hasRows }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top:16px; border:1px solid #d9d6cf; border-radius:12px; overflow:hidden">
+                    <sc-if value="{{ compta.imp.isAi }}" hint-placeholder-val="{{ false }}">
+                      <div data-aihead style="padding:14px; background:#e4edf8; font-size:13.5px; line-height:1.55; display:grid; gap:6px">
+                        <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">{{ compta.imp.aiTitle }}</div>
+                        <div style="font-weight:600; color:#2f5a1f">{{ compta.imp.aiPassed }}</div>
+                        <sc-if value="{{ compta.imp.hasAiRemarque }}" hint-placeholder-val="{{ false }}"><div style="font-weight:600; color:#6b5200">{{ compta.imp.aiRemarque }}</div></sc-if>
+                        <sc-if value="{{ compta.imp.hasSolde }}" hint-placeholder-val="{{ false }}"><div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><span>{{ compta.imp.soldeTxt }}</span><a href="#" onClick="{{ compta.imp.useSolde }}" style="border:1px solid #2b6fb5; color:#2b6fb5; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:700">Reporter dans le rapprochement</a></div></sc-if>
+                      </div>
+                    </sc-if>
                     <div style="padding:12px 14px; background:#f7f6f3; font-size:13.5px; line-height:1.5">
                       <div style="font-weight:700">{{ compta.imp.summary }}</div>
                       <div style="color:#5c5a64">{{ compta.imp.notes }}</div>
                     </div>
                     <div style="overflow-x:auto">
                       <div style="min-width:640px">
-                        <label style="display:grid; grid-template-columns:28px 92px minmax(0,1.6fr) minmax(0,1fr) 100px 96px; gap:10px; align-items:center; padding:9px 14px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:#6d6b74; cursor:pointer">
+                        <label style="display:grid; grid-template-columns:28px 92px minmax(0,1.6fr) minmax(0,1fr) 120px 96px; gap:10px; align-items:center; padding:9px 14px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:#6d6b74; cursor:pointer">
                           <input type="checkbox" checked="{{ compta.imp.allOn }}" onChange="{{ compta.imp.toggleAll }}" style="width:16px; height:16px; margin:0; accent-color:#17161c">
                           <span>DATE</span><span>LIBELLÉ</span><span>POSTE</span><span>RÈGLEMENT</span><span style="text-align:right">MONTANT</span>
                         </label>
@@ -3008,9 +3034,9 @@
                           <label style="{{ r.rowStyle }}">
                             <input type="checkbox" checked="{{ r.on }}" onChange="{{ r.toggle }}" style="width:16px; height:16px; margin:0; accent-color:#17161c">
                             <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ r.dateFr }}</span>
-                            <span style="min-width:0"><span style="display:block">{{ r.libelle }}</span><sc-if value="{{ r.hasFlag }}" hint-placeholder-val="{{ false }}"><span style="{{ r.flagStyle }}">{{ r.flag }}</span></sc-if></span>
-                            <span>{{ r.poste }}</span>
-                            <span style="color:#5c5a64">{{ r.reglement }}</span>
+                            <span style="min-width:0"><sc-if value="{{ r.canEdit }}" hint-placeholder-val="{{ false }}"><input type="text" value="{{ r.libelle }}" onChange="{{ r.setLib }}" onClick="{{ r.stop }}" style="border:1px solid #d9d6cf; border-radius:8px; padding:6px 8px; font-size:13px; font-family:'DM Sans',sans-serif; background:#fff; width:100%; box-sizing:border-box"></sc-if><sc-if value="{{ r.readOnly }}" hint-placeholder-val="{{ false }}"><span style="display:block">{{ r.libelle }}</span></sc-if><sc-if value="{{ r.hasFlag }}" hint-placeholder-val="{{ false }}"><span style="{{ r.flagStyle }}">{{ r.flag }}</span></sc-if></span>
+                            <span style="min-width:0"><sc-if value="{{ r.canEdit }}" hint-placeholder-val="{{ false }}"><select value="{{ r.poste }}" onChange="{{ r.setPoste }}" onClick="{{ r.stop }}" style="border:1px solid #d9d6cf; border-radius:8px; padding:6px 8px; font-size:13px; font-family:'DM Sans',sans-serif; background:#fff; width:100%; box-sizing:border-box"><sc-for list="{{ r.postes }}" as="o" hint-placeholder-count="2"><option value="{{ o }}">{{ o }}</option></sc-for></select></sc-if><sc-if value="{{ r.readOnly }}" hint-placeholder-val="{{ false }}"><span>{{ r.poste }}</span></sc-if></span>
+                            <span style="min-width:0; color:#5c5a64"><sc-if value="{{ r.canEdit }}" hint-placeholder-val="{{ false }}"><select value="{{ r.reglement }}" onChange="{{ r.setReg }}" onClick="{{ r.stop }}" style="border:1px solid #d9d6cf; border-radius:8px; padding:6px 8px; font-size:13px; font-family:'DM Sans',sans-serif; background:#fff; width:100%; box-sizing:border-box"><sc-for list="{{ r.regs }}" as="o" hint-placeholder-count="2"><option value="{{ o }}">{{ o }}</option></sc-for></select></sc-if><sc-if value="{{ r.readOnly }}" hint-placeholder-val="{{ false }}"><span>{{ r.reglement }}</span></sc-if></span>
                             <span style="{{ r.amtStyle }}">{{ r.amount }}</span>
                           </label>
                         </sc-for>
@@ -3023,9 +3049,20 @@
                       </div>
                     </sc-if>
                     <sc-if value="{{ compta.imp.hasIgnored }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64">{{ compta.imp.ignored }}</div></sc-if>
+                    <sc-if value="{{ compta.imp.hasPending }}" hint-placeholder-val="{{ false }}">
+                      <div data-aipending style="border-top:1px solid #eceae4; background:#fff9e6">
+                        <div style="padding:12px 14px 6px; font-size:13.5px; font-weight:700; color:#6b5200">⏳ {{ compta.imp.pendingTitle }}</div>
+                        <div style="padding:0 14px 6px; font-size:12.5px; color:#5c5a64">Enregistrées en comptabilité mais absentes du relevé : à surveiller sur le prochain relevé (chèque pas encore encaissé, virement en cours…).</div>
+                        <sc-for list="{{ compta.imp.pending }}" as="p" hint-placeholder-count="2">
+                          <div style="display:grid; grid-template-columns:92px minmax(0,1fr) auto; gap:10px; padding:8px 14px; border-top:1px solid #f1e6c4; font-size:13.5px"><span style="font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ p.dateFr }}</span><span style="min-width:0; overflow-wrap:anywhere">{{ p.libelle }}</span><span style="{{ p.amtStyle }}">{{ p.amount }}</span></div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ compta.imp.noPending }}" hint-placeholder-val="{{ false }}"><div style="border-top:1px solid #eceae4; padding:10px 14px; font-size:13px; color:#2f5a1f; font-weight:600">✓ Toutes les opérations de la comptabilité sur cette période apparaissent sur le relevé.</div></sc-if>
+                    <sc-if value="{{ compta.imp.isAi }}" hint-placeholder-val="{{ false }}"><div style="border-top:1px solid #eceae4; padding:14px 14px 0; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">Êtes-vous d'accord pour passer ces écritures maintenant ?</div><div style="padding:4px 14px 0; font-size:12.5px; color:#5c5a64">Vérifiez le libellé, le poste et le règlement des lignes cochées ; décochez celles à ne pas passer.</div></sc-if>
                     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:12px 14px; border-top:1px solid #eceae4">
-                      <a href="#" onClick="{{ compta.imp.confirm }}" style="background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700">Valider : pointer et créer les écritures cochées</a>
-                      <a href="#" onClick="{{ compta.imp.reset }}" style="border:1px solid #c9c7c1; padding:9px 18px; border-radius:999px; font-size:13.5px">Annuler</a>
+                      <a href="#" onClick="{{ compta.imp.confirm }}" style="background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700">{{ compta.imp.confirmLabel }}</a>
+                      <a href="#" onClick="{{ compta.imp.reset }}" style="border:1px solid #c9c7c1; padding:9px 18px; border-radius:999px; font-size:13.5px">{{ compta.imp.cancelLabel }}</a>
                       <sc-if value="{{ compta.imp.noneOn }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; font-weight:600; color:#c0162b">Cochez au moins une écriture.</span></sc-if>
                     </div>
                   </div>
@@ -4682,7 +4719,33 @@ class Component extends DCLogic {
     const set = (p) => this.setState(s => ({ ecImp: { ...(s.ecImp || {}), ...p } }));
     if (!this.ecImpInput) this.ecImpInput = React.createRef();
     const rows = I.rows || [], sel = I.sel || {};
-    const load = (f) => { if (!f) return; set({ busy: true, err: '', rows: null, done: '', fileName: f.name, drag: false });
+    const isAiFile = (f) => /^image\//.test(f.type || '') || f.type === 'application/pdf' || /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(f.name || '');
+    const toB64 = (blob) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(blob); });
+    const prep = (f) => { if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) return toB64(f).then(data => ({ data, type: 'application/pdf' }));
+      return new Promise((ok, ko) => { const url = URL.createObjectURL(f), im = new Image();
+        im.onload = () => { const M = 2400, k = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          c.toBlob(b => b ? toB64(b).then(data => ok({ data, type: 'image/jpeg' }), ko) : ko(new Error('image')), 'image/jpeg', 0.88); };
+        im.onerror = () => { URL.revokeObjectURL(url); ko(new Error('image')); }; im.src = url; }); };
+    const aiLoad = (f) => {
+      if (!srvOn()) return set({ busy: false, err: "Aperçu : l'analyse d'une photo ou d'un PDF par Claude fonctionne sur le site en ligne (www.lalyrelereenne.fr)." });
+      const c = srvCode(); if (!c) return set({ busy: false, err: "Reconnectez-vous à l'administration pour lancer l'analyse." });
+      prep(f).then(p => fetch('releve-ia.php?t=' + Date.now(), { method: 'POST', headers: { 'Content-Type': 'application/json', ...srvHdr(c) }, cache: 'no-store',
+          body: JSON.stringify({ ...p, nom: f.name, compte: ctx.rpAcc || '', postesRecette: ctx.RECETTE_POSTES, postesDepense: ctx.DEPENSE_POSTES }) })
+          .then(r => r.json().catch(() => ({ ok: false, error: 'Réponse illisible du serveur (code ' + r.status + '). Le fichier releve-ia.php est-il installé ?' }))),
+        () => ({ ok: false, error: "Impossible de lire cette image. Reprenez la photo (format JPEG ou PNG) ou envoyez le PDF." }))
+        .catch(() => ({ ok: false, error: 'Serveur injoignable : réessayez dans un instant.' }))
+        .then(r => { if (!r.ok) return set({ busy: false, err: r.error || "L'analyse a échoué.", needKey: !!r.nokey });
+          const R = r.releve || {}, ops = R.operations || [];
+          if (!R.lisible || !ops.length) return set({ busy: false, err: 'Claude n’a trouvé aucune opération' + (R.remarque ? ' : ' + R.remarque : '. Vérifiez que la photo est nette et cadrée sur le relevé.') });
+          const n2 = (v) => v ? String(v).replace('.', ',') : '';
+          const REGM = { frais: 'prélèvement', commission: 'prélèvement', 'remise de chèques': 'chèque', 'remise chèques': 'chèque', 'remise d’espèces': 'espèces', 'remise d\'espèces': 'espèces' };
+          const grid = [['DATE', 'LIBELLE', 'DEBIT', 'CREDIT', 'POSTE', 'REGLEMENT']].concat(ops.map(o => [o.date, o.libelle, n2(o.debit), n2(o.credit), o.poste === 'À affecter' ? '' : o.poste, REGM[String(o.reglement || '').toLowerCase()] || o.reglement]));
+          const parsed = this.ecImpParse(grid, ctx);
+          set({ busy: false, err: parsed.err || '', ...parsed, errors: (parsed.errors || []).map(x => x.replace(/^Ligne (\d+)/, (m0, k) => 'Opération ' + (k - 1))), ai: { banque: R.banque, compte: R.compte, debut: R.debut, fin: R.fin, soldeInitial: R.soldeInitial, soldeFinal: R.soldeFinal, remarque: R.remarque, n: ops.length } }); });
+    };
+    const load = (f) => { if (!f) return; set({ busy: true, err: '', rows: null, done: '', fileName: f.name, drag: false, ai: null, needKey: false, aiMode: isAiFile(f) });
+      if (isAiFile(f)) return aiLoad(f);
       this.impRead(f).then(grid => set({ busy: false, err: '', done: '', ...this.ecImpParse(grid, ctx) }))
         .catch(() => set({ busy: false, err: "Impossible de lire ce fichier. Dans Excel, faites « Enregistrer sous » au format CSV, puis recommencez." })); };
     const picked = rows.filter((x, i) => sel[i]);
@@ -4690,7 +4753,29 @@ class Component extends DCLogic {
     const nDup = rows.filter(x => x.dup).length, nWarn = rows.filter(x => x.warn && !x.dup).length, nMatch = rows.filter(x => x.match).length;
     const allOn = rows.length > 0 && picked.length === rows.length;
     const frD = (iso) => iso.split('-').reverse().join('/');
+    const A = I.ai || null, isoOf = (d) => { const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : ''; };
+    const finIso = A ? isoOf(A.fin) || rows.reduce((a, x) => x.date > a ? x.date : a, '') : '';
+    const matched = new Set(rows.filter(x => x.match).map(x => x.match.key));
+    const pending = A ? (ctx.rpMoves || []).filter(mv => !matched.has(mv.key) && !(ctx.pointes || {})[mv.key] && (!finIso || mv.date <= finIso)) : [];
+    const amtNum = (v) => { const t = String(v || '').replace(/[\s\u00a0€]/g, '').replace(',', '.'); const n = parseFloat(t); return isNaN(n) ? null : n; };
+    const sf = A ? amtNum(A.soldeFinal) : null;
+    if (!this.ecCamInput) this.ecCamInput = React.createRef();
+    const setRow = (i, p) => set({ rows: rows.map((x, k) => k === i ? { ...x, ...p } : x), done: '' });
     return {
+      camRef: this.ecCamInput,
+      camera: (e) => { if (e) e.preventDefault(); if (this.ecCamInput.current) this.ecCamInput.current.click(); },
+      isAi: !!A, notAi: !A, aiBusy: !!I.busy && !!I.aiMode, fileBusy: !!I.busy && !I.aiMode,
+      aiTitle: A ? 'Claude a lu ' + A.n + ' opération' + (A.n > 1 ? 's' : '') + ' sur le relevé' + (A.banque ? ' ' + A.banque : '') + (A.debut && A.fin ? ' du ' + A.debut + ' au ' + A.fin : A.fin ? ' au ' + A.fin : '') + '.' : '',
+      aiPassed: A ? (() => { const n = rows.filter(x => x.match).length, d = rows.filter(x => x.dup && !x.match).length, k = rows.length - n - d; return '✓ ' + n + ' déjà enregistrée' + (n > 1 ? 's' : '') + ' en comptabilité (elle' + (n > 1 ? 's seront pointées' : ' sera pointée') + ')' + (d ? ' · ' + d + ' en double' : '') + ' · ' + k + ' à passer en comptabilité'; })() : '',
+      aiRemarque: A && A.remarque ? '⚠ ' + A.remarque : '', hasAiRemarque: !!(A && A.remarque),
+      hasSolde: sf !== null, soldeTxt: sf !== null ? 'Solde de fin indiqué sur le relevé : ' + ctx.fmtAmt(sf) + ' €' + (A.fin ? ' au ' + A.fin : '') : '',
+      useSolde: (e) => { if (e) e.preventDefault(); if (sf === null) return; this.setState({ rpReleve: ctx.fmtAmt(sf), ...(isoOf(A.fin) ? { rpDate: isoOf(A.fin) } : {}) }); },
+      hasPending: pending.length > 0, noPending: !!A && !pending.length,
+      pendingTitle: pending.length + ' opération' + (pending.length > 1 ? 's' : '') + ' de la comptabilité pas encore passée' + (pending.length > 1 ? 's' : '') + ' sur ce relevé (' + (ctx.rpAcc || 'compte') + ')',
+      pending: pending.sort((a, b) => a.date < b.date ? -1 : 1).map(mv => ({ dateFr: frD(mv.date), libelle: mv.libelle, amount: (mv.amt >= 0 ? '+ ' : '− ') + ctx.fmtAmt(Math.abs(mv.amt)) + ' €', amtStyle: 'font-weight:700; white-space:nowrap; color:' + (mv.amt >= 0 ? '#2f7d3a' : '#c0162b') })),
+      needKey: !!I.needKey,
+      confirmLabel: A ? 'Oui, passer les écritures cochées maintenant' : 'Valider : pointer et créer les écritures cochées',
+      cancelLabel: A ? 'Non, pas maintenant' : 'Annuler',
       browse: (e) => { if (e) e.preventDefault(); if (this.ecImpInput.current) this.ecImpInput.current.click(); },
       inputRef: this.ecImpInput,
       pick: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; load(f); },
@@ -4701,9 +4786,13 @@ class Component extends DCLogic {
       busy: !!I.busy, fileName: I.fileName || '', hasErr: !!I.err, err: I.err || '',
       hasRows: rows.length > 0,
       rows: rows.map((x, i) => ({ ...x, on: !!sel[i], toggle: () => set({ sel: { ...sel, [i]: !sel[i] }, done: '' }),
+        canEdit: !x.match && !x.dup, readOnly: !!(x.match || x.dup),
+        postes: ['À affecter'].concat(x.type === 'recette' ? ctx.RECETTE_POSTES : ctx.DEPENSE_POSTES), setPoste: (e) => setRow(i, { poste: e.target.value }),
+        regs: ctx.REGLEMENTS, setReg: (e) => setRow(i, { reglement: e.target.value }),
+        setLib: (e) => setRow(i, { libelle: e.target.value }), stop: (e) => { e.stopPropagation(); },
         dateFr: frD(x.date), amount: (x.type === 'recette' ? '+ ' : '− ') + ctx.fmtAmt(x.m) + ' €',
         amtStyle: 'font-weight:700; white-space:nowrap; text-align:right; color:' + (x.type === 'recette' ? '#2f7d3a' : '#c0162b'),
-        rowStyle: 'display:grid; grid-template-columns:28px 92px minmax(0,1.6fr) minmax(0,1fr) 100px 96px; gap:10px; align-items:center; padding:10px 14px; border-top:1px solid #eceae4; font-size:13.5px; cursor:pointer; ' + (sel[i] ? '' : 'opacity:0.45'),
+        rowStyle: 'display:grid; grid-template-columns:28px 92px minmax(0,1.6fr) minmax(0,1fr) 120px 96px; gap:10px; align-items:center; padding:10px 14px; border-top:1px solid #eceae4; font-size:13.5px; cursor:pointer; ' + (sel[i] ? '' : 'opacity:0.45'),
         hasFlag: true, flag: x.match ? '✓ déjà en comptabilité : ' + x.match.libelle + ' (' + frD(x.match.date) + ')' : x.dup ? 'déjà en comptabilité' : 'nouvelle écriture à créer' + (x.warn ? ' · ' + x.warn : ''),
         flagStyle: 'display:inline-block; margin-top:3px; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:999px; ' + (x.match ? 'background:#e7f0c9; color:#2f5a1f' : x.dup ? 'background:#f1efe9; color:#5c5a64' : 'background:#ffe9a8; color:#6b5200') })),
       allOn, toggleAll: () => { const v = !allOn, s2 = {}; rows.forEach((x, i) => { s2[i] = v; }); set({ sel: s2, done: '' }); },
@@ -4716,7 +4805,7 @@ class Component extends DCLogic {
         const yr = new Date().getFullYear(); let n = ctx.ALL_EC.length; const t0 = Date.now();
         const add = picked.map((x, k) => { n++; const { line, m, warn, dup, match, ...ec } = x; return { ...ec, piece: ec.piece || 'P-' + yr + '-' + String(n).padStart(3, '0'), id: 'ecimp' + t0 + '-' + k }; });
         const pt = {}; rows.forEach(x => { if (x.match) pt[x.match.key] = true; }); add.forEach(x => { pt['e' + x.id] = true; }); const nP = rows.filter(x => x.match).length;
-        this.setState(s => ({ ecExtra: (s.ecExtra || []).concat(add), pointes: { ...(s.pointes || {}), ...pt }, ecImp: { done: add.length + ' écriture' + (add.length > 1 ? 's' : '') + ' créée' + (add.length > 1 ? 's' : '') + ' depuis ' + I.fileName + (nP ? ', ' + nP + ' opération' + (nP > 1 ? 's' : '') + ' déjà en comptabilité pointée' + (nP > 1 ? 's' : '') : '') + '. Vérifiez le rapprochement ci-dessus.' } })); },
+        this.setState(s => ({ ecExtra: (s.ecExtra || []).concat(add), pointes: { ...(s.pointes || {}), ...pt }, ecImp: { done: add.length + ' écriture' + (add.length > 1 ? 's' : '') + ' créée' + (add.length > 1 ? 's' : '') + ' depuis ' + I.fileName + (A ? ' (analyse Claude)' : '') + (nP ? ', ' + nP + ' opération' + (nP > 1 ? 's' : '') + ' déjà en comptabilité pointée' + (nP > 1 ? 's' : '') : '') + '. Vérifiez le rapprochement ci-dessus.' } })); },
       reset: (e) => { if (e) e.preventDefault(); this.setState({ ecImp: null }); },
       isDone: !!I.done, done: I.done || ''
     };
@@ -6096,6 +6185,26 @@ class Component extends DCLogic {
       duCount: AVANCES.filter((a, i) => !gone('avances', i)).filter((a, i) => ((st.avEdits || {})[i] ? st.avEdits[i].statut : a[4]) !== 'remboursé').length + ' notes de frais en attente',
       modele: { columns: MODELE.columns, rows: MODELE.rows },
       dlModele: csv('modele-import-ecritures.csv', MODELE.columns, MODELE.rows),
+      ck: (() => { const B = st.bvInfo; if (!this._bvAsked && srvCode() && srvOn()) { this._bvAsked = true; setTimeout(() => regCall('GET').then(r => this.setState({ bvInfo: r })), 0); }
+        const ok = B && B.ok, has = !!(ok && B.claude), open = !!st.ckOpen || !!(st.ecImp && st.ecImp.needKey), needTech = !techCode();
+        const msgSet = (m) => this.setState({ ckMsg: m });
+        return { has, open, needTech,
+          status: !srvOn() ? "Analyse par Claude : disponible sur le site en ligne." : !srvCode() ? "Reconnectez-vous pour régler l'analyse par Claude." : !B ? 'Analyse par Claude : vérification…' : !ok ? '⚠ ' + (B.error || 'Réglages indisponibles') : has ? '✓ Analyse par Claude prête (clé …' + B.claudeFin + ').' : 'Analyse des photos et PDF : ajoutez une clé Claude.',
+          statusStyle: 'font-size:13px; font-weight:600; color:' + (has ? '#2f5a1f' : B && !ok ? '#8f1d2c' : '#4a4853'),
+          toggle: (e) => { if (e) e.preventDefault(); this.setState(s2 => ({ ckOpen: !open, ecImp: s2.ecImp ? { ...s2.ecImp, needKey: false } : s2.ecImp })); },
+          toggleLabel: has ? (open ? 'Masquer' : 'Changer de clé') : (open ? 'Masquer' : 'Ajouter la clé'),
+          keyIn: st.ckKeyIn || '', setKeyIn: (e) => this.setState({ ckKeyIn: e.target.value, ckMsg: '' }),
+          techIn: st.ckTechIn || '', setTechIn: (e) => this.setState({ ckTechIn: e.target.value, ckMsg: '' }),
+          msg: st.ckMsg || '', hasMsg: !!st.ckMsg, msgStyle: 'font-size:13.5px; font-weight:600; overflow-wrap:anywhere; color:' + (/^⚠/.test(st.ckMsg || '') ? '#8f1d2c' : '#2f5a1f'),
+          save: (e) => { if (e) e.preventDefault(); const k = String(st.ckKeyIn || '').trim(); if (!k) return msgSet('⚠ Collez la clé API Claude (elle commence par « sk-ant- »).');
+            if (B && ok && !B.techSet) return msgSet("⚠ Créez d'abord le code des réglages dans E-mails › Réglages d'envoi, puis revenez ici.");
+            const t = needTech ? String(st.ckTechIn || '').trim() : ''; if (needTech && !t) return msgSet('⚠ Saisissez le code des réglages.');
+            if (t) techSet(t); msgSet('Vérification de la clé auprès d’Anthropic…');
+            regCall('POST', { action: 'claude_enregistrer', cle: k }).then(r => { if (!r.ok && t && /code des réglages|verrouill/i.test(r.error || '')) techSet('');
+              this.setState(r.ok ? { bvInfo: { ...(this.state.bvInfo || {}), ...r }, ckKeyIn: '', ckTechIn: '', ckOpen: false, ckMsg: '✓ Clé Claude enregistrée sur le serveur.', ecImp: this.state.ecImp ? { ...this.state.ecImp, needKey: false, err: '' } : this.state.ecImp } : { ckMsg: '⚠ ' + (r.error || 'Échec') }); }); },
+          remove: (e) => { if (e) e.preventDefault(); const t = needTech ? String(st.ckTechIn || '').trim() : ''; if (needTech && !t) return msgSet('⚠ Saisissez le code des réglages.'); if (t) techSet(t);
+            regCall('POST', { action: 'claude_retirer' }).then(r => this.setState(r.ok ? { bvInfo: { ...(this.state.bvInfo || {}), ...r }, ckMsg: 'Clé Claude retirée.' } : { ckMsg: '⚠ ' + (r.error || 'Échec') })); } };
+      })(),
       imp: this.ecImpVals({ ALL_EC, RECETTE_POSTES, DEPENSE_POSTES, REGLEMENTS, COMPTE_NOMS, fmtAmt, rpAcc, rpMoves: rpMovesOf(rpAcc), pointes: st.pointes || {} }),
       dlEcritures: csv('ecritures-2026-2027.csv', ['DATE', 'LIBELLÉ', 'POSTE', 'DÉBIT', 'CRÉDIT', 'RÈGLEMENT', 'COMPTE', 'NOTE'], ALL_EC.map(r => [frDate(r.date), r.libelle, r.poste, r.type !== 'recette' ? r.montant : '', r.type === 'recette' ? r.montant : '', r.reglement, r.compte, r.note])),
       dlAvances: csv('avances-membres-2026-2027.csv', ['MEMBRE', 'OBJET', 'DATE', 'MONTANT', 'STATUT', 'SUIVI'], AVANCES),
