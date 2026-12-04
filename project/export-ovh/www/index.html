@@ -2866,6 +2866,39 @@
                 </div>
               </div>
               <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
+                <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
+                  <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Virement de compte à compte</h3>
+                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Transfert entre deux comptes de l'association, par exemple du compte courant vers le Livret A. Il ne compte ni en recette ni en dépense.</p>
+                </div>
+                <div style="padding:18px; display:flex; flex-direction:column; gap:14px">
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px">
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE</div><input type="date" value="{{ vir.date }}" onChange="{{ virSet.date }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">MONTANT EN EUROS</div><input type="text" inputmode="decimal" value="{{ vir.montant }}" onChange="{{ virSet.montant }}" placeholder="ex. 1 000,00" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DU COMPTE</div><select value="{{ vir.de }}" onChange="{{ virSet.de }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
+                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">VERS LE COMPTE</div><select value="{{ vir.vers }}" onChange="{{ virSet.vers }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
+                    <div style="grid-column:1 / -1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">LIBELLÉ (FACULTATIF)</div><input type="text" value="{{ vir.libelle }}" onChange="{{ virSet.libelle }}" placeholder="ex. Placement sur le Livret A" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
+                  </div>
+                  <sc-if value="{{ hasVirErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#c0162b; font-weight:600">{{ virErr }}</div></sc-if>
+                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+                    <a href="#" onClick="{{ virSave }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer le virement</a>
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; border-top:1px solid #d9d6cf; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
+                  <span style="flex:1">DATE</span><span style="flex:2.4">VIREMENT</span><span style="flex:1; text-align:right">MONTANT</span><span style="width:92px"></span>
+                </div>
+                <sc-for list="{{ virRows }}" as="v" hint-placeholder-count="0">
+                  <div style="display:flex; gap:10px 14px; padding:12px 18px; border-top:1px solid #eceae4; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ v.date }}</span>
+                    <span style="flex:2.4; display:flex; flex-direction:column; gap:2px"><span style="font-weight:600">{{ v.sens }}</span><span style="font-size:12.5px; color:#5c5a64">{{ v.libelle }}</span></span>
+                    <span style="flex:1; text-align:right; font-weight:700">{{ v.montant }}</span>
+                    <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ v.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap">Supprimer</a></span>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ virNone }}" hint-placeholder-val="{{ true }}">
+                  <div style="padding:16px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun virement interne enregistré.</div>
+                </sc-if>
+              </div>
+              <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
                   <div>
                     <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Chèques en attente d'être déposés</h3>
@@ -2935,39 +2968,6 @@
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ b.solde }}</div>
                   </div>
                 </sc-for>
-              </div>
-              <div style="border:1px solid #d9d6cf; border-radius:16px; background:#fbf8f1; overflow:hidden">
-                <div style="padding:18px; background:#f7f6f3; border-bottom:1px solid #d9d6cf">
-                  <h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 4px">Virement de compte à compte</h3>
-                  <p style="font-size:13.5px; color:#5c5a64; margin:0">Transfert entre deux comptes de l'association, par exemple du compte courant vers le Livret A. Il ne compte ni en recette ni en dépense.</p>
-                </div>
-                <div style="padding:18px; display:flex; flex-direction:column; gap:14px">
-                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr)); gap:14px">
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DATE</div><input type="date" value="{{ vir.date }}" onChange="{{ virSet.date }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">MONTANT EN EUROS</div><input type="text" inputmode="decimal" value="{{ vir.montant }}" onChange="{{ virSet.montant }}" placeholder="ex. 1 000,00" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:700"></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DU COMPTE</div><select value="{{ vir.de }}" onChange="{{ virSet.de }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">VERS LE COMPTE</div><select value="{{ vir.vers }}" onChange="{{ virSet.vers }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ virComptes }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for></select></div>
-                    <div style="grid-column:1 / -1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">LIBELLÉ (FACULTATIF)</div><input type="text" value="{{ vir.libelle }}" onChange="{{ virSet.libelle }}" placeholder="ex. Placement sur le Livret A" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff"></div>
-                  </div>
-                  <sc-if value="{{ hasVirErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#c0162b; font-weight:600">{{ virErr }}</div></sc-if>
-                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
-                    <a href="#" onClick="{{ virSave }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer le virement</a>
-                  </div>
-                </div>
-                <div style="display:flex; gap:10px 14px; padding:12px 18px; background:#f1efe9; border-top:1px solid #d9d6cf; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
-                  <span style="flex:1">DATE</span><span style="flex:2.4">VIREMENT</span><span style="flex:1; text-align:right">MONTANT</span><span style="width:92px"></span>
-                </div>
-                <sc-for list="{{ virRows }}" as="v" hint-placeholder-count="0">
-                  <div style="display:flex; gap:10px 14px; padding:12px 18px; border-top:1px solid #eceae4; font-size:14px; align-items:center; flex-wrap:wrap">
-                    <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ v.date }}</span>
-                    <span style="flex:2.4; display:flex; flex-direction:column; gap:2px"><span style="font-weight:600">{{ v.sens }}</span><span style="font-size:12.5px; color:#5c5a64">{{ v.libelle }}</span></span>
-                    <span style="flex:1; text-align:right; font-weight:700">{{ v.montant }}</span>
-                    <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ v.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap">Supprimer</a></span>
-                  </div>
-                </sc-for>
-                <sc-if value="{{ virNone }}" hint-placeholder-val="{{ true }}">
-                  <div style="padding:16px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun virement interne enregistré.</div>
-                </sc-if>
               </div>
               <div style="border:1px solid #bcd0ea; border-radius:16px; background:#eef4fb; overflow:hidden">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding:18px; background:#d9e6f6; border-bottom:1px solid #bcd0ea">
