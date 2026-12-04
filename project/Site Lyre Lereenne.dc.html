@@ -2792,7 +2792,7 @@
                 <sc-for list="{{ compta.ecritures }}" as="e" hint-placeholder-count="6">
                   <div onClick="{{ e.open }}" title="Cliquer pour modifier" style="display:flex; gap:10px 14px; padding:14px 16px; border-top:1px solid #eceae4; font-size:14px; align-items:center; cursor:pointer; flex-wrap:wrap" style-hover="background:#fdf0f5">
                     <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ e.date }}</span>
-                    <span style="flex:2.4; color:#17161c; font-weight:600">{{ e.libelle }}</span>
+                    <span style="flex:2.4; color:#17161c; font-weight:600">{{ e.libelle }}<sc-if value="{{ e.hasFiche }}" hint-placeholder-val="{{ false }}"><a href="#" data-fiche onClick="{{ e.fiche }}" title="{{ e.ficheTitle }}" aria-label="{{ e.ficheTitle }}" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin-left:6px; border-radius:999px; border:1px solid #d9d6cf; background:#fff; font-size:13px; vertical-align:middle; text-decoration:none" style-hover="background:#fff9d6">👤</a></sc-if></span>
                     <span style="flex:1.2; color:#5c5a64">{{ e.poste }}</span>
                     <span style="flex:1; font-weight:700">{{ e.montant }}</span>
                     <span style="flex:1; color:#5c5a64">{{ e.reglement }}</span>
@@ -2823,7 +2823,7 @@
                 <sc-for list="{{ compta.caisseEcritures }}" as="e" hint-placeholder-count="6">
                   <div onClick="{{ e.open }}" title="Cliquer pour modifier" style="display:flex; gap:10px 14px; padding:14px 16px; border-top:1px solid #eceae4; font-size:14px; align-items:center; cursor:pointer; flex-wrap:wrap" style-hover="background:#fdf0f5">
                     <span style="flex:1; font-family:'JetBrains Mono',monospace; font-size:12.5px">{{ e.date }}</span>
-                    <span style="flex:2.4; color:#17161c; font-weight:600">{{ e.libelle }}</span>
+                    <span style="flex:2.4; color:#17161c; font-weight:600">{{ e.libelle }}<sc-if value="{{ e.hasFiche }}" hint-placeholder-val="{{ false }}"><a href="#" data-fiche onClick="{{ e.fiche }}" title="{{ e.ficheTitle }}" aria-label="{{ e.ficheTitle }}" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin-left:6px; border-radius:999px; border:1px solid #d9d6cf; background:#fff; font-size:13px; vertical-align:middle; text-decoration:none" style-hover="background:#fff9d6">👤</a></sc-if></span>
                     <span style="flex:1.2; color:#5c5a64">{{ e.poste }}</span>
                     <span style="flex:1; font-weight:700">{{ e.montant }}</span>
                     <span style="flex:1; color:#5c5a64">{{ e.reglement }}</span>
@@ -3120,7 +3120,7 @@
                     <sc-if value="{{ g.noSel }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 14px; border-top:1px solid #eceae4; font-size:12.5px; color:#5c5a64">Cochez les chèques à remettre (ou « Tout sélectionner »), puis choisissez une seule date de remise.</div></sc-if>
                     <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
                       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:10px 14px; border-top:1px solid #eceae4; font-size:14px">
-                        <label style="flex:1 1 180px; min-width:0; display:flex; gap:10px; align-items:center; font-weight:600; cursor:pointer"><input type="checkbox" data-chqone checked="{{ it.on }}" onChange="{{ it.toggle }}" style="width:18px; height:18px; margin:0; flex:none; accent-color:#17161c"><span style="min-width:0">{{ it.disp }}</span></label>
+                        <label style="flex:1 1 180px; min-width:0; display:flex; gap:10px; align-items:center; font-weight:600; cursor:pointer"><input type="checkbox" data-chqone checked="{{ it.on }}" onChange="{{ it.toggle }}" style="width:18px; height:18px; margin:0; flex:none; accent-color:#17161c"><span style="min-width:0">{{ it.disp }}</span></label><a href="#" data-fiche onClick="{{ it.fiche }}" title="{{ it.ficheTitle }}" aria-label="{{ it.ficheTitle }}" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin-left:-6px; border-radius:999px; border:1px solid #d9d6cf; background:#fff; font-size:13px; text-decoration:none" style-hover="background:#fff9d6">👤</a>
                         <span style="flex:1 1 200px; min-width:0; font-size:13px; color:#5c5a64">{{ it.src }}</span>
                         <span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; white-space:nowrap">{{ it.date }}</span>
                         <span style="min-width:70px; text-align:right; font-weight:700; white-space:nowrap">{{ it.amount }}</span>
@@ -6150,6 +6150,15 @@ class Component extends DCLogic {
       .concat((st.remises || []).filter(r => (r.compte || BANKS_[0]) === acc).map(r => ({ key: 'r' + r.id, date: r.date, libelle: 'Remise ' + (r.manual ? r.type : 'chèques / espèces') + (r.bord ? ' · bordereau ' + r.bord : ''), reglement: 'remise', amt: r.total })))
       .concat(VIRS.filter(v => v.de === acc || v.vers === acc).map(v => ({ key: 'v' + v.id, date: v.date, libelle: v.de === acc ? 'Virement vers ' + v.vers : 'Virement depuis ' + v.de, reglement: 'virement interne', amt: v.de === acc ? -v.montant : v.montant })))
       .sort((x, y) => x.date < y.date ? -1 : 1);
+    // Fiche d'une personne depuis la comptabilité (icône 👤) : ouvre la fiche, et la fermeture ramène à la comptabilité.
+    const ficheRows = (k) => { const p = PANELS[k], ed = (st.tableEdits || {})[k] || {}, ex = (st.tableExtra || {})[k] || []; return p.rows.map((r, i) => ({ id: i, cells: r })).concat(Array.isArray(ex) ? ex : []).filter(r => !gone(k, r.id)).map(r => { const a = ed[r.id] || r.cells; return { id: r.id, cells: p.columns.map((c, j) => (a && a[j] != null) ? String(a[j]) : '') }; }); };
+    const ficheGo = (k, id) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } const r = ficheRows(k).find(x => String(x.id) === String(id)); if (!r) return;
+      this.setState(s0 => ({ ficheBack: s0.admin, admin: k, rowEdit: r.id, rowDraft: r.cells.slice(), rowHover: null, dropOpen: null, relEd: null, relPop: false, payDate: null })); window.scrollTo(0, 0); };
+    const ficheIdx = (() => { const nz = (v) => ' ' + String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; const m = [];
+      ['membres', 'eleves', 'chorale', 'harmonie'].forEach(k => { const pc = PANELS[k].columns, iP = pc.indexOf('PRÉNOM'), iN = pc.indexOf('NOM'); if (iP < 0 || iN < 0) return;
+        ficheRows(k).forEach(r => { const pr = nz(r.cells[iP]).trim(), no = nz(r.cells[iN]).trim(); if (pr && no) m.push({ k, id: r.id, a: ' ' + pr + ' ' + no + ' ', b: ' ' + no + ' ' + pr + ' ', name: [r.cells[iP], r.cells[iN]].join(' ') }); }); });
+      return (lib) => { const L = nz(lib); return m.find(x => L.indexOf(x.a) > -1 || L.indexOf(x.b) > -1) || null; }; })();
+    const ficheOf = (lib) => { const f = ficheIdx(lib); return f ? { hasFiche: true, fiche: ficheGo(f.k, f.id), ficheTitle: 'Voir la fiche de ' + f.name } : { hasFiche: false, fiche: null, ficheTitle: '' }; };
     const compta = {
       exOptions: exList.map(y => ({ v: String(y), t: 'Exercice ' + y + '–' + (y + 1) })), exValue: String(exSel),
       exSet: (ev) => this.setState({ exSel: ev.target.value }),
@@ -6164,7 +6173,7 @@ class Component extends DCLogic {
       anOpen: !!st.anOpen, anClosed: !st.anOpen,
       anToggle: (e) => { if (e) e.preventDefault(); this.setState(s => ({ anOpen: !s.anOpen })); },
       anClose: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ anOpen: false }); },
-      ecritures: EC_F.map(r => ({ date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
+      ecritures: EC_F.map(r => ({ ...ficheOf(r.libelle), date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
       comptes: COMPTE_NOMS.map(c => ({ label: c, solde: eur2(soldeOf(c)) })),
       banques: COMPTE_NOMS.filter(c => !/caisse/i.test(c)).map(c => ({ label: c.toUpperCase(), solde: eur2(soldeOf(c)) })),
       rp: (() => { const BANKS = BANKS_, acc = rpAcc, pts2 = st.pointes || {};
@@ -6182,7 +6191,7 @@ class Component extends DCLogic {
       banqueTotal: eur2(COMPTE_NOMS.filter(c => !/caisse|livret/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
       livretSolde: eur2(COMPTE_NOMS.filter(c => /livret/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
       ...(() => { const ce = ALL_EC.filter(r => /caisse/i.test(r.compte || '') || r.reglement === 'espèces');
-        return { caisseEcritures: ce.map(r => ({ date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
+        return { caisseEcritures: ce.map(r => ({ ...ficheOf(r.libelle), date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
           caisseCount: String(ce.length), caisseNone: !ce.length }; })(),
       avances: AVANCES.map((a0, i) => ({ a: (st.avEdits || {})[i] ? a0.map((v, j) => j === 4 ? st.avEdits[i].statut : j === 5 ? st.avEdits[i].detail : v) : a0, i })).filter(x => !gone('avances', x.i)).map(({ a, i }) => ({ del: ask('avances', i, a[0] + ' · ' + a[1]),
         canPay: a[4] !== 'remboursé',
@@ -6233,7 +6242,7 @@ class Component extends DCLogic {
     const menuTint = (id) => { const g = [['agenda', 'actus', 'galerie'], ['eleves', 'chorale', 'harmonie', 'profs', 'instruments', 'tenues'], ['membres', 'espace', 'covoit', 'cotisations']]; const t = ['#fde8f0', '#e6eef9', '#e9f2dc']; const k = g.findIndex(x => x.indexOf(id) > -1); return k > -1 ? t[k] : '#f3eee2'; };
     const sections = SECTION_IDS.filter(allowed).map(id => ({
       id, label: PANELS[id].label,
-      pick: (e) => { if (e) e.preventDefault(); this.setState({ rowEdit: null, rowDraft: null, rowHover: null, admin: id }); },
+      pick: (e) => { if (e) e.preventDefault(); this.setState({ rowEdit: null, rowDraft: null, rowHover: null, admin: id, ficheBack: null }); },
       tint: menuTint(id),
       style: (adminId === id
         ? 'background:#ffe14d; color:#17161c; font-weight:700; '
@@ -6565,7 +6574,7 @@ class Component extends DCLogic {
             selRemettre: (e) => { if (!/^\d{2}\/\d{2}\/\d{4}$/.test(RD)) { if (e) e.preventDefault(); return; } remettre(selIts, RD)(e); },
             selDeja: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (/^\d{2}\/\d{2}\/\d{4}$/.test(RD)) deja(selIts, RD); },
             selBtn: 'Remettre en banque (' + eur(selTot) + ')',
-            items: its.map(x => ({ on: !!SEL[ik(x)], toggle: () => setSel([x], !SEL[ik(x)]), disp: x.disp || x.name, name: x.name, src: x.src + ' · ' + x.n + (x.num ? ' · n° ' + x.num : '') + (x.banque ? ' · ' + x.banque : ''), date: x.date, amount: eur(x.amt), remettre: remettre([x]), ...dejaUi('i:' + x.k + ':' + x.id + ':' + x.idx, [x]) })) }; });
+            items: its.map(x => ({ fiche: ficheGo(x.k, x.id), ficheTitle: 'Voir la fiche de ' + x.name, on: !!SEL[ik(x)], toggle: () => setSel([x], !SEL[ik(x)]), disp: x.disp || x.name, name: x.name, src: x.src + ' · ' + x.n + (x.num ? ' · n° ' + x.num : '') + (x.banque ? ' · ' + x.banque : ''), date: x.date, amount: eur(x.amt), remettre: remettre([x]), ...dejaUi('i:' + x.k + ':' + x.id + ':' + x.idx, [x]) })) }; });
         const totAll = all.reduce((a, x) => a + x.amt, 0);
         return { ...z, chqGroups, chqEmpty: !all.length, chqSummary: (all.length ? pl(all.length, 'chèque', 'chèques') + ' en dossier · ' + eur(totAll) : 'Dossier vide') + (nRemis ? ' · ' + pl(nRemis, 'déjà remis', 'déjà remis') : '') }; })(),
       tarifRows: tarifsCur.map((t, k) => { const ed = st.tarifEdit === k, dr = st.tarifDraft || t; return { isAdh: /adh[ée]sion/i.test(t.label || ''), label: t.label || '(sans libellé)', amount: eur(numEur(t.montant)), editing: ed, view: !ed,
@@ -6812,7 +6821,7 @@ class Component extends DCLogic {
       rowSaveLabel: st.rowEdit === 'new' ? 'Ajouter' : 'Enregistrer les modifications',
       rowExisting: st.rowEdit !== null && st.rowEdit !== undefined && st.rowEdit !== 'new' && !/^L:/.test(String(st.rowEdit)),
       rowFields: buildFields(adminId, cols, rd, 'rowDraft', '').filter(f => !f.hide),
-      closeRow: (e) => { if (e) e.preventDefault(); this.setState({ rowEdit: null, rowDraft: null, dropOpen: null, newReg: '', payDate: null, relEd: null, relPop: false, profPay: null, docErr: '', docBusy: false }); },
+      closeRow: (e) => { if (e) e.preventDefault(); this.setState({ ...(st.ficheBack ? { admin: st.ficheBack, ficheBack: null } : {}), rowEdit: null, rowDraft: null, dropOpen: null, newReg: '', payDate: null, relEd: null, relPop: false, profPay: null, docErr: '', docBusy: false }); },
       saveRow: (e) => {
         if (e) e.preventDefault();
         const newRowId = 't' + Date.now();
