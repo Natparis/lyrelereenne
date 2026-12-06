@@ -3761,7 +3761,7 @@
                   <div data-anomg="{{ g.id }}" style="border:1px solid #e3e1db; border-radius:12px; background:#fbf8f1; overflow:hidden">
                     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; background:#f1efe9"><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:16px; flex:1 1 200px">{{ g.title }}</span><span style="font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#ffd9a8; color:#7a3d00">{{ g.n }}</span></div>
                     <div style="padding:8px 14px 2px; font-size:13px; color:#5c5a64; line-height:1.45">{{ g.help }}</div>
-                    <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3"><div style="display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap; padding:10px 14px; border-top:1px solid #eceae4; font-size:14px"><span style="flex:1 1 260px; min-width:0; line-height:1.45">{{ it.txt }}</span><sc-if value="{{ it.hasOpen }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ it.open }}" style="background:#ffe14d; color:#17161c; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ it.openLbl }}</a></sc-if></div></sc-for>
+                    <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3"><div style="display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap; padding:10px 14px; border-top:1px solid #eceae4; font-size:14px"><span style="flex:1 1 260px; min-width:0; line-height:1.45">{{ it.txt }}</span><sc-if value="{{ it.hasMove }}" hint-placeholder-val="{{ false }}"><a href="#" data-move="1" onClick="{{ it.move }}" style="background:#17161c; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ it.moveLbl }}</a></sc-if><sc-if value="{{ it.hasOpen }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ it.open }}" style="background:#ffe14d; color:#17161c; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap">{{ it.openLbl }}</a></sc-if></div></sc-for>
                     <sc-if value="{{ g.more }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 14px 12px; font-size:13px; color:#5c5a64">{{ g.moreTxt }}</div></sc-if>
                   </div>
                 </sc-for>
@@ -4570,6 +4570,21 @@ const cotEcUnlink = (s, ecId) => { const R = (cotEcRefs(s)[ecId] || []); if (!R.
     if (iE > -1) c[iE] = serEch(parseEch(c[iE]).map(x => x.ec === ecId ? { ...x, statut: 'dossier', ec: '' } : x));
     te[k] = { ...(te[k] || {}), [row.id]: c }; });
   return { tableEdits: te, cotPay: cp }; };
+// Report d'un trop-perçu d'une ligne vers une autre ligne de la même personne : le total réglé et la recette ne changent pas.
+// Renvoie null si le trop-perçu vient d'un chèque (à corriger à la main dans le relevé).
+const cotMove = (s, fromKey, toKey, x) => { const cx = cotCtx(s), r2 = cotR2, [fk, fid] = cotKeySplit(fromKey), [tk, tid] = cotKeySplit(toKey);
+  const fr = cx.rows(fk).find(q => String(q.id) === fid), to = cx.rows(tk).find(q => String(q.id) === tid); if (!fr || !to || !(x > 0.009)) return null;
+  const S = cotSplit(s, { k: fk, id: fr.id, cells: fr.cells }), cp = { ...(s.cotPay || {}) }, fl = (Array.isArray(cp[fromKey]) ? cp[fromKey] : []).slice(), tl = (Array.isArray(cp[toKey]) ? cp[toKey] : []).slice();
+  let left = r2(x - Math.min(S.und, x));
+  for (let i = fl.length - 1; i >= 0 && left > 0.009; i--) { const e = fl[i], v = numEur(e.m), t = r2(Math.min(v, left)), rest = r2(v - t);
+    if (rest > 0.009) fl[i] = { ...e, m: String(rest) }; else fl.splice(i, 1);
+    tl.push({ ...e, m: String(t), obs: (e.obs ? e.obs + ' · ' : '') + 'reporté depuis ' + (COT_LBL[fk] || '') }); left = r2(left - t); }
+  if (left > 0.009) return null;
+  const setG = (k, c, v) => { c[PANELS[k].columns.indexOf('RÉGLÉ')] = k === 'cotisations' ? eur(v) : String(v); };
+  const fc = fr.cells.slice(), tc = to.cells.slice(); setG(fk, fc, r2(numEur(fc[PANELS[fk].columns.indexOf('RÉGLÉ')]) - x)); setG(tk, tc, r2(numEur(tc[PANELS[tk].columns.indexOf('RÉGLÉ')]) + x));
+  const te = { ...(s.tableEdits || {}) }; te[fk] = { ...(te[fk] || {}), [fr.id]: fc }; te[tk] = { ...(te[tk] || {}), [to.id]: tc };
+  cp[fromKey] = fl; cp[toKey] = tl;
+  return cotWithSync(s, { tableEdits: te, cotPay: cp }, [fromKey, toKey]); };
 const chqPending = (st) => { const cx = cotCtx(st), out = []; const toD = (x) => { const m = String(x || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + m[2] + m[1] : '99999999'; };
   ['eleves', 'chorale', 'harmonie'].forEach(k => { const pc = PANELS[k].columns; cx.rows(k).forEach(r => { parseEch(r.cells[pc.indexOf('ÉCHÉANCES')]).forEach((x, idx) => { if (x.statut !== 'dossier') return; out.push({ k, id: r.id, idx, name: [r.cells[pc.indexOf('PRÉNOM')], r.cells[pc.indexOf('NOM')]].filter(Boolean).join(' '), src: COT_LBL[k], date: x.date || 'date à préciser', key: toD(x.date), amt: numEur(x.montant), num: x.num || '', banque: x.banque || '' }); }); }); });
   return out.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0); };
@@ -6596,7 +6611,9 @@ class Component extends DCLogic {
       const over = [], stat = [], noEc = [], orphan = [];
       ['eleves', 'chorale', 'harmonie', 'cotisations'].forEach(k => cx.rows(k).forEach(r => { const pt = { k, id: r.id, cells: r.cells }, key = k + ':' + r.id, nm = nmOf(k, r.cells), Lr = cotLine(cx, pt), lb = COT_LBL[k];
         if (Lr.over > 0.009) { const oth = cx.partsOf(nm).filter(q => !(q.k === k && String(q.id) === String(r.id))).map(q => ({ q, l: cotLine(cx, q) })).filter(o => o.l.reste > 0.009);
-          over.push({ key, txt: nm + ' · ' + lb + nb + ': trop-perçu de ' + eur(Lr.over) + (oth.length ? '. Autre cotisation non réglée' + nb + ': ' + oth.map(o => COT_LBL[o.q.k] + ', ' + eur(o.l.reste)).join('\u00a0; ') + '.' : '.') }); }
+          const o0 = oth[0], mv = o0 ? cotR2(Math.min(Lr.over, o0.l.reste)) : 0, toKey = o0 ? o0.q.k + ':' + o0.q.id : '', canMv = !!o0 && !!cotMove(st, key, toKey, mv);
+          over.push({ key, txt: nm + ' · ' + lb + nb + ': trop-perçu de ' + eur(Lr.over) + (oth.length ? '. Autre cotisation non réglée' + nb + ': ' + oth.map(o => COT_LBL[o.q.k] + ', ' + eur(o.l.reste)).join('\u00a0; ') + '.' : '.') + (o0 && !canMv ? ' Le trop-perçu vient d’un chèque\u00a0: corrigez-le dans le relevé de cotisation.' : ''),
+            move: canMv ? { lbl: 'Reporter ' + eur(mv) + ' sur ' + COT_LBL[o0.q.k], go: (e) => { if (e) e.preventDefault(); if (!window.confirm('Reporter ' + eur(mv) + ' de la ligne ' + lb + ' vers la ligne ' + COT_LBL[o0.q.k] + ' pour ' + nm + '\u00a0?\n\nLe total réglé par ' + nm + ' ne change pas et aucune recette n’est ajoutée en comptabilité.')) return; this.setState(s0 => cotMove(s0, key, toKey, mv) || {}); this.flash('✓ ' + eur(mv) + ' reportés sur ' + COT_LBL[o0.q.k] + ' pour ' + nm + '.'); } } : null }); }
         const S = cotSplit(st, pt);
         S.log.forEach(x => { if (!x.ec || !exists.has(String(x.ec))) noEc.push({ key, nm, k, kind: 'l', li: x.li, m: numEur(x.m), d: x.d || '', txt: nm + ' · ' + lb + nb + ': ' + payLbl(x.mode).toLowerCase() + ' de ' + eur(numEur(x.m)) + (x.d ? ' le ' + x.d : ', date non notée') + (x.ec ? ' (son écriture a été supprimée)' : '') }); });
         S.ech.forEach((x, idx) => { if (x.statut !== 'dossier' && (!x.ec || !exists.has(String(x.ec)))) { const d = x.statut.replace(/^remis:/, ''); noEc.push({ key, nm, k, kind: 'c', idx, m: numEur(x.montant), d, txt: nm + ' · ' + lb + nb + ': chèque de ' + eur(numEur(x.montant)) + ' remis en banque le ' + d }); } });
@@ -6613,7 +6630,7 @@ class Component extends DCLogic {
         const cand = orphan.filter(o => !used.has(o.e.id) && o.e.date === iso && Math.abs(parseAmt(o.e.montant) - x.m) < 0.01 && nz(o.e.libelle).indexOf('cotisation ' + nz(x.nm)) === 0 && (nz(o.e.libelle).indexOf('(') < 0 || nz(o.e.libelle).indexOf(lb) > -1));
         if (cand.length === 1) { used.add(cand[0].e.id); pairs.push({ x, e: cand[0].e, txt: x.txt + '  →  écriture «' + nb + cand[0].e.libelle + nb + '» du ' + frDate(cand[0].e.date) }); } });
       const lim = 60, G = (id, title, help, items, mk) => ({ id, title, help, n: items.length, items: items.slice(0, lim).map(mk), more: items.length > lim, moreTxt: 'et ' + (items.length - lim) + ' autres…' });
-      const openFor = (it) => { const o = it.key ? openKey(it.key) : null; return { txt: it.txt, hasOpen: !!o, open: o || (() => {}), openLbl: 'Ouvrir la fiche' }; };
+      const openFor = (it) => { const o = it.key ? openKey(it.key) : null; return { txt: it.txt, hasOpen: !!o, open: o || (() => {}), openLbl: 'Ouvrir la fiche', hasMove: !!it.move, moveLbl: it.move ? it.move.lbl : '', move: it.move ? it.move.go : (() => {}) }; };
       const groups = [
         G('over', 'Trop-perçu', 'Ligne où le montant réglé dépasse le montant dû. Ouvrez la fiche et répartissez le règlement si la personne a une autre cotisation.', over, openFor),
         G('stat', 'Statut Membres asso à revoir', 'Ancienne saisie à la main qui ne correspond plus aux cotisations. Le statut affiché est maintenant calculé\u00a0; rien à faire si le calcul est juste.', stat, (it) => ({ txt: it.txt, hasOpen: true, openLbl: 'Ouvrir la fiche', open: ficheGo('membres', it.memId) })),
