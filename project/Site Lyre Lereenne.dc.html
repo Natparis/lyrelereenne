@@ -2657,6 +2657,7 @@
               </sc-if>
               <sc-if value="{{ tabEcritures }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                <sc-if value="{{ tabRecettes }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ newRecette }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">+ Nouvelle recette</a></sc-if>
                 <a href="#" onClick="{{ compta.dlEcritures }}" style="border:1px solid #17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap">Exporter le journal .CSV</a>
                 <div style="margin-left:auto; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
                   <select value="{{ compta.exValue }}" onChange="{{ compta.exSet }}" style="border:1px solid #d9d6cf; border-radius:10px; padding:9px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:600">
@@ -6083,6 +6084,7 @@ class Component extends DCLogic {
     };
     const ecVals = {
       ecOpen: st.ecEdit !== null && st.ecEdit !== undefined, ec,
+      newRecette: (e) => { if (e) e.preventDefault(); this.setState({ comptaTab: 'recettes', ecEdit: 'new', ec: { ...ecBlank(), type: 'recette', poste: RECETTE_POSTES[0] }, ecError: '', ecSaved: '', ecTypeAsk: null }); },
       ecIsNew: st.ecEdit === 'new', ecExisting: st.ecEdit !== null && st.ecEdit !== undefined && st.ecEdit !== 'new',
       ...(() => { const pop = st.ecEdit === 'new' && (st.comptaTab === 'ecritures' ? 'depenses' : (st.comptaTab || 'recettes')) === 'recettes';
         return { ecPopFlag: pop ? '1' : '',
