@@ -2667,7 +2667,8 @@
                 </div>
               </div>
               <sc-if value="{{ ecOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
+                <div data-ecpop="{{ ecPopFlag }}" style="{{ ecWrapStyle }}">
+                <div style="{{ ecBoxStyle }}">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ ecTitle }}</div>
                     <a href="#" onClick="{{ closeEc }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -2747,6 +2748,7 @@
                       <a href="#" onClick="{{ delEc }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; padding:9px 14px; border-radius:999px; border:1px solid #efc2c8">Supprimer cette écriture</a>
                     </sc-if>
                   </div>
+                </div>
                 </div>
               </sc-if>
               <sc-if value="{{ tabDepenses }}" hint-placeholder-val="{{ false }}"><h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 -4px">Dépenses comptabilisées</h3></sc-if>
@@ -6052,7 +6054,7 @@ class Component extends DCLogic {
       .concat(st.ecExtra || []).map(e => ({ ...e, ...((st.ecEdits || {})[e.id] || {}) })).filter(e => !gone('ecritures', e.id))
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const nextPiece = 'P-' + new Date().getFullYear() + '-' + String(ALL_EC.length + 1).padStart(3, '0');
-    const _ecR = st.comptaTab === 'recettes'; const ecBlank = () => ({ type: _ecR ? 'recette' : 'depense', date: new Date().toISOString().slice(0, 10), montant: '', libelle: '', poste: _ecR ? RECETTE_POSTES[0] : DEPENSE_POSTES[0], reglement: 'virement', compte: COMPTE_NOMS[0], piece: '', note: '', fichier: '' });
+    const _ecR = (st.comptaTab || 'recettes') === 'recettes'; const ecBlank = () => ({ type: _ecR ? 'recette' : 'depense', date: new Date().toISOString().slice(0, 10), montant: '', libelle: '', poste: _ecR ? RECETTE_POSTES[0] : DEPENSE_POSTES[0], reglement: 'virement', compte: COMPTE_NOMS[0], piece: '', note: '', fichier: '' });
     const ec = st.ec || ecBlank();
     const setEc = (k) => (e) => { const v = e.target.value; if ((k === 'montant' || k === 'date') && this.state.ecEdit !== 'new' && this.state.ecEdit != null && (cotEcRefs(this.state)[this.state.ecEdit] || []).length) { this.setState({ ecError: 'Le montant et la date de cette recette se changent dans le relevé de cotisation (bouton ci-dessus).', ec: { ...(this.state.ec || ecBlank()) } }); return; } this.setState(s => ({ ec: { ...(s.ec || ecBlank()), [k]: v }, ecError: '' })); };
     const applyType = (t) => this.setState(s => { const c = s.ec || ecBlank(); const list = t === 'recette' ? RECETTE_POSTES : t === 'remboursement' ? RECETTE_POSTES.concat(DEPENSE_POSTES) : DEPENSE_POSTES; return { ecTypeAsk: null, ec: { ...c, type: t, poste: list.indexOf(c.poste) > -1 ? c.poste : list[0] } }; });
@@ -6082,7 +6084,11 @@ class Component extends DCLogic {
     const ecVals = {
       ecOpen: st.ecEdit !== null && st.ecEdit !== undefined, ec,
       ecIsNew: st.ecEdit === 'new', ecExisting: st.ecEdit !== null && st.ecEdit !== undefined && st.ecEdit !== 'new',
-      ecTitle: st.ecEdit === 'new' ? 'Nouvelle écriture' : "Modifier l'écriture",
+      ...(() => { const pop = st.ecEdit === 'new' && (st.comptaTab === 'ecritures' ? 'depenses' : (st.comptaTab || 'recettes')) === 'recettes';
+        return { ecPopFlag: pop ? '1' : '',
+          ecWrapStyle: pop ? 'position:fixed; inset:0; z-index:210; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:28px 12px; overflow:auto; box-sizing:border-box' : 'display:contents',
+          ecBoxStyle: 'border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px' + (pop ? '; background:#fff; width:100%; max-width:720px; box-sizing:border-box; box-shadow:0 24px 60px rgba(23,22,28,0.3)' : ''),
+          ecTitle: st.ecEdit === 'new' ? (pop ? 'Nouvelle recette' : 'Nouvelle écriture') : "Modifier l'écriture" }; })(),
       ecSaveLabel: st.ecEdit === 'new' ? 'Enregistrer' : 'Enregistrer les modifications',
       ecRecetteStyle: typeStyle(ec.type === 'recette', '#2f7d3a'), ecDepenseStyle: typeStyle(ec.type === 'depense', '#e3106e'),
       ecSetRecette: setType('recette'), ecSetDepense: setType('depense'), ecSetRemb: setType('remboursement'), ecRembStyle: typeStyle(ec.type === 'remboursement', '#2b6fb5'),
