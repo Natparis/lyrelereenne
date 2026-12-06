@@ -4581,12 +4581,38 @@ const cotFixPlan = (s0, ecs, skip) => { const skipS = new Set((skip || []).map(x
   const isCot = (e) => e.type === 'recette' && (e.poste === 'Adhésions, cotisations, membres' || /^cotisation/i.test(String(e.libelle || '')));
   const amtOf = (e) => r2(Math.abs(numEur(e.montant)));
   const persons = () => { const cx = cotCtx(s), P = {}; K4.forEach(k => cx.rows(k).forEach(r => { const d = disp(k, r.cells), n = nz(d); if (!n) return; (P[n] = P[n] || { name: d, parts: [] }).parts.push({ k, id: r.id, cells: r.cells }); })); return { cx, P }; };
-  const who = (e) => { const L = ' ' + nz(e.libelle) + ' ', P = persons().P, hit = Object.keys(P).filter(n => { const w = n.split(' '), rev = w.length > 1 ? w.slice(-1).concat(w.slice(0, -1)).join(' ') : n; return L.indexOf(' ' + n + ' ') > -1 || L.indexOf(' ' + rev + ' ') > -1; }); return hit.length === 1 ? hit[0] : null; };
+  const who = (e, loose) => { const L = ' ' + nz(e.libelle) + ' ', P = persons().P, hit = Object.keys(P).filter(n => { const w = n.split(' '), rev = w.length > 1 ? w.slice(-1).concat(w.slice(0, -1)).join(' ') : n; return L.indexOf(' ' + n + ' ') > -1 || L.indexOf(' ' + rev + ' ') > -1; }).sort((a, b) => b.length - a.length);
+    if (hit.length && hit.every(h => (' ' + hit[0] + ' ').indexOf(' ' + h + ' ') > -1)) return hit[0];
+    if (hit.length || !loose) return null; const sn = Object.keys(P).filter(n => { const w = n.split(' ').filter(x => x.length >= 4); return w.length > 1 && w.slice(1).some(x => L.indexOf(' ' + x + ' ') > -1); }); return sn.length === 1 ? sn[0] : null; };
   const orphans = () => { const refs = cotEcRefs(s); return ecs.filter(e => isCot(e) && !(refs[e.id] || []).length); };
   const lbl = (k) => COT_LBL[k] || k;
+  // 0. Corrections préparées d'après la sauvegarde du 06/12/2026 (chaque correction ne s'applique que si la fiche est encore dans l'état constaté).
+  { const row = (k, id) => cotCtx(s).rows(k).find(r => String(r.id) === id), col = (k, n) => PANELS[k].columns.indexOf(n), val = (k, r, n) => String(r.cells[col(k, n)] || '').trim();
+    const pay = (key) => ((s.cotPay || {})[key] || []).slice();
+    // Patricia MARQUET : 211 € dus sur l'École (École + Chorale), alors que la Chorale a sa propre ligne de 80 €.
+    { const e = row('eleves', 'imp1794308064383-eleves-39'), c = row('chorale', 'imp1794308064384-chorale-39');
+      if (e && c && numEur(val('eleves', e, 'MONTANT DÛ')) === 211 && numEur(val('eleves', e, 'RÉGLÉ')) === 211 && numEur(val('chorale', c, 'RÉGLÉ')) === 0) { const ec = e.cells.slice(); ec[col('eleves', 'MONTANT DÛ')] = '131'; setRow('eleves', e.id, ec);
+        const out = cotMove(s, 'eleves:' + e.id, 'chorale:' + c.id, 80); if (out) { s = { ...s, ...out }; items.push({ g: 'prep', txt: 'Patricia MARQUET' + nb + ': le montant dû de l’École de musique passe de 211 € à 131 € (les 80 € de la Chorale sont sur sa propre ligne). Son chèque de 211 € est réparti' + nb + ': 131 € École de musique + 80 € Chorale.' }); } } }
+    // Didier et Patricia TIRFOIN : un seul chèque « duo » de 192 € pour les deux.
+    { const d = row('chorale', 'imp1794308064384-chorale-42'), p = row('chorale', 'imp1794308064384-chorale-36');
+      if (d && p) { const de = parseEch(val('chorale', d, 'ÉCHÉANCES')), pe = parseEch(val('chorale', p, 'ÉCHÉANCES'));
+        if (de.length === 1 && numEur(de[0].montant) === 192 && pe.length === 1 && pe[0].statut === 'dossier' && numEur(pe[0].montant) === 96) { const g = 'gduo' + Date.now().toString(36), dc = d.cells.slice(), pc = p.cells.slice();
+          dc[col('chorale', 'ÉCHÉANCES')] = serEch([{ ...de[0], montant: '96', grp: g }]); dc[col('chorale', 'RÉGLÉ')] = '96';
+          pc[col('chorale', 'ÉCHÉANCES')] = serEch([{ ...de[0], montant: '96', grp: g }]); pc[col('chorale', 'RÉGLÉ')] = '96';
+          setRow('chorale', d.id, dc); setRow('chorale', p.id, pc); items.push({ g: 'prep', txt: 'Didier et Patricia TIRFOIN' + nb + ': le chèque «' + nb + 'duo' + nb + '» de 192 € est réparti, 96 € pour chacun. Le chèque de 96 € «' + nb + 'à remettre' + nb + '» noté en double chez Patricia est retiré.' }); } } }
+    // Règlements en espèces notés en double (la recette correspondante a déjà été supprimée en comptabilité).
+    [['harmonie', 't1795944192520528', 'Eric BERGER', 16, 'son adhésion de 16 € est déjà notée sur sa ligne École de musique'], ['harmonie', 'imp1794308064384-harmonie-52', 'Francis COCRY', 13, 'il reste son règlement de 16 €']].forEach(([k, id, nm, m, why]) => { const r = row(k, id); if (!r) return; const key = k + ':' + id, l = pay(key), i = l.findIndex(x => x && !x.ec && numEur(x.m) === m); if (i < 0 || numEur(val(k, r, 'RÉGLÉ')) < m) return;
+      l.splice(i, 1); setPay(key, l); const c = r.cells.slice(); c[col(k, 'RÉGLÉ')] = String(r2(numEur(val(k, r, 'RÉGLÉ')) - m)); setRow(k, id, c); items.push({ g: 'prep', txt: nm + ' · ' + lbl(k) + nb + ': règlement en espèces de ' + eur(m) + ' noté en double retiré (' + why + ', et la recette en double a déjà été supprimée en comptabilité).' }); });
+    // Agathe REAL : inscrite deux fois à l'École de musique.
+    { const a = row('eleves', 't179622610963570'), b = row('eleves', 't1796229632776892');
+      if (a && b && numEur(val('eleves', b, 'MONTANT DÛ')) === 0 && numEur(val('eleves', b, 'RÉGLÉ')) === 306 && val('eleves', a, 'DATE DE NAISSANCE') === val('eleves', b, 'DATE DE NAISSANCE')) { const bc = b.cells.slice(); bc[col('eleves', 'MONTANT DÛ')] = val('eleves', a, 'MONTANT DÛ') || '306'; setRow('eleves', b.id, bc);
+        const rm = { ...(s.removed || {}) }; rm.eleves = (rm.eleves || []).concat([a.id]); s.removed = rm; const am = (s.cotMeta || {})['eleves:' + a.id]; if (am) s.cotMeta = { ...(s.cotMeta || {}), ['eleves:' + b.id]: am };
+        items.push({ g: 'prep', txt: 'Agathe REAL // LERCH' + nb + ': inscrite deux fois à l’École de musique. La fiche en double («' + nb + 'Agathe REAL' + nb + '», virement du 16/11 dont la recette a déjà été supprimée) est retirée. Il reste sa fiche avec le virement de 306 € du 18/11, montant dû 306 €.' }); } }
+    // Ligne d'essai.
+    { const t = row('cotisations', 't1794671603677'); if (t && /paul test/i.test(val('cotisations', t, 'MEMBRE'))) { const rm = { ...(s.removed || {}) }; rm.cotisations = (rm.cotisations || []).concat([t.id]); s.removed = rm; items.push({ g: 'prep', txt: 'Paul Test' + nb + ': ligne d’essai supprimée de la rubrique Cotisations.' }); } } }
   // 1. Règlements notés sans écriture, et écriture de cotisation sans règlement : même personne, même montant, même date.
   { const used = new Set(), { cx } = persons(), exists = new Set(ecs.map(e => String(e.id)));
-    K4.forEach(k => cx.rows(k).forEach(r => { const pt = { k, id: r.id, cells: r.cells }, key = k + ':' + r.id, nm = disp(k, r.cells), S = cotSplit(s, pt), O = orphans().filter(e => !used.has(e.id) && who(e) === nz(nm));
+    K4.forEach(k => cx.rows(k).forEach(r => { const pt = { k, id: r.id, cells: r.cells }, key = k + ':' + r.id, nm = disp(k, r.cells), S = cotSplit(s, pt), O = orphans().filter(e => !used.has(e.id) && who(e, true) === nz(nm));
       const log = ((s.cotPay || {})[key] || []).slice(); let chL = false;
       S.log.forEach(x => { if (x.ec && exists.has(String(x.ec))) return; const e = O.find(o => !used.has(o.id) && o.date === toIsoD(x.d) && Math.abs(amtOf(o) - numEur(x.m)) < 0.01); if (!e) return; used.add(e.id); log[x.li] = { ...log[x.li], ec: e.id }; chL = true; items.push({ g: 'link', txt: nm + ' · ' + lbl(k) + nb + ': règlement de ' + eur(numEur(x.m)) + ' du ' + x.d + ' relié à l’écriture «' + nb + e.libelle + nb + '»' }); });
       if (chL) setPay(key, log);
@@ -6671,7 +6697,7 @@ class Component extends DCLogic {
       const groups = [
         G('over', 'Trop-perçu', 'Ligne où le montant réglé dépasse le montant dû. Ouvrez la fiche et répartissez le règlement si la personne a une autre cotisation.', over, openFor),
         G('stat', 'Statut Membres asso à revoir', 'Ancienne saisie à la main qui ne correspond plus aux cotisations. Le statut affiché est maintenant calculé\u00a0; rien à faire si le calcul est juste.', stat, (it) => ({ txt: it.txt, hasOpen: true, openLbl: 'Ouvrir la fiche', open: ficheGo('membres', it.memId) })),
-        G('noEc', 'Règlements sans écriture en comptabilité', 'Règlement noté dans une fiche, mais sans recette liée en comptabilité.', noEc, openFor),
+        G('noEc', 'Règlements sans écriture en comptabilité', 'Règlement noté dans une fiche, mais sans recette à son nom en comptabilité. Pour un chèque, il est peut-être compris dans une «\u00a0Remise de chèques\u00a0» saisie en un seul montant.', noEc, openFor),
         G('orphan', 'Écritures de cotisation sans règlement lié', 'Recette « cotisation » en comptabilité qui ne correspond à aucun règlement d’une fiche.', orphan, (it) => ({ txt: it.txt, hasOpen: true, openLbl: 'Voir l’écriture', open: (e) => { if (e) e.preventDefault(); this.setState({ admin: 'compta', ficheBack: null, rowEdit: null, rowDraft: null, comptaTab: 'recettes', ecEdit: it.e.id, ec: { ...it.e }, ecError: '', ecSaved: '', ecTypeAsk: null }); window.scrollTo(0, 0); } }))
       ].filter(g => g.n > 0);
       return (_anom = { n: groups.reduce((a, g) => a + g.n, 0), groups, pairs }); };
@@ -6714,7 +6740,7 @@ class Component extends DCLogic {
           bkMsg: st.bkDone ? 'Sauvegarde téléchargée le ' + st.bkDone + '. Gardez ce fichier.' : '', hasBk: !!st.bkDone,
           bk: (e) => { if (e) e.preventDefault(); bkNow(); },
           fix: (() => { const on = adminId === 'cotisations' && !!st.fixOpen, P = on ? cotFixPlan(st, ALL_EC, st.fixSkip) : { items: [], left: [], patch: {} };
-            const GT = { link: 'Règlements reliés à leur recette en comptabilité', compta: 'Recettes de comptabilité reportées sur les cotisations', move: 'Trop-perçus reportés sur l’autre activité', mem: 'Cotisations notées réglées d’après la fiche Membres asso', stat: 'Statuts Membres asso mis à jour' };
+            const GT = { prep: 'Doubles saisies et erreurs de répartition', link: 'Règlements reliés à leur recette en comptabilité', compta: 'Recettes de comptabilité reportées sur les cotisations', move: 'Trop-perçus reportés sur l’autre activité', mem: 'Cotisations notées réglées d’après la fiche Membres asso', stat: 'Statuts Membres asso mis à jour' };
             const groups = Object.keys(GT).map(g => ({ id: g, title: GT[g], items: P.items.filter(x => x.g === g).map(x => ({ txt: x.txt, canSkip: !!x.who, skip: (e) => { if (e) e.preventDefault(); this.setState(s0 => ({ fixSkip: (s0.fixSkip || []).concat([x.who]) })); } })) })).filter(g => g.items.length);
             return { open: on, has: P.items.length > 0, none: on && !P.items.length, n: P.items.length + (P.items.length > 1 ? ' corrections proposées' : ' correction proposée'), groups, hasSkip: (st.fixSkip || []).length > 0, skipTxt: 'Non notés réglés à votre demande\u00a0: ' + (st.fixSkip || []).join(', ') + '.', unskip: (e) => { if (e) e.preventDefault(); this.setState({ fixSkip: [] }); }, hasLeft: P.left.length > 0, left: P.left.map(t => ({ t })), leftN: P.left.length > 1 ? 'Après correction, ces ' + P.left.length + ' lignes resteront à régler. Vérifiez qu’il s’agit bien des personnes qui n’ont pas encore payé.' : 'Après correction, cette ligne restera à régler. Vérifiez qu’il s’agit bien d’une personne qui n’a pas encore payé.',
               toggle: (e) => { if (e) e.preventDefault(); this.setState(s0 => ({ fixOpen: !s0.fixOpen })); },
