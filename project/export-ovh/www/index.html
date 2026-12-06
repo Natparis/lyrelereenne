@@ -4553,9 +4553,18 @@ const cotMove = (s, fromKey, toKey, x) => { const cx = cotCtx(s), r2 = cotR2, [f
   for (let i = fl.length - 1; i >= 0 && left > 0.009; i--) { const e = fl[i], v = numEur(e.m), t = r2(Math.min(v, left)), rest = r2(v - t);
     if (rest > 0.009) fl[i] = { ...e, m: String(rest) }; else fl.splice(i, 1);
     tl.push({ ...e, m: String(t), obs: (e.obs ? e.obs + ' · ' : '') + 'reporté depuis ' + (COT_LBL[fk] || '') }); left = r2(left - t); }
-  if (left > 0.009) return null;
+  // Reste à reporter venant d'un chèque : le chèque est partagé entre les deux activités (même chèque, même remise en banque).
+  let fEch = null, tEch = null;
+  if (left > 0.009) { if (COT_ECH_K.indexOf(fk) < 0 || COT_ECH_K.indexOf(tk) < 0) return null;
+    const iEf = PANELS[fk].columns.indexOf('ÉCHÉANCES'), iEt = PANELS[tk].columns.indexOf('ÉCHÉANCES'); fEch = parseEch(fr.cells[iEf]); tEch = parseEch(to.cells[iEt]);
+    for (let i = fEch.length - 1; i >= 0 && left > 0.009; i--) { const e = fEch[i], v = numEur(e.montant), t = r2(Math.min(v, left)), rest = r2(v - t); if (!(t > 0.009)) continue;
+      const g = e.grp || ('g' + Date.now().toString(36) + i);
+      if (rest > 0.009) fEch[i] = { ...e, montant: String(rest), grp: g }; else fEch.splice(i, 1);
+      tEch.push({ ...e, montant: String(t), grp: rest > 0.009 ? g : e.grp }); left = r2(left - t); }
+    if (left > 0.009) return null; }
   const setG = (k, c, v) => { c[PANELS[k].columns.indexOf('RÉGLÉ')] = k === 'cotisations' ? eur(v) : String(v); };
   const fc = fr.cells.slice(), tc = to.cells.slice(); setG(fk, fc, r2(numEur(fc[PANELS[fk].columns.indexOf('RÉGLÉ')]) - x)); setG(tk, tc, r2(numEur(tc[PANELS[tk].columns.indexOf('RÉGLÉ')]) + x));
+  if (fEch) { fc[PANELS[fk].columns.indexOf('ÉCHÉANCES')] = serEch(fEch); tc[PANELS[tk].columns.indexOf('ÉCHÉANCES')] = serEch(tEch); }
   const te = { ...(s.tableEdits || {}) }; te[fk] = { ...(te[fk] || {}), [fr.id]: fc }; te[tk] = { ...(te[tk] || {}), [to.id]: tc };
   cp[fromKey] = fl; cp[toKey] = tl;
   return cotWithSync(s, { tableEdits: te, cotPay: cp }, [fromKey, toKey]); };
