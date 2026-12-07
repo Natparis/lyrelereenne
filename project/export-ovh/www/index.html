@@ -4483,12 +4483,12 @@ const cotReleve = (st, cx, parts) => {
     else { tBase += base; nSec++; if (ap0 == null) ap0 = pi; if (ap == null && base > 0) ap = pi;
       R.push({ t: 'l', a: 'Activité : ' + (k === 'eleves' ? (c[ci('TARIF')] || lbl) : lbl), b: k === 'eleves' && c[ci('TARIF')] ? lbl : (k === 'harmonie' && act === 0 ? 'pas de supplément' : ''), c: eur(act), ek: 'p' + pi, num: act }); }
     const reg = (isM ? c[ci('MODE')] : c[ci('RÈGLEMENT')]) || '', S = cotSplit(st, pt);
-    S.ech.forEach((x, xi) => { const o = { a: 'Chèque' + (x.banque ? ' · ' + x.banque : '') + suf + (x.num ? ' · ' + x.num : ''), v: numEur(x.montant), ek: 'c' + pi + ':' + xi + ':m', dk: 'c' + pi + ':' + xi + ':d', xk: 'c' + pi + ':' + xi + ':x' };
+    S.ech.forEach((x, xi) => { const o = { a: 'Chèque' + (x.banque ? ' · ' + x.banque : '') + (x.num ? ' · ' + x.num : ''), v: numEur(x.montant), ek: 'c' + pi + ':' + xi + ':m', dk: 'c' + pi + ':' + xi + ':d', xk: 'c' + pi + ':' + xi + ':x' };
       if (x.statut !== 'dossier') { const d = x.statut.replace(/^remis:/, ''); paid.push({ ...o, b: 'encaissé le ' + d, date: d, dlab: 'encaissé le' }); }
       else if (chqDue(x.date)) paid.push({ ...o, b: 'encaissement prévu le ' + x.date + ' · à remettre en banque', date: x.date, dlab: 'encaissement prévu le' });
       else pend.push({ ...o, b: x.date ? 'encaissement prévu le ' + x.date : "date d'encaissement à préciser", date: x.date || '', dlab: 'encaissement prévu le' }); });
-    S.log.forEach(x => { const md = x.mode || (isChqReg(reg) ? '' : reg); paid.push({ a: payLbl(md) + suf + (x.obs ? ' · ' + x.obs : ''), b: x.d ? 'le ' + x.d : 'date non notée', v: numEur(x.m), ek: 'l' + pi + ':' + x.li + ':m', dk: 'l' + pi + ':' + x.li + ':d', xk: 'l' + pi + ':' + x.li + ':x', ok: 'l' + pi + ':' + x.li + ':o', mode: payKey(md), date: x.d, dlab: 'le' }); });
-    if (S.und > 0.009) paid.push({ a: payLbl(isChqReg(reg) ? '' : reg) + suf, b: 'date non notée', v: S.und, ek: 'u' + pi + ':m', dk: 'u' + pi + ':d', xk: 'u' + pi + ':x', ok: 'u' + pi + ':o', mode: payKey(isChqReg(reg) ? '' : reg), date: '', dlab: 'le' });
+    S.log.forEach(x => { const md = x.mode || (isChqReg(reg) ? '' : reg); paid.push({ a: payLbl(md) + (x.obs ? ' · ' + x.obs : ''), b: x.d ? 'le ' + x.d : 'date non notée', v: numEur(x.m), ek: 'l' + pi + ':' + x.li + ':m', dk: 'l' + pi + ':' + x.li + ':d', xk: 'l' + pi + ':' + x.li + ':x', ok: 'l' + pi + ':' + x.li + ':o', mode: payKey(md), date: x.d, dlab: 'le' }); });
+    if (S.und > 0.009) paid.push({ a: payLbl(isChqReg(reg) ? '' : reg), b: 'date non notée', v: S.und, ek: 'u' + pi + ':m', dk: 'u' + pi + ':d', xk: 'u' + pi + ':x', ok: 'u' + pi + ':o', mode: payKey(isChqReg(reg) ? '' : reg), date: '', dlab: 'le' });
   });
   if (ap == null) ap = ap0;
   if (nSec) R.splice(1, 0, { t: 'l', a: 'Cotisation de base (adhésion)', b: nSec > 1 ? 'comptée une seule fois pour toutes les activités' : 'une seule fois par personne et par saison', c: eur(r2(tBase)), ek: 'a', num: r2(tBase) });
@@ -4512,9 +4512,11 @@ const cotReleve = (st, cx, parts) => {
 // Une ligne de cotisation (une activité ou une cotisation libre) : dû, réglé (chèques remis à la trésorière compris), reste, trop-perçu.
 const cotLine = (cx, pt) => { const pc = PANELS[pt.k].columns, du = pt.k === 'cotisations' ? numEur(pt.cells[pc.indexOf('MONTANT DÛ')]) : cx.duOf(pt), rg = numEur(pt.cells[pc.indexOf('RÉGLÉ')]), d = cotR2(du - rg);
   return { du, rg, reste: Math.max(d, 0), over: Math.max(-d, 0) }; };
-// Statut d'une personne : « OK » seulement si toutes ses lignes de la saison sont soldées.
+// Totaux d'une personne, toutes activités confondues : les règlements s'imputent sur la cotisation globale, jamais sur une activité.
+const cotTot = (cx, parts) => { let du = 0, rg = 0; (parts || []).forEach(pt => { const l = cotLine(cx, pt); du += l.du; rg += l.rg; }); du = cotR2(du); rg = cotR2(rg); return { du, rg, reste: Math.max(cotR2(du - rg), 0), over: Math.max(cotR2(rg - du), 0), n: (parts || []).length }; };
+// Statut d'une personne : « OK » quand le total réglé couvre le total dû, toutes activités confondues.
 const cotStatut = (rel, parts, cx) => { const n = Array.isArray(parts) ? parts.length : parts; if (!n) return 'Non renouvelée';
-  const allOk = Array.isArray(parts) && cx ? parts.every(pt => cotLine(cx, pt).reste <= 0.009) : rel.reste <= 0.009;
+  const allOk = Array.isArray(parts) && cx ? cotTot(cx, parts).reste <= 0.009 : rel.reste <= 0.009;
   return rel.du > 0 && allOk ? COT_OK : (rel.pend > 0.009 ? 'Échéancier chèque' : 'À régler'); };
 // Applique les corrections saisies dans le relevé (adhésion, prix, montants, dates, suppressions).
 const cotApply = (st, cx, parts0, E, final) => { const r2 = cotR2, ap = cotReleve(st, cx, parts0).ap, pay = {}, meta = {}; const okD = (d) => /^\d{2}\/\d{2}\/\d{4}$/.test(d || '');
@@ -6682,7 +6684,10 @@ class Component extends DCLogic {
     if (adminId === 'instruments') dispCols = ['INSTRUMENT', 'N° INVENTAIRE', 'ÉTAT', 'PRÊTÉ À', 'DATE', 'PIÈCES'];
     const gridCols = (adminId === 'membres' ? ['MEMBRE', 'CONTACT', 'ENSEMBLES', 'PUPITRES', 'STATUT'] : dispCols).map((n, k) => n === 'COTISATION' && (adminId === 'eleves' || adminId === 'chorale' || adminId === 'harmonie') ? '96px' : n === 'RC' ? '40px' : n === 'IMAGE' ? '58px' : (adminId === 'membres' && (n === 'ENSEMBLES' || n === 'PUPITRES')) ? 'minmax(96px,0.8fr)' : (adminId === 'membres' && n === 'STATUT') ? 'minmax(110px,0.9fr)' : (adminId === 'profs' && n === 'STATUT') ? '136px' : 'minmax(0,' + (adminId === 'membres' ? colGrow(k) : n === 'CONTACT' ? 1.4 : k === 0 ? 1.2 : 1) + 'fr)').join(' ') + (adminId === 'profs' || adminId === 'membres' ? ' 86px' : adminId === 'cotisations' ? ' 0px' : ' 96px');
     const pillCss = '; white-space:nowrap; display:inline-block; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; line-height:1.3';
-    const eleveOnly = (c) => { const ci = (n) => cols.indexOf(n); const du = numEur(c[ci('MONTANT DÛ')]), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg), rc = c[ci('ASSURANCE RC')] === 'oui';
+    const gCx = ['eleves', 'chorale', 'harmonie'].indexOf(adminId) > -1 ? cotCtx(st) : null, gMemo = {};
+    // Statut de cotisation d'une personne, toutes activités confondues (règlements imputés à la cotisation globale).
+    const gOf = (c, du0, rg0) => { if (!gCx) return { du: du0, rg: rg0 }; const n = [c[cols.indexOf('PRÉNOM')], c[cols.indexOf('NOM')]].filter(Boolean).join(' '); if (!n) return { du: du0, rg: rg0 }; if (!gMemo[n]) { const P = gCx.partsOf(n); gMemo[n] = P.length ? cotTot(gCx, P) : { du: du0, rg: rg0 }; } return gMemo[n]; };
+    const eleveOnly = (c) => { const ci = (n) => cols.indexOf(n); const g = gOf(c, numEur(c[ci('MONTANT DÛ')]), numEur(c[ci('RÉGLÉ')])), du = g.du, rg = g.rg, stt = cotState(du, rg), rc = c[ci('ASSURANCE RC')] === 'oui';
       return [
         { text: [fmtTel(c[ci('TÉLÉPHONE')]), c[ci('EMAIL')], adrOf(cols, c), ...[1, 2].map(n => { const nm = c[ci(n === 1 ? 'REPRÉSENTANT LÉGAL' : 'REPRÉSENTANT LÉGAL 2')]; const det = [fmtTel(c[ci('TÉL. REPRÉSENTANT ' + n)] || ''), c[ci('EMAIL REPRÉSENTANT ' + n)]].filter(Boolean).join(' · '); return nm || det ? 'Représentant ' + n + ' : ' + [nm, det].filter(Boolean).join(' · ') : ''; })].filter(Boolean).join('\n') || '—', style: 'white-space:pre-line; font-size:13px; color:#4a4853; overflow-wrap:anywhere' },
         { text: [c[ci('INSTRUMENT')], c[ci('PROFESSEUR')]].filter(Boolean).map(x => String(x).split(/\s*,\s*/).join('\n')).join('\n') || '—', style: 'white-space:pre-line' },
@@ -6699,7 +6704,7 @@ class Component extends DCLogic {
         { text: rs > 0 ? eur(rs) : rg > du + 0.009 ? 'Trop-perçu\n' + eur(Math.round((rg - du) * 100) / 100) : (c.length > cols.length && c[cols.length] === '1' ? 'Réglée\nÉchéancier' : 'Réglée'), style: (rs > 0 ? 'background:#f7dde0; color:#8f1d2c' : rg > du + 0.009 ? 'background:#ffd9a8; color:#7a3d00; border:1.5px solid #e3a008' : 'background:#e7f0c9; color:#2f5a1f') + pillCss + '; white-space:pre-line; text-align:center' },
         { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: c.length > cols.length ? c[cols.length] === '1' : !!c[ci('ÉCHÉANCIER CONVENU')], badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
       ]; };
-    const harmOnly = (c) => { const ci = (n) => cols.indexOf(n); const cov = ADH.covered('harmonie', c); const du = ADH.du('harmonie', c), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg);
+    const harmOnly = (c) => { const ci = (n) => cols.indexOf(n); const cov = ADH.covered('harmonie', c); const du0 = ADH.du('harmonie', c), g = gOf(c, du0, numEur(c[ci('RÉGLÉ')])), du = cov && du0 === 0 ? 0 : g.du, rg = g.rg, stt = cotState(du, rg);
       return [
         { text: [fmtTel(c[ci('TÉLÉPHONE')]), c[ci('EMAIL')]].filter(Boolean).join('\n') || '—', style: 'white-space:pre-line; font-size:13px; color:#4a4853; overflow-wrap:anywhere' },
         { text: c[ci('PUPITRE')] || '—', style: '' },
@@ -6716,7 +6721,7 @@ class Component extends DCLogic {
     const docOnly = (c) => { const ci = (n) => cols.indexOf(n); return ['TYPE', 'ACCÈS', 'MIS À JOUR', 'FICHIER'].map(n => n === 'FICHIER' ? (/^(srv|data):/.test(c[ci(n)] || '') ? { text: '📎 ' + (String(c[ci(n)]).split('|')[1] || 'fichier'), style: 'font-size:13px; font-weight:600; overflow-wrap:anywhere' } : { text: 'aucun fichier', style: 'font-size:13px; color:#8b8893' }) : ({ text: n === 'ACCÈS' ? (String(c[ci(n)] || '').split(/\s*,\s*/).filter(Boolean).join('\n') || '—') : (c[ci(n)] || '—'), style: n === 'ACCÈS' ? 'white-space:pre-line; font-size:13px' : '' })); };
     const instrOnly = (c) => { const ci = (n) => cols.indexOf(n);
       return ['N° INVENTAIRE', 'ÉTAT', 'PRÊTÉ À', 'DATE'].map(n => ({ text: n === 'DATE' && /^\d{4}-\d{2}-\d{2}$/.test(c[ci(n)]) ? c[ci(n)].split('-').reverse().join('/') : (c[ci(n)] || '—'), style: '' })).concat([{ text: [['CONTRAT DE PRÊT', 'Contrat'], ['CHÈQUE DE CAUTION', 'Caution'], ['ASSURANCE', 'Assurance']].map(([n, l]) => (c[ci(n)] === 'oui' ? '✓ ' : '— ') + l).join('\n'), style: 'white-space:pre-line; font-size:13px; color:#4a4853' }]); };
-    const choraleOnly = (c) => { const ci = (n) => cols.indexOf(n); const du = ADH.du('chorale', c), rg = numEur(c[ci('RÉGLÉ')]), stt = cotState(du, rg), rc = c[ci('ASSURANCE RC')] === 'oui';
+    const choraleOnly = (c) => { const ci = (n) => cols.indexOf(n); const g = gOf(c, ADH.du('chorale', c), numEur(c[ci('RÉGLÉ')])), du = g.du, rg = g.rg, stt = cotState(du, rg), rc = c[ci('ASSURANCE RC')] === 'oui';
       return [
         { text: [fmtTel(c[ci('TÉLÉPHONE')]), c[ci('EMAIL')]].filter(Boolean).join('\n') || '—', style: 'white-space:pre-line; font-size:13px; color:#4a4853; overflow-wrap:anywhere' },
         { text: c[ci('VOIX')] || '—', style: '' },
@@ -6737,9 +6742,10 @@ class Component extends DCLogic {
       const cx = cotCtx(st), refs = cotEcRefs(st), nb = ' ', exists = new Set(ALL_EC.map(e => String(e.id)));
       const nmOf = (k, c) => { const pc = PANELS[k].columns; return (k === 'cotisations' ? c[pc.indexOf('MEMBRE')] : [c[pc.indexOf('PRÉNOM')], c[pc.indexOf('NOM')]].filter(Boolean).join(' ')) || 'Sans nom'; };
       const openKey = (key) => { const r = allRows.find(x => String(x.id) === 'L:' + key) || allRows.find(x => 'cotisations:' + x.id === key); return r ? openRow(r) : null; };
-      const over = [], stat = [], noEc = [], orphan = [];
+      const over = [], stat = [], noEc = [], orphan = [], overSeen = {};
       ['eleves', 'chorale', 'harmonie', 'cotisations'].forEach(k => cx.rows(k).forEach(r => { const pt = { k, id: r.id, cells: r.cells }, key = k + ':' + r.id, nm = nmOf(k, r.cells), Lr = cotLine(cx, pt), lb = COT_LBL[k];
-        if (Lr.over > 0.009) { const oth = cx.partsOf(nm).filter(q => !(q.k === k && String(q.id) === String(r.id))).map(q => ({ q, l: cotLine(cx, q) })).filter(o => o.l.reste > 0.009);
+        const Gp = cotTot(cx, cx.partsOf(nm)); if (Gp.n > 1 && Gp.over > 0.009 && !overSeen[nm]) { overSeen[nm] = true; over.push({ key, txt: nm + nb + ': trop-perçu de ' + eur(Gp.over) + ' sur la cotisation globale (dû ' + eur(Gp.du) + ', versé ' + eur(Gp.rg) + ').', move: null }); }
+        if (Gp.n <= 1 && Lr.over > 0.009) { const oth = cx.partsOf(nm).filter(q => !(q.k === k && String(q.id) === String(r.id))).map(q => ({ q, l: cotLine(cx, q) })).filter(o => o.l.reste > 0.009);
           const o0 = oth[0], mv = o0 ? cotR2(Math.min(Lr.over, o0.l.reste)) : 0, toKey = o0 ? o0.q.k + ':' + o0.q.id : '', canMv = !!o0 && !!cotMove(st, key, toKey, mv);
           over.push({ key, txt: nm + ' · ' + lb + nb + ': trop-perçu de ' + eur(Lr.over) + (oth.length ? '. Autre cotisation non réglée' + nb + ': ' + oth.map(o => COT_LBL[o.q.k] + ', ' + eur(o.l.reste)).join('\u00a0; ') + '.' : '.') + (o0 && !canMv ? ' Le trop-perçu vient d’un chèque\u00a0: corrigez-le dans le relevé de cotisation.' : ''),
             move: canMv ? { lbl: 'Reporter ' + eur(mv) + ' sur ' + COT_LBL[o0.q.k], go: (e) => { if (e) e.preventDefault(); if (!window.confirm('Reporter ' + eur(mv) + ' de la ligne ' + lb + ' vers la ligne ' + COT_LBL[o0.q.k] + ' pour ' + nm + '\u00a0?\n\nLe total réglé par ' + nm + ' ne change pas et aucune recette n’est ajoutée en comptabilité.')) return; this.setState(s0 => cotMove(s0, key, toKey, mv) || {}); this.flash('✓ ' + eur(mv) + ' reportés sur ' + COT_LBL[o0.q.k] + ' pour ' + nm + '.'); } } : null }); }
@@ -6761,7 +6767,7 @@ class Component extends DCLogic {
       const lim = 60, G = (id, title, help, items, mk) => ({ id, title, help, n: items.length, items: items.slice(0, lim).map(mk), more: items.length > lim, moreTxt: 'et ' + (items.length - lim) + ' autres…' });
       const openFor = (it) => { const o = it.key ? openKey(it.key) : null; return { txt: it.txt, hasOpen: !!o, open: o || (() => {}), openLbl: 'Ouvrir la fiche', hasMove: !!it.move, moveLbl: it.move ? it.move.lbl : '', move: it.move ? it.move.go : (() => {}) }; };
       const groups = [
-        G('over', 'Trop-perçu', 'Ligne où le montant réglé dépasse le montant dû. Ouvrez la fiche et répartissez le règlement si la personne a une autre cotisation.', over, openFor),
+        G('over', 'Trop-perçu', 'Personne qui a versé plus que sa cotisation globale (toutes activités confondues).', over, openFor),
         G('stat', 'Statut Membres asso à revoir', 'Ancienne saisie à la main qui ne correspond plus aux cotisations. Le statut affiché est maintenant calculé\u00a0; rien à faire si le calcul est juste.', stat, (it) => ({ txt: it.txt, hasOpen: true, openLbl: 'Ouvrir la fiche', open: ficheGo('membres', it.memId) })),
         G('noEc', 'Règlements sans écriture en comptabilité', 'Règlement noté dans une fiche, mais sans recette à son nom en comptabilité. Pour un chèque, il est peut-être compris dans une «\u00a0Remise de chèques\u00a0» saisie en un seul montant.', noEc, openFor),
         G('orphan', 'Écritures de cotisation sans règlement lié', 'Recette « cotisation » en comptabilité qui ne correspond à aucun règlement d’une fiche.', orphan, (it) => ({ txt: it.txt, hasOpen: true, openLbl: 'Voir l’écriture', open: (e) => { if (e) e.preventDefault(); this.setState({ admin: 'compta', ficheBack: null, rowEdit: null, rowDraft: null, comptaTab: 'recettes', ecEdit: it.e.id, ec: { ...it.e }, ecError: '', ecSaved: '', ecTypeAsk: null }); window.scrollTo(0, 0); } }))
@@ -6779,7 +6785,7 @@ class Component extends DCLogic {
     const panelRows = (adminId === 'cotisations' ? cotLive : allRows.filter(r => !gone(adminId, r.id))).filter(r => passMem(r.cells) && passEl(r.cells) && passCh(r.cells) && passHm(r.cells) && passInst(r.cells) && passQ(r) && passCot(r.cells)).slice().sort((a, b) => alpha ? alphaKey(a).localeCompare(alphaKey(b), 'fr', { sensitivity: 'base' }) : 0).map(r => {
       const hov = st.rowHover === adminId + ':' + r.id;
       return {
-        canDel: adminId !== 'cotisations', cells: r.cells, hasSubs: !!r.group, subs: !r.group ? [] : r.group.map(x => { const du = numEur(x.cells[cols.indexOf('MONTANT DÛ')]), rg = numEur(x.cells[cols.indexOf('RÉGLÉ')]), rs = Math.max(du - rg, 0); return { t: String(x.srcLabel || 'Encaissement').replace(/ · adhésion incluse via .*$/, ' (adhésion incluse)') + ' : ' + eur(du) + (rs > 0.009 ? ' · reste ' + eur(rs) : ' · soldé'), open: openRow(x) }; }),
+        canDel: adminId !== 'cotisations', cells: r.cells, hasSubs: !!r.group, subs: !r.group ? [] : r.group.map(x => { const du = numEur(x.cells[cols.indexOf('MONTANT DÛ')]), rg = numEur(x.cells[cols.indexOf('RÉGLÉ')]), rs = Math.max(du - rg, 0); return { t: String(x.srcLabel || 'Encaissement').replace(/ · adhésion incluse via .*$/, ' (adhésion incluse)') + ' : ' + eur(du), open: openRow(x) }; }),
         first: r.group ? r.cells[0] : r.linked ? r.cells[0] + '\n' + r.srcLabel : adminId === 'membres' ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('FONCTION')] && r.cells[cols.indexOf('FONCTION')] !== 'Membre' ? '\n' + r.cells[cols.indexOf('FONCTION')] : '') : adminId === 'eleves' ? [r.cells[1], r.cells[0]].filter(Boolean).join(' ') + (r.cells[cols.indexOf('ÂGE')] ? '\n' + r.cells[cols.indexOf('ÂGE')] + ' ans' : '') : adminId === 'membres' || twoNames ? [r.cells[0], r.cells[1]].filter(Boolean).join(' ') : r.cells[0], rest: r.cells.slice(1), hover: hov,
         restCells: (adminId === 'membres' ? memberCells(r.cells) : adminId === 'eleves' ? eleveOnly(r.cells) : adminId === 'chorale' ? choraleOnly(r.cells) : adminId === 'instruments' ? instrOnly(r.cells) : adminId === 'documents' ? docOnly(r.cells) : adminId === 'profs' ? profOnly(r.cells) : adminId === 'harmonie' ? harmOnly(r.cells) : adminId === 'cotisations' ? cotisOnly(r.cells) : (hasContact || twoNames) ? eleveCells(r.cells) : r.cells.slice(1).map((t, i) => ({ i, t })).map(({ t, i }) => ({ text: t, style: adminId === 'membres' && cols[i + 1] === 'STATUT' && STATUTS_MEMBRE[t] ? STATUTS_MEMBRE[t] + '; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; white-space:nowrap' : '' }))).map((x, k) => ({ ...x, grow: colGrow(k + 1) })).map((x, k) => { const em = (r.cells[cols.indexOf('EMAIL')] || '').trim(); const isC = MAIL_PANELS.indexOf(adminId) > -1 && (adminId === 'membres' ? k === 0 : dispCols[k + 1] === 'CONTACT'); const ls = String(x.text || '').split('\n'), ix = ls.indexOf(em), hm = isC && !!em && ix > -1; return { ...x, hasMail: hm, noMail: !hm, pre: hm ? ls.slice(0, ix).join('\n') : '', em, post: hm ? ls.slice(ix + 1).join('\n') : '', openMail: (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } this.setState({ mailTo: { name: [r.cells[cols.indexOf('PRÉNOM')], r.cells[cols.indexOf('NOM')]].filter(Boolean).join(' ') || r.cells[0], email: em }, mailSubj: '', mailBody: '', mailSent: false, mailFiles: [], mailPhotos: [] }); } }; }),
         details: cols.slice(1).map((c, i) => ({ label: c, value: r.cells[i + 1] || '—' })),
@@ -6905,7 +6911,8 @@ class Component extends DCLogic {
         const isRO = false;
         const isFile = pid === 'documents' && c === 'FICHIER';
         const isSuivi = cotExisting && c === 'MONTANT DÛ';
-        const cotDu0 = numEur(draft[pcols.indexOf('MONTANT DÛ')]), cotRg0 = numEur(draft[pcols.indexOf('RÉGLÉ')]);
+        const cotG0 = cotExisting && draft[0] ? (() => { const cx0 = cotCtx(st), P0 = cx0.partsOf(String(draft[0])); return P0.length ? cotTot(cx0, P0) : null; })() : null;
+        const cotDu0 = cotG0 ? cotG0.du : numEur(draft[pcols.indexOf('MONTANT DÛ')]), cotRg0 = cotG0 ? cotG0.rg : numEur(draft[pcols.indexOf('RÉGLÉ')]);
         const isAdrStat = pid === 'profs' && c === 'ADRESSE';
         const iStat = pcols.indexOf('STATUT');
         const isCotEl = false;
