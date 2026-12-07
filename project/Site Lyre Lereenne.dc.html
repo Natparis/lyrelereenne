@@ -2351,82 +2351,11 @@
           <!-- emails -->
           <sc-if value="{{ isEmails }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:22px">
-              <div style="border:1px solid #d9d6cf; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; background:#fff">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
-                  <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Réglages des envois</div>
-                  <sc-if value="{{ mcUnlocked }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ mcLock }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">🔒 Verrouiller</a></sc-if>
-                </div>
-                <div style="font-size:14px; color:#17161c; line-height:1.6; overflow-wrap:anywhere">{{ mcSummary }}</div>
-                <sc-if value="{{ mcLocked }}" hint-placeholder-val="{{ true }}">
-                  <div style="background:#f5f4f1; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px">
-                    <div style="font-size:13.5px; color:#4a4853; line-height:1.5">{{ mcLockText }}</div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end">
-                      <label style="display:grid; gap:6px; flex:1 1 220px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ mcTechLabel }}</span><input type="password" value="{{ mcTechIn }}" onChange="{{ setMcTechIn }}" onKeyDown="{{ mcTechKey }}" autocomplete="off" style="{{ mcInp }}"></label>
-                      <a href="#" onClick="{{ mcUnlock }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ mcUnlockLabel }}</a>
-                    </div>
-                    <sc-if value="{{ hasMcTechMsg }}" hint-placeholder-val="{{ false }}"><div style="{{ mcTechMsgStyle }}">{{ mcTechMsg }}</div></sc-if>
-                  </div>
-                </sc-if>
-                <sc-if value="{{ mcUnlocked }}" hint-placeholder-val="{{ false }}">
-                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
-                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">1. Comment envoyer ?</div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap">
-                      <a href="#" onClick="{{ mcPickDirect }}" style="{{ mcDirectStyle }}">Par Brevo, depuis le site</a>
-                      <a href="#" onClick="{{ mcPickMsg }}" style="{{ mcMsgStyle }}">Par ma messagerie</a>
-                    </div>
-                  </div>
-                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
-                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">2. Expéditeur</div>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px">
-                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">NOM AFFICHÉ</span><input type="text" value="{{ mcFromName }}" onChange="{{ setMcFromName }}" autocomplete="off" style="{{ mcInp }}"></label>
-                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">ADRESSE D'EXPÉDITION</span><input type="email" value="{{ mcFromEmail }}" onChange="{{ setMcFromEmail }}" placeholder="contact@lalyrelereenne.fr" autocomplete="off" style="{{ mcInp }}"></label>
-                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">LES RÉPONSES ARRIVENT À</span><input type="email" value="{{ mcReplyTo }}" onChange="{{ setMcReplyTo }}" placeholder="secretariat@exemple.fr" autocomplete="off" style="{{ mcInp }}"></label>
-                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">SIGNATURE (SOUS LE NOM)</span><input type="text" value="{{ mcSigLine }}" onChange="{{ setMcSigLine }}" autocomplete="off" style="{{ mcInp }}"></label>
-                    </div>
-                  </div>
-                  <sc-if value="{{ mcModeDirect }}" hint-placeholder-val="{{ false }}">
-                    <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
-                      <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">3. Brevo</div>
-                      <div style="{{ bvStatusStyle }}">{{ bvStatus }}</div>
-                      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-                        <sc-if value="{{ bvHas }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ bvTest }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Tester la clé</a></sc-if>
-                        <a href="#" onClick="{{ mcTest }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Envoyer un e-mail de test</a>
-                        <a href="#" onClick="{{ bvToggle }}" style="color:#4a4853; font-size:13.5px; font-weight:600; text-decoration:underline">{{ bvToggleLabel }}</a>
-                      </div>
-                      <sc-if value="{{ hasMcTest }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; font-weight:600; color:#17161c; overflow-wrap:anywhere">{{ mcTestMsg }}</div></sc-if>
-                      <sc-if value="{{ hasBvMsg }}" hint-placeholder-val="{{ false }}"><div style="{{ bvMsgStyle }}">{{ bvMsg }}</div></sc-if>
-                      <sc-if value="{{ bvKeyOpen }}" hint-placeholder-val="{{ false }}">
-                        <div style="background:#fbf8f1; border:1px solid #e3e1db; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px">
-                          <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ bvKeyLabel }}</span><input type="password" value="{{ bvKeyIn }}" onChange="{{ setBvKeyIn }}" autocomplete="off" placeholder="xkeysib-…" style="{{ mcInp }}"></label>
-                          <div style="display:flex; gap:10px; flex-wrap:wrap">
-                            <a href="#" onClick="{{ bvSave }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">Enregistrer la clé</a>
-                            <sc-if value="{{ bvHas }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ bvRemove }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Retirer la clé</a></sc-if>
-                          </div>
-                          <div style="font-size:12.5px; color:#5c5a64; line-height:1.5">Clé à créer sur brevo.com › SMTP et API › Clés API, en accès restreint : « Emails transactionnels » sur « Tous », « Compte » sur « Lues », le reste sur « Aucune ». Si Brevo bloque l'adresse du serveur, ajoutez-la dans Brevo › Sécurité › IP autorisées.</div>
-                        </div>
-                      </sc-if>
-                    </div>
-                  </sc-if>
-                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
-                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">{{ mcStep4 }}. Message de bienvenue automatique</div>
-                    <label style="display:flex; gap:10px; align-items:flex-start; font-size:14.5px; font-weight:600"><input type="checkbox" checked="{{ aBienvenue }}" onChange="{{ setABienvenue }}" style="margin-top:3px; width:18px; height:18px">Envoyer un message de bienvenue à chaque nouveau membre (une seule fois, pas aux membres déjà inscrits)</label>
-                    <sc-if value="{{ aBienvenue }}" hint-placeholder-val="{{ false }}">
-                      <div style="display:flex; flex-direction:column; gap:10px">
-                        <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">OBJET</span><input type="text" value="{{ aBvSubj }}" onChange="{{ setABvSubj }}" autocomplete="off" style="{{ mcInp }}"></label>
-                        <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">MESSAGE · {prenom} SERA REMPLACÉ PAR LE PRÉNOM</span><textarea rows="6" value="{{ aBvBody }}" onChange="{{ setABvBody }}" style="{{ mcInp }}; resize:vertical"></textarea></label>
-                        <div style="font-size:13px; color:#4a4853">{{ aBvCount }}. {{ aModeNote }}</div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-                          <sc-if value="{{ aMsgMode }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ aHasBv }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ aBvMail }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">Préparer les messages dans ma messagerie</a></sc-if></sc-if>
-                          <sc-if value="{{ aDirect }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ aHasBv }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ aRunNow }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Envoyer maintenant</a></sc-if></sc-if>
-                          <sc-if value="{{ hasAMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size:13.5px; font-weight:600; color:#2f5a1f; overflow-wrap:anywhere">{{ aMsg }}</span></sc-if>
-                        </div>
-                      </div>
-                    </sc-if>
-                  </div>
-                </sc-if>
-              </div>
-              <div style="border:1px solid #d9d6cf; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px">
-                <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Écrire</div>
+              <div style="display:flex; justify-content:flex-end"><a href="#" onClick="{{ onAction }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">+ Nouvel e-mail</a></div>
+              <sc-if value="{{ cmpOpen }}" hint-placeholder-val="{{ false }}">
+              <div data-cmppop="1" style="{{ popCmpW }}">
+              <div style="{{ popCmpB }}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Nouvel e-mail</div><a href="#" onClick="{{ closeCmp }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
                 <div>
                   <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:8px">DESTINATAIRES</div>
                   <div style="display:flex; gap:8px; flex-wrap:wrap">
@@ -2483,9 +2412,12 @@
                 <sc-if value="{{ hasCmpErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; color:#c0162b; font-weight:600">{{ cmpErr }}</div></sc-if>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
                   <a href="#" onClick="{{ cmpSend }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:14px; font-weight:700; white-space:nowrap">{{ cmpSendLabel }}</a>
+                  <a href="#" onClick="{{ closeCmp }}" style="border:1px solid #c9c7c1; padding:10px 20px; border-radius:999px; font-size:13.5px; color:#17161c">Annuler</a>
                   <sc-if value="{{ cmpSent }}" hint-placeholder-val="{{ false }}"><span style="font-size:13.5px; font-weight:600; color:#2f7d3a">{{ sentMsg }}</span></sc-if>
                 </div>
               </div>
+              </div>
+              </sc-if>
               <div style="display:flex; flex-direction:column; gap:10px">
                 <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap">
                   <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Historique des envois</div>
@@ -3346,6 +3278,80 @@
                   </div>
                 </sc-for>
               </div>
+              <div style="border:1px solid #d9d6cf; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; background:#fff">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
+                  <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Réglages des envois</div>
+                  <sc-if value="{{ mcUnlocked }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ mcLock }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">🔒 Verrouiller</a></sc-if>
+                </div>
+                <div style="font-size:14px; color:#17161c; line-height:1.6; overflow-wrap:anywhere">{{ mcSummary }}</div>
+                <sc-if value="{{ mcLocked }}" hint-placeholder-val="{{ true }}">
+                  <div style="background:#f5f4f1; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px">
+                    <div style="font-size:13.5px; color:#4a4853; line-height:1.5">{{ mcLockText }}</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:end">
+                      <label style="display:grid; gap:6px; flex:1 1 220px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ mcTechLabel }}</span><input type="password" value="{{ mcTechIn }}" onChange="{{ setMcTechIn }}" onKeyDown="{{ mcTechKey }}" autocomplete="off" style="{{ mcInp }}"></label>
+                      <a href="#" onClick="{{ mcUnlock }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ mcUnlockLabel }}</a>
+                    </div>
+                    <sc-if value="{{ hasMcTechMsg }}" hint-placeholder-val="{{ false }}"><div style="{{ mcTechMsgStyle }}">{{ mcTechMsg }}</div></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ mcUnlocked }}" hint-placeholder-val="{{ false }}">
+                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
+                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">1. Comment envoyer ?</div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap">
+                      <a href="#" onClick="{{ mcPickDirect }}" style="{{ mcDirectStyle }}">Par Brevo, depuis le site</a>
+                      <a href="#" onClick="{{ mcPickMsg }}" style="{{ mcMsgStyle }}">Par ma messagerie</a>
+                    </div>
+                  </div>
+                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
+                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">2. Expéditeur</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px">
+                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">NOM AFFICHÉ</span><input type="text" value="{{ mcFromName }}" onChange="{{ setMcFromName }}" autocomplete="off" style="{{ mcInp }}"></label>
+                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">ADRESSE D'EXPÉDITION</span><input type="email" value="{{ mcFromEmail }}" onChange="{{ setMcFromEmail }}" placeholder="contact@lalyrelereenne.fr" autocomplete="off" style="{{ mcInp }}"></label>
+                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">LES RÉPONSES ARRIVENT À</span><input type="email" value="{{ mcReplyTo }}" onChange="{{ setMcReplyTo }}" placeholder="secretariat@exemple.fr" autocomplete="off" style="{{ mcInp }}"></label>
+                      <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">SIGNATURE (SOUS LE NOM)</span><input type="text" value="{{ mcSigLine }}" onChange="{{ setMcSigLine }}" autocomplete="off" style="{{ mcInp }}"></label>
+                    </div>
+                  </div>
+                  <sc-if value="{{ mcModeDirect }}" hint-placeholder-val="{{ false }}">
+                    <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
+                      <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">3. Brevo</div>
+                      <div style="{{ bvStatusStyle }}">{{ bvStatus }}</div>
+                      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                        <sc-if value="{{ bvHas }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ bvTest }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Tester la clé</a></sc-if>
+                        <a href="#" onClick="{{ mcTest }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Envoyer un e-mail de test</a>
+                        <a href="#" onClick="{{ bvToggle }}" style="color:#4a4853; font-size:13.5px; font-weight:600; text-decoration:underline">{{ bvToggleLabel }}</a>
+                      </div>
+                      <sc-if value="{{ hasMcTest }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px; font-weight:600; color:#17161c; overflow-wrap:anywhere">{{ mcTestMsg }}</div></sc-if>
+                      <sc-if value="{{ hasBvMsg }}" hint-placeholder-val="{{ false }}"><div style="{{ bvMsgStyle }}">{{ bvMsg }}</div></sc-if>
+                      <sc-if value="{{ bvKeyOpen }}" hint-placeholder-val="{{ false }}">
+                        <div style="background:#fbf8f1; border:1px solid #e3e1db; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px">
+                          <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">{{ bvKeyLabel }}</span><input type="password" value="{{ bvKeyIn }}" onChange="{{ setBvKeyIn }}" autocomplete="off" placeholder="xkeysib-…" style="{{ mcInp }}"></label>
+                          <div style="display:flex; gap:10px; flex-wrap:wrap">
+                            <a href="#" onClick="{{ bvSave }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">Enregistrer la clé</a>
+                            <sc-if value="{{ bvHas }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ bvRemove }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Retirer la clé</a></sc-if>
+                          </div>
+                          <div style="font-size:12.5px; color:#5c5a64; line-height:1.5">Clé à créer sur brevo.com › SMTP et API › Clés API, en accès restreint : « Emails transactionnels » sur « Tous », « Compte » sur « Lues », le reste sur « Aucune ». Si Brevo bloque l'adresse du serveur, ajoutez-la dans Brevo › Sécurité › IP autorisées.</div>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                  <div style="border-top:1px solid #eceae4; padding-top:16px; display:flex; flex-direction:column; gap:12px">
+                    <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px">{{ mcStep4 }}. Message de bienvenue automatique</div>
+                    <label style="display:flex; gap:10px; align-items:flex-start; font-size:14.5px; font-weight:600"><input type="checkbox" checked="{{ aBienvenue }}" onChange="{{ setABienvenue }}" style="margin-top:3px; width:18px; height:18px">Envoyer un message de bienvenue à chaque nouveau membre (une seule fois, pas aux membres déjà inscrits)</label>
+                    <sc-if value="{{ aBienvenue }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex; flex-direction:column; gap:10px">
+                        <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">OBJET</span><input type="text" value="{{ aBvSubj }}" onChange="{{ setABvSubj }}" autocomplete="off" style="{{ mcInp }}"></label>
+                        <label style="display:grid; gap:6px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64">MESSAGE · {prenom} SERA REMPLACÉ PAR LE PRÉNOM</span><textarea rows="6" value="{{ aBvBody }}" onChange="{{ setABvBody }}" style="{{ mcInp }}; resize:vertical"></textarea></label>
+                        <div style="font-size:13px; color:#4a4853">{{ aBvCount }}. {{ aModeNote }}</div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                          <sc-if value="{{ aMsgMode }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ aHasBv }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ aBvMail }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">Préparer les messages dans ma messagerie</a></sc-if></sc-if>
+                          <sc-if value="{{ aDirect }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ aHasBv }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ aRunNow }}" style="border:1.5px solid #17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap; color:#17161c">Envoyer maintenant</a></sc-if></sc-if>
+                          <sc-if value="{{ hasAMsg }}" hint-placeholder-val="{{ false }}"><span style="font-size:13.5px; font-weight:600; color:#2f5a1f; overflow-wrap:anywhere">{{ aMsg }}</span></sc-if>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
               <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px">
                   <div>
@@ -4014,7 +4020,7 @@ const PANELS = {
       ['Jean-Luc', 'Pinard', '06 77 52 55 13', 'jean-luc.pinard@orange.fr', 'Orchestre, Chorale', 'Saxophone, Ténor', '1985', 'Cotisation 2026 OK', 'Président']
     ] },
   espace: { label: 'Espace membres', title: 'Espace membres', hint: 'Contenus visibles par les membres connectés, selon leur ensemble et leur pupitre.', action: '', kind: 'espace' },
-  emails: { label: 'Écrire / Emails', title: 'Écrire / Emails', hint: 'Écrivez à un ou plusieurs groupes, et retrouvez tous les e-mails envoyés depuis le site.', action: 'Nouveau message', kind: 'emails' },
+  emails: { label: 'Écrire / Emails', title: 'Écrire / Emails', hint: 'Écrivez à un ou plusieurs groupes, et retrouvez tous les e-mails envoyés depuis le site.', action: '+ Nouvel e-mail', kind: 'emails' },
   documents: { label: 'Documents internes', title: 'Documents internes', hint: 'Partitions, statuts, procès-verbaux, réservé au bureau.', action: '+ Déposer un fichier', kind: 'table',
     columns: ['DOCUMENT', 'TYPE', 'ACCÈS', 'MIS À JOUR', 'FICHIER'],
     rows: [
@@ -7533,13 +7539,15 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
             const toLabel = G.filter(g => sel.indexOf(g.k) > -1).map(g => g.l).concat(extra.map(x => x.name)).join(' + ');
             if (isDirect()) {
               this.setState({ cmpErr: '', directMsg: 'Envoi en cours…', cmpSending: true });
-              return sendDirect(union, st.cmpSubj, st.cmpBody || '', st.cmpPhotos || [], st.cmpFiles || []).then(r => { if (r && r.ok) this.flash('✓ E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + '.'); if (r && r.ok) this.setState(s => ({ cmpSending: false, cmpSent: true, cmpSubj: '', cmpBody: '', cmpPhotos: [], cmpFiles: [], cmpSel: [], cmpExtra: [], directMsg: 'E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + ' (en copie cachée).', mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
+              return sendDirect(union, st.cmpSubj, st.cmpBody || '', st.cmpPhotos || [], st.cmpFiles || []).then(r => { if (r && r.ok) this.flash('✓ E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + '.'); if (r && r.ok) this.setState(s => ({ cmpOpen: false, cmpSending: false, cmpSent: true, cmpSubj: '', cmpBody: '', cmpPhotos: [], cmpFiles: [], cmpSel: [], cmpExtra: [], directMsg: 'E-mail envoyé à ' + union.length + ' destinataire' + (union.length > 1 ? 's' : '') + ' (en copie cachée).', mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails · envoi direct' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
                 else this.setState({ cmpSending: false, directMsg: '', cmpErr: "L'envoi a échoué : " + ((r && r.error) || 'erreur inconnue') }); }); }
             this.setState({ directMsg: '' });
             this.setState(s => ({ cmpSent: true, mailLog: [{ at: new Date().toISOString(), subject: st.cmpSubj, body: st.cmpBody || '', emails: union.join(', '), to: toLabel, count: union.length, source: 'Écrire / Emails' }].concat(Array.isArray(s.mailLog) ? s.mailLog : []).slice(0, 300) }));
             const ph = st.cmpPhotos || []; (ph.length ? copyMailHtml(st.cmpBody || '', ph).then(ok => this.setState({ sigCopied: ok, photosCopied: ok })) : copySignature().then(ok => this.setState({ sigCopied: ok, photosCopied: false })));
             window.location.href = 'mailto:?bcc=' + encodeURIComponent(union.join(', ')) + '&subject=' + encodeURIComponent(st.cmpSubj || '') + '&body=' + encodeURIComponent((st.cmpBody || '') + sigTxt()); },
           mailLogRows: log.map((l, k) => ({ open: st.logOpen === k, toggle: (e) => { if (e) e.preventDefault(); this.setState({ logOpen: st.logOpen === k ? null : k }); }, body: l.body || '(texte non enregistré pour cet envoi)', emails: l.emails || '', hasEmails: !!l.emails, at: new Date(l.at).toLocaleDateString('fr-FR') + ' ' + new Date(l.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), subject: l.subject, to: l.to, count: l.count, source: l.source })),
+          cmpOpen: !!st.cmpOpen, popCmpW: POPW(true), popCmpB: POPB('border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px', true, 820),
+          closeCmp: (e) => { if (e) e.preventDefault(); this.setState({ cmpOpen: false, cmpErr: '' }); },
           mailLogEmpty: !log.length, logCountLabel: log.length + ' envoi' + (log.length > 1 ? 's' : '') + ' enregistré' + (log.length > 1 ? 's' : '')
         };
       })(),
@@ -7718,7 +7726,7 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
               people: !open ? [] : people.filter(pp => ids.indexOf(pp.id) === -1 && (!tq2 || nz(pp.name).indexOf(tq2) > -1)).map(pp => ({ name: pp.name, mark: '', style: 'display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; font-size:14.5px; font-weight:500; color:#17161c; border:1.5px solid #d9d6cf; background:#fff', box: 'width:20px; height:20px; flex:none; border-radius:5px; border:1.5px solid #9b98a2; background:#fff',
                 pick: (e) => { if (e) e.preventDefault(); setTN(l => l.map(y => y.id !== x.id ? y : { ...y, ids: (y.ids || []).concat([pp.id]) })); } })) }; }) }; })(),
       hdrAction: panel.kind !== 'galerie' && panel.kind !== 'tenues' && panel.kind !== 'covoit', canExport: adminId === 'membres', exportTable: csv('membres-lyre-lereenne.csv', cols, allRows.map(r => r.cells)),
-      onAction: (e) => { if (e) e.preventDefault(); if (adminId === 'instruments') { const nx = (() => { let mx = 0; srcRows('instruments').forEach(r => { const m = /(\d+)\s*$/.exec(r.cells[1] || ''); if (m) mx = Math.max(mx, +m[1]); }); return 'INV-' + String(mx + 1).padStart(3, '0'); })(); this.setState({ inM: { mode: 'fiche', id: 'new', d: { 'N° INVENTAIRE': nx, 'ÉTAT': 'Bon', 'STATUT': 'Disponible' }, err: '' } }); return; } if (panel.kind === 'galerie') { this.setState({ newAlbum: '' }); return; } if (adminId === 'droits') { openAcct(null)(); return; } if (panel.kind === 'table') { this.setState({ rowEdit: 'new', rowDraft: (panel.columns || []).map(c => adminId === 'membres' && c === 'STATUT' ? 'À régler' : '') }); return; } if (adminId === 'compta') { this.setState({ ecEdit: 'new', ec: ecBlank(), ecError: '', ecSaved: '' }); return; } if (adminId === 'agenda') { this.setState({ evEdit: 'new', evd: { title: '', date: '', year: String(new Date().getFullYear()), time: '', place: '', who: '', color: '#e3106e' }, evError: '' }); return; } if (adminId === 'actus') this.setState({ editActu: 'new', draft: { title: '', text: '', date: '', cat: 'concert', big: false, image: '' } }); },
+      onAction: (e) => { if (e) e.preventDefault(); if (adminId === 'emails') { this.setState({ cmpOpen: true, cmpSent: false, cmpErr: '' }); return; } if (adminId === 'instruments') { const nx = (() => { let mx = 0; srcRows('instruments').forEach(r => { const m = /(\d+)\s*$/.exec(r.cells[1] || ''); if (m) mx = Math.max(mx, +m[1]); }); return 'INV-' + String(mx + 1).padStart(3, '0'); })(); this.setState({ inM: { mode: 'fiche', id: 'new', d: { 'N° INVENTAIRE': nx, 'ÉTAT': 'Bon', 'STATUT': 'Disponible' }, err: '' } }); return; } if (panel.kind === 'galerie') { this.setState({ newAlbum: '' }); return; } if (adminId === 'droits') { openAcct(null)(); return; } if (panel.kind === 'table') { this.setState({ rowEdit: 'new', rowDraft: (panel.columns || []).map(c => adminId === 'membres' && c === 'STATUT' ? 'À régler' : '') }); return; } if (adminId === 'compta') { this.setState({ ecEdit: 'new', ec: ecBlank(), ecError: '', ecSaved: '' }); return; } if (adminId === 'agenda') { this.setState({ evEdit: 'new', evd: { title: '', date: '', year: String(new Date().getFullYear()), time: '', place: '', who: '', color: '#e3106e' }, evError: '' }); return; } if (adminId === 'actus') this.setState({ editActu: 'new', draft: { title: '', text: '', date: '', cat: 'concert', big: false, image: '' } }); },
       closeActu: (e) => { if (e) e.preventDefault(); this.setState({ editActu: false, draft: null }); },
       pwd: st.pwd || '', pwdError: !!st.pwdError, loginId: st.loginId || '', loginError: st.loginError || 'Identifiant ou mot de passe incorrect.',
       onPwd: (e) => this.setState({ pwd: e.target.value, pwdError: false }),
