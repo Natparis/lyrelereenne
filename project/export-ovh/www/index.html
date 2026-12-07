@@ -2937,7 +2937,6 @@
                 <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
                   <a href="#" onClick="{{ compta.imp.camera }}" data-cam style="background:#2b6fb5; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">📷 Photographier le relevé</a>
                   <a href="#" onClick="{{ compta.imp.browse }}" style="background:#17161c; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">Choisir un fichier (photo, PDF, Excel)</a>
-                  <a href="#" onClick="{{ compta.dlModele }}" style="border:1px solid #d9d6cf; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600">Télécharger le modèle</a>
                 </div>
                 <sc-if value="{{ compta.imp.hasErr }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top:14px; background:#fbe9eb; color:#8f1d2c; border-radius:10px; padding:12px 14px; font-size:13.5px; font-weight:600">{{ compta.imp.err }}</div>
@@ -3020,24 +3019,6 @@
                     </div>
                   </div>
                 </sc-if>
-              </div>
-              <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
-                <div style="padding:16px 18px 14px">
-                  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:6px">MODÈLE D'IMPORT DES ÉCRITURES</div>
-                  <p style="font-size:13.5px; color:#5c5a64; margin:0; line-height:1.5">Une ligne par écriture. Date au format JJ/MM/AAAA, montants avec une virgule décimale et sans symbole. Une seule des deux colonnes débit ou crédit est renseignée (ou une colonne MONTANT, négative pour une dépense). Le poste doit correspondre à un poste du bilan, sinon la ligne part en « À affecter ». Règlement : virement, chèque, espèces, carte, prélèvement. Compte : Compte courant Crédit Agricole ou Caisse espèces. Une écriture déjà enregistrée (même date, montant et libellé) est repérée et décochée.</p>
-                </div>
-                <div style="display:flex; gap:10px 12px; padding:12px 18px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
-                  <sc-for list="{{ compta.modele.columns }}" as="c" hint-placeholder-count="7">
-                    <span style="flex:1">{{ c }}</span>
-                  </sc-for>
-                </div>
-                <sc-for list="{{ compta.modele.rows }}" as="row" hint-placeholder-count="2">
-                  <div style="display:flex; gap:10px 12px; padding:13px 18px; border-top:1px solid #eceae4; font-size:13.5px; align-items:center; color:#5c5a64; flex-wrap:wrap">
-                    <sc-for list="{{ row }}" as="cell" hint-placeholder-count="7">
-                      <span style="flex:1">{{ cell }}</span>
-                    </sc-for>
-                  </div>
-                </sc-for>
               </div>
                             </sc-if>
               <sc-if value="{{ tabCheques }}" hint-placeholder-val="{{ false }}">
