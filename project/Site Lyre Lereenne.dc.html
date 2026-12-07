@@ -6702,7 +6702,7 @@ class Component extends DCLogic {
         { text: eur(du), style: 'font-weight:600' },
         { text: eur(rg), style: '' },
         { text: rs > 0 ? eur(rs) : rg > du + 0.009 ? 'Trop-perçu\n' + eur(Math.round((rg - du) * 100) / 100) : (c.length > cols.length && c[cols.length] === '1' ? 'Réglée\nÉchéancier' : 'Réglée'), style: (rs > 0 ? 'background:#f7dde0; color:#8f1d2c' : rg > du + 0.009 ? 'background:#ffd9a8; color:#7a3d00; border:1.5px solid #e3a008' : 'background:#e7f0c9; color:#2f5a1f') + pillCss + '; white-space:pre-line; text-align:center' },
-        { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: c.length > cols.length ? c[cols.length] === '1' : !!c[ci('ÉCHÉANCIER CONVENU')], badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
+        { text: c[ci('MODE')] || '—', style: 'display:block', hasBadge: c.length > cols.length ? c[cols.length] === '1' : String(c[ci('ÉCHÉANCIER CONVENU')] || '').split(' · ').some(x => x.trim() && !/\(remis\)\s*$/.test(x.trim())), badgeTitle: c[ci('ÉCHÉANCIER CONVENU')] || '' }
       ]; };
     const harmOnly = (c) => { const ci = (n) => cols.indexOf(n); const cov = ADH.covered('harmonie', c); const du0 = ADH.du('harmonie', c), g = gOf(c, du0, numEur(c[ci('RÉGLÉ')])), du = cov && du0 === 0 ? 0 : g.du, rg = g.rg, stt = cotState(du, rg);
       return [
@@ -6777,7 +6777,7 @@ class Component extends DCLogic {
     // Cotisations : une seule ligne par personne (toutes activités additionnées), détail cliquable par activité.
     const cotGroup = (rows) => { if (adminId !== 'cotisations') return rows; const ci = (n) => cols.indexOf(n), by = {}, out = [];
       rows.forEach(r => { const k = String(r.cells[0] || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!k) { out.push({ one: r }); return; } if (!by[k]) { by[k] = { subs: [] }; out.push(by[k]); } by[k].subs.push(r); });
-      return out.map(g => { if (g.one) return g.one; if (g.subs.length < 2) return g.subs[0]; const S = g.subs, sum = (n) => S.reduce((a, r) => a + numEur(r.cells[ci(n)]), 0), uq = (n) => Array.from(new Set(S.map(r => String(r.cells[ci(n)] || '').trim()).filter(Boolean)));
+      return out.map(g => { if (g.one) return g.one; if (g.subs.length < 2) return g.subs[0]; const S = g.subs, sum = (n) => S.reduce((a, r) => a + numEur(r.cells[ci(n)]), 0), uq = (n) => { const seen = {}; return S.map(r => String(r.cells[ci(n)] || '').trim()).filter(v => { const k = v.toLowerCase(); if (!v || seen[k]) return false; seen[k] = true; return true; }).map(v => v.charAt(0).toUpperCase() + v.slice(1)); };
         const cells = cols.map(() => ''); cells[0] = S[0].cells[0]; cells[ci('SAISON')] = S[0].cells[ci('SAISON')]; cells[ci('MONTANT DÛ')] = eur(sum('MONTANT DÛ')); cells[ci('RÉGLÉ')] = eur(sum('RÉGLÉ')); cells[ci('MODE')] = uq('MODE').join(' / '); cells[ci('ÉCHÉANCIER CONVENU')] = uq('ÉCHÉANCIER CONVENU').join(' · ');
         const tgt = S.find(r => numEur(r.cells[ci('RÉGLÉ')]) < numEur(r.cells[ci('MONTANT DÛ')]) - 0.009) || S[0];
         return { id: tgt.id, group: S, target: tgt, cells }; }); };
