@@ -5296,7 +5296,7 @@ class Component extends DCLogic {
     try { const a = (location.hash || '').match(/^#apercu=([a-z]+)(?:\/([a-z]+))?(?:\/([a-z]+))?/i); if (a) { const v = a[1], p = a[2], q = a[3];
       if (v === 'site') this.setState({ view: 'site', page: p || 'accueil' });
       else if (v === 'membres') this.setState({ view: 'membres', apercu: true, mTab: p || 'accueil' });
-      else if (v === 'admin') this.setState({ view: 'admin', apercuAdmin: true, admin: p || 'actus', ...(q ? { comptaTab: q, ecEdit: (q === 'recettes' || q === 'depenses') ? 'new' : null, ecf: { q: '', type: q === 'recettes' ? 'recette' : q === 'depenses' ? 'depense' : '', poste: '', regl: '' } } : {}) });
+      else if (v === 'admin') this.setState({ view: 'admin', apercuAdmin: true, admin: p || 'actus', ...(q ? { comptaTab: q, ecEdit: null, ecf: { q: '', type: q === 'recettes' ? 'recette' : q === 'depenses' ? 'depense' : '', poste: '', regl: '' } } : {}) });
       else this.setState({ view: v }); } } catch (e) {}
     try {
       const saved = loadSaved();
@@ -6381,9 +6381,12 @@ class Component extends DCLogic {
       exOptions: exList.map(y => ({ v: String(y), t: 'Exercice ' + y + '–' + (y + 1) })), exValue: String(exSel),
       exSet: (ev) => this.setState({ exSel: ev.target.value }),
       exCount: EC_EX.length + (EC_EX.length > 1 ? ' écritures' : ' écriture') + ' du 1er septembre ' + exSel + ' au 31 août ' + (exSel + 1),
-      recettes: poste(RECETTES, maxR, '#2f7d3a'),
-      depenses: poste(DEPENSES, maxD, '#e3106e'),
-      totalR: eur(sumR), totalD: eur(sumD), resultat: '+ ' + eur(sumR - sumD),
+      // Totaux réels de l'exercice : recettes et dépenses saisies, hors virements internes (« Mouvement interne ») et hors remboursements.
+      ...(() => { const X = EC_EX.filter(r => !/mouvement interne/i.test(r.poste || ''));
+        const agg = (t) => { const m = {}; X.filter(r => r.type === t).forEach(r => { const k = r.poste || 'À affecter'; m[k] = (m[k] || 0) + (parseAmt(r.montant) || 0); }); return Object.keys(m).map(k => [k, Math.round(m[k] * 100) / 100]).sort((a, b) => b[1] - a[1]); };
+        const R = agg('recette'), D = agg('depense'), tR = R.reduce((a, x) => a + x[1], 0), tD = D.reduce((a, x) => a + x[1], 0), res = Math.round((tR - tD) * 100) / 100;
+        const bars = (rows, color) => { const mx = Math.max(1, ...rows.map(x => x[1])); return rows.map(x => ({ label: x[0], amount: eur2(x[1]), budget: '', barStyle: 'height:7px; border-radius:999px; background:' + color + '; width:' + Math.round(x[1] / mx * 100) + '%' })); };
+        return { recettes: bars(R, '#2f7d3a'), depenses: bars(D, '#e3106e'), totalR: eur2(tR), totalD: eur2(tD), resultat: (res < 0 ? '− ' : '+ ') + eur2(Math.abs(res)) }; })(),
       tresorerie: eur2(COMPTE_NOMS.reduce((s, c) => s + soldeOf(c), 0)),
       anRows, avAN, anTitle: 'À nouveau au 1er septembre ' + exSel, anTotal: eur2(COMPTE_NOMS.reduce((s, c) => s + anOf(c, exSel), 0)),
       anReset: (e) => { if (e) e.preventDefault(); this.setState(s => { const A = { ...(s.anNouveau || {}) }; delete A[String(exSel)]; if (exSel === exCur) COMPTE_NOMS.forEach(c => { delete A[c]; }); return { anNouveau: A }; }); },
@@ -7410,7 +7413,7 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
       ...(() => { const ct = st.comptaTab === 'ecritures' ? 'depenses' : (st.comptaTab || 'recettes'); const cur = (st.ecEdit !== null && st.ecEdit !== undefined && ct !== 'recettes' && ct !== 'depenses') ? (st.ec && st.ec.type === 'depense' ? 'depenses' : 'recettes') : ct;
         return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', tabCheques: cur === 'cheques', tabComptes: cur === 'comptes', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
           comptaTabs: [['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['cheques', 'Chèques en attente'], ['comptes', 'Comptes bancaires'], ['avances', 'Avances membres'], ['chiffres', 'Chiffres clés']].map(([k, label]) => ({ label,
-            pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: (k === 'depenses' || k === 'recettes') ? 'new' : null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
+            pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
             style: 'padding:11px 18px; font-size:14.5px; font-weight:700; margin-bottom:-1px; white-space:nowrap; flex:none; border-bottom:3px solid ' + (cur === k ? '#e3106e; color:#17161c' : 'transparent; color:#8b8893') })) }; })(),
       submitted: st.submitted,
       isLogin: st.view === 'login',
