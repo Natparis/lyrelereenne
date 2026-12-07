@@ -1907,14 +1907,18 @@
                 <a href="#" onClick="{{ esNew }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ esNewLabel }}</a>
               </div>
               <sc-if value="{{ esCatOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:14px; padding:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+                <div data-escatpop="1" style="{{ popEsCatW }}">
+                <div style="{{ popEsCatB }}">
+                  <div style="flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:12px"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px">Nouvelle catégorie</div><a href="#" onClick="{{ esCloseCat }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
                   <input type="text" placeholder="Nom de la catégorie, ex. Covoiturage" value="{{ esCatName }}" onChange="{{ esSetCat }}" style="flex:1 1 240px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif">
                   <a href="#" onClick="{{ esAddCat }}" style="background:#ffe14d; color:#17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700">Créer la catégorie</a>
                   <a href="#" onClick="{{ esCloseCat }}" style="font-size:13.5px; color:#5c5a64">Annuler</a>
                 </div>
+                </div>
               </sc-if>
               <sc-if value="{{ esEditing }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px">
+                <div data-espop="1" style="{{ popEsW }}">
+                <div style="{{ popEsB }}">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ esEditTitle }}</div>
                     <a href="#" onClick="{{ esClose }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -1953,6 +1957,7 @@
                       <sc-if value="{{ esCanDelete }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ esAskDel }}" style="margin-left:auto; color:#c0162b; font-size:14px; font-weight:600; padding:10px 4px">Supprimer</a></sc-if>
                     </sc-if>
                   </div>
+                </div>
                 </div>
               </sc-if>
               <sc-if value="{{ esIsRep }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; color:#5c5a64; margin-bottom:-4px">Concerts, répétitions, dîners, apéros...</div></sc-if>
@@ -2636,11 +2641,11 @@
                         <option value="__new__">+ Nouveau poste…</option>
                       </select>
                       <sc-if value="{{ newPosteOpen }}" hint-placeholder-val="{{ false }}">
-                        <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+                        <div data-subpop="1" style="position:fixed; inset:0; z-index:240; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:80px 12px 28px; overflow:auto; box-sizing:border-box"><div style="background:#fff; width:100%; max-width:480px; box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; box-shadow:0 24px 60px rgba(23,22,28,0.3)"><div style="flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:12px"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:19px">Nouveau poste</div><a href="#" onClick="{{ cancelNewPoste }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
                           <input type="text" value="{{ newPoste }}" onChange="{{ setNewPoste }}" placeholder="Nom du poste" style="flex:1 1 140px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:9px 12px; font-size:14px; font-family:'DM Sans',sans-serif">
                           <a href="#" onClick="{{ addNewPoste }}" style="background:#ffe14d; color:#17161c; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700">Ajouter</a>
                           <a href="#" onClick="{{ cancelNewPoste }}" style="font-size:13px; color:#5c5a64">Annuler</a>
-                        </div>
+                        </div></div>
                       </sc-if>
                     </div>
                     <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">RÈGLEMENT</div>
@@ -3520,11 +3525,11 @@
                           </sc-for>
                         </select>
                         <sc-if value="{{ f.newOpen }}" hint-placeholder-val="{{ false }}">
-                          <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+                          <div data-subpop="1" style="position:fixed; inset:0; z-index:240; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:80px 12px 28px; overflow:auto; box-sizing:border-box"><div style="background:#fff; width:100%; max-width:480px; box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; box-shadow:0 24px 60px rgba(23,22,28,0.3)"><div style="flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:12px"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:19px">{{ f.newTitle }}</div><a href="#" onClick="{{ f.newCancel }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
                             <input type="text" value="{{ f.newVal }}" onChange="{{ f.newSet }}" placeholder="{{ f.newPh }}" style="flex:1 1 140px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:9px 12px; font-size:14px; font-family:'DM Sans',sans-serif">
                             <a href="#" onClick="{{ f.newAdd }}" style="background:#ffe14d; color:#17161c; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700">Ajouter</a>
                             <a href="#" onClick="{{ f.newCancel }}" style="font-size:13px; color:#5c5a64">Annuler</a>
-                          </div>
+                          </div></div>
                         </sc-if>
                       </sc-if>
                       <sc-if value="{{ f.isAuto }}" hint-placeholder-val="{{ false }}">
@@ -3600,7 +3605,7 @@
               </div>
             </sc-if>
             <sc-if value="{{ mOpen }}" hint-placeholder-val="{{ false }}">
-              <div style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto">
+              <div style="position:fixed; inset:0; z-index:235; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto">
                 <div style="background:#fff; width:100%; max-width:760px; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px; box-shadow:0 24px 60px rgba(23,22,28,0.25)">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">Nouveau membre</div>
@@ -3624,11 +3629,11 @@
                           </sc-for>
                         </select>
                         <sc-if value="{{ f.newOpen }}" hint-placeholder-val="{{ false }}">
-                          <div style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+                          <div data-subpop="1" style="position:fixed; inset:0; z-index:240; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:80px 12px 28px; overflow:auto; box-sizing:border-box"><div style="background:#fff; width:100%; max-width:480px; box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; box-shadow:0 24px 60px rgba(23,22,28,0.3)"><div style="flex:1 1 100%; display:flex; justify-content:space-between; align-items:center; gap:12px"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:19px">{{ f.newTitle }}</div><a href="#" onClick="{{ f.newCancel }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
                             <input type="text" value="{{ f.newVal }}" onChange="{{ f.newSet }}" placeholder="{{ f.newPh }}" style="flex:1 1 140px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:9px 12px; font-size:14px; font-family:'DM Sans',sans-serif">
                             <a href="#" onClick="{{ f.newAdd }}" style="background:#ffe14d; color:#17161c; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700">Ajouter</a>
                             <a href="#" onClick="{{ f.newCancel }}" style="font-size:13px; color:#5c5a64">Annuler</a>
-                          </div>
+                          </div></div>
                         </sc-if>
                       </sc-if>
                       <sc-if value="{{ f.isAuto }}" hint-placeholder-val="{{ false }}">
@@ -5726,7 +5731,7 @@ class Component extends DCLogic {
       esMemberCount: members.length + ' membre' + (members.length > 1 ? 's' : '') + ' peuvent se connecter avec ce code en choisissant leur nom.',
       esTabs: ALLT.map(t => ({ label: t.label, count: items.filter(i => i.type === t.k).length, pick: (e) => { if (e) e.preventDefault(); this.setState({ esTab: t.k, espEdit: null, espD: null, esOpen: null }); }, style: (t.k === esTab ? PILL_ON : PILL_OFF) + '; font-size:13.5px; font-weight:700; display:flex; gap:7px; align-items:center; white-space:nowrap' })),
       esNewLabel: '+ ' + T.nouveau, esIsRep: esTab === 'rep',
-      esCatOpen: st.newEspCat != null, esCatName: st.newEspCat || '',
+      esCatOpen: st.newEspCat != null, popEsCatW: POPW(true, 225), popEsCatB: POPB('border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap', true, 560), esCatName: st.newEspCat || '',
       esOpenCat: (e) => { if (e) e.preventDefault(); this.setState({ newEspCat: '' }); },
       esCloseCat: (e) => { if (e) e.preventDefault(); this.setState({ newEspCat: null }); },
       esSetCat: (e) => this.setState({ newEspCat: e.target.value }),
@@ -5748,7 +5753,7 @@ class Component extends DCLogic {
           edit: (e) => { if (e) e.preventDefault(); this.setState({ espEdit: it.id, espD: { ...it }, espErr: '', espDel: false }); window.scrollTo(0, 0); } };
       }),
       esEmpty: esList.length === 0,
-      esEditing: !!d, esD: d || blankFor(esTab),
+      esEditing: !!d, esD: d || blankFor(esTab), popEsW: POPW(st.espEdit === 'new'), popEsB: POPB('border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px', st.espEdit === 'new', 760),
       esEditTitle: st.espEdit === 'new' ? T.nouveau : 'Modifier : ' + (d ? d.title : ''),
       esShowDate: !!d && (d.type === 'rep' || d.type === 'sond'), esDateLabel: 'DATE',
       esShowFile: !!d && (d.type === 'part' || d.type === 'doc' || isCustom(d.type)),
@@ -6113,7 +6118,7 @@ class Component extends DCLogic {
         return { ecPopFlag: pop ? '1' : '',
           ecWrapStyle: pop ? 'position:fixed; inset:0; z-index:210; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:28px 12px; overflow:auto; box-sizing:border-box' : 'display:contents',
           ecBoxStyle: 'border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px' + (pop ? '; background:#fff; width:100%; max-width:720px; box-sizing:border-box; box-shadow:0 24px 60px rgba(23,22,28,0.3)' : ''),
-          ecTitle: st.ecEdit === 'new' ? (ec.type === 'recette' ? 'Nouvelle recette' : ec.type === 'depense' ? 'Nouvelle dépense' : 'Nouvelle écriture') : "Modifier l'écriture" }; })(),
+          ecTitle: st.ecEdit === 'new' ? (st.comptaTab === 'caisse' ? 'Nouvelle écriture de caisse' : ec.type === 'recette' ? 'Nouvelle recette' : ec.type === 'depense' ? 'Nouvelle dépense' : 'Nouvelle écriture') : "Modifier l'écriture" }; })(),
       ecSaveLabel: st.ecEdit === 'new' ? 'Enregistrer' : 'Enregistrer les modifications',
       ecRecetteStyle: typeStyle(ec.type === 'recette', '#2f7d3a'), ecDepenseStyle: typeStyle(ec.type === 'depense', '#e3106e'),
       ecSetRecette: setType('recette'), ecSetDepense: setType('depense'), ecSetRemb: setType('remboursement'), ecRembStyle: typeStyle(ec.type === 'remboursement', '#2b6fb5'),
@@ -7004,7 +7009,7 @@ class Component extends DCLogic {
           newRegHint: isRO && c === 'RÉGLÉ' ? 'Reste à régler : ' + eur(Math.max(cotDu0 - cotRg0, 0)) + (numEur(st.newReg) > 0 ? ' → après ce règlement : ' + eur(Math.max(cotDu0 - cotRg0 - numEur(st.newReg), 0)) : '') : '', isSelect: isStatut || isMode || isCotEl || isProfStat || isVoix, isAuto, isPick,
           pickOpts: isPick ? [{ v: '', t: 'Choisir…' }].concat(pickList.map(x => ({ v: x, t: x }))).concat(isFonction ? [{ v: '__new__', t: '+ Ajouter une fonction…' }] : isInstr ? [{ v: '__new__', t: '+ Nouvel instrument…' }] : isPup ? [{ v: '__new__', t: '+ Ajouter un pupitre…' }] : []) : [],
           pickSet: (e) => { const v = e.target.value; if (v === '__new__') { this.setState({ newInstr: '', newPickKey: dkey }); return; } setVal(v); },
-          newOpen: canNew && st.newInstr != null && st.newPickKey === dkey, newPh: isFonction ? 'Nom de la fonction' : isPup ? 'Nom du pupitre' : "Nom de l'instrument", newVal: st.newInstr || '',
+          newOpen: canNew && st.newInstr != null && st.newPickKey === dkey, newTitle: isFonction ? 'Nouvelle fonction' : isPup ? 'Nouveau pupitre' : 'Nouvel instrument', newPh: isFonction ? 'Nom de la fonction' : isPup ? 'Nom du pupitre' : "Nom de l'instrument", newVal: st.newInstr || '',
           newSet: (e) => this.setState({ newInstr: e.target.value }),
           newCancel: (e) => { if (e) e.preventDefault(); this.setState({ newInstr: null }); },
           newAdd: (e) => { if (e) e.preventDefault(); const n = (st.newInstr || '').trim(); if (!n) return; setVal(n); if (isFonction) this.setState(s => ({ newInstr: null, foncExtra: foncList.indexOf(n) > -1 ? s.foncExtra : (Array.isArray(s.foncExtra) ? s.foncExtra : []).concat([n]) })); else if (isPup) this.setState(s => ({ newInstr: null, pupExtra: pupList.indexOf(n) > -1 ? s.pupExtra : (Array.isArray(s.pupExtra) ? s.pupExtra : []).concat([n]) })); else this.setState(s => ({ newInstr: null, instrExtra: instrList.indexOf(n) > -1 ? s.instrExtra : (Array.isArray(s.instrExtra) ? s.instrExtra : []).concat([n]) })); },
