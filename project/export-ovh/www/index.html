@@ -1729,7 +1729,7 @@
         <div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px">
           <a href="#" onClick="{{ nav.accueil }}" style="justify-self:start; background:#fff; color:#5c5a64; min-height:40px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px"><span style="font-size:16px; line-height:1">←</span>Site</a>
           <span style="display:flex; align-items:center; gap:8px; white-space:nowrap"><img src="assets/logo-lyre-couleur.webp" alt="" style="width:40px; height:40px; object-fit:contain; flex:none"><span style="display:flex; flex-direction:column; gap:2px; text-align:left"><span style="font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.14em; color:#2b6fb5">LA LYRE LÉRÉENNE</span><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; line-height:1; color:#17161c">Espace admin</span></span></span>
-          <span style="justify-self:end"><a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" aria-label="Espace membres" style="background:#2b6fb5; color:#fff; width:40px; height:40px; border-radius:50%; font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">→</a></span>
+          <span style="justify-self:end"><a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" aria-label="Espace membres" style="background:#2b6fb5; color:#fff; width:40px; height:40px; border-radius:50%; font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">←</a></span>
         </div>
         <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:30px; line-height:1.05; letter-spacing:-0.02em; text-align:center; overflow-wrap:anywhere">{{ meName }}</div>
         <div style="font-size:14px; font-weight:600; line-height:1.4; text-align:center; margin-top:-6px">{{ meRole }}</div>
@@ -1738,7 +1738,7 @@
       <div data-ah="1" style="background:#ffe14d; color:#17161c; border-radius:18px; padding:14px 22px; margin-bottom:16px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:18px">
         <div style="display:flex; gap:12px; align-items:center; font-weight:700; font-size:15px; flex-wrap:wrap">
           <a href="#" onClick="{{ nav.accueil }}" style="background:#fff; color:#17161c; padding:8px 16px 8px 13px; border-radius:999px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; white-space:nowrap" style-hover="background:#f2f1ee; text-decoration:none"><span style="font-size:16px; line-height:1">←</span>Retour site</a>
-          <a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" style="background:#2b6fb5; color:#fff; padding:8px 13px 8px 16px; border-radius:999px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; white-space:nowrap" style-hover="filter:brightness(0.92); text-decoration:none">Espace membres<span style="font-size:16px; line-height:1">→</span></a>
+          <a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" style="background:#2b6fb5; color:#fff; padding:8px 16px 8px 13px; border-radius:999px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; white-space:nowrap" style-hover="filter:brightness(0.92); text-decoration:none"><span style="font-size:16px; line-height:1">←</span>Espace membres</a>
         </div>
         <span style="display:flex; align-items:center; gap:10px; color:#17161c; white-space:nowrap"><span style="width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; flex:none"><img src="assets/logo-lyre-couleur.webp" alt="" style="width:40px; height:40px; object-fit:contain"></span><span style="display:flex; flex-direction:column; gap:3px; text-align:left"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.16em; color:#2b6fb5">LA LYRE LÉRÉENNE</span><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:19px; line-height:1">Espace administrateur</span></span></span>
         <div style="display:flex; gap:14px; align-items:center; justify-content:flex-end; font-size:13.5px; flex-wrap:wrap">
@@ -2016,9 +2016,21 @@
                       <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">LIEU</div><input type="text" value="{{ esD.place }}" onChange="{{ esSet.place }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:11px 13px; font-size:15px; font-family:'DM Sans',sans-serif"></div>
                     </sc-if>
                     <div style="grid-column:1/-1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">DESTINATAIRES</div>
-                      <div style="display:flex; gap:8px; flex-wrap:wrap"><sc-for list="{{ esTargetChips }}" as="o" hint-placeholder-count="4"><a href="#" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</a></sc-for></div></div>
-                    <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">PUPITRE</div>
-                      <select value="{{ esD.pup }}" onChange="{{ esSet.pup }}" style="width:100%; border:1px solid #d9d6cf; border-radius:10px; padding:11px 13px; font-size:15px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ esPups }}" as="o" hint-placeholder-count="1"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></div>
+                      <div style="display:flex; gap:8px; flex-wrap:wrap"><sc-for list="{{ esTargetChips }}" as="o" hint-placeholder-count="4"><a href="#" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</a></sc-for></div>
+                      <sc-if value="{{ esPickMode }}" hint-placeholder-val="{{ false }}">
+                        <div style="margin-top:12px; border:1px solid #d9d6cf; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; background:#fff">
+                          <div style="font-size:13.5px; font-weight:700; color:#2b6fb5">{{ esPickCount }}</div>
+                          <div style="display:flex; gap:6px; flex-wrap:wrap"><sc-for list="{{ esPickSel }}" as="c" hint-placeholder-count="2"><a href="#" onClick="{{ c.del }}" title="Retirer" style="background:#2b6fb5; color:#fff; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap">{{ c.name }} ✕</a></sc-for></div>
+                          <input type="text" placeholder="Rechercher un membre par son nom…" value="{{ esPickQ }}" onChange="{{ esPickSetQ }}" style="width:100%; box-sizing:border-box; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:15px; font-family:'DM Sans',sans-serif">
+                          <div style="max-height:280px; overflow-y:auto; border:1px solid #ece9e2; border-radius:10px">
+                            <sc-for list="{{ esPickList }}" as="x" hint-placeholder-count="4"><a href="#" onClick="{{ x.pick }}" style="{{ x.style }}"><span style="{{ x.box }}">✓</span><span style="flex:1; min-width:0"><span style="display:block; font-weight:600; font-size:14.5px">{{ x.name }}</span><span style="display:block; font-size:12.5px; color:#7b7982">{{ x.sub }}</span></span></a></sc-for>
+                            <sc-if value="{{ esPickNone }}" hint-placeholder-val="{{ false }}"><div style="padding:12px; font-size:13.5px; color:#8b8893">Aucun membre ne correspond.</div></sc-if>
+                          </div>
+                          <sc-if value="{{ esPickMore }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px; color:#8b8893">{{ esPickMore }}</div></sc-if>
+                        </div>
+                      </sc-if></div>
+                    <sc-if value="{{ esNotPickMode }}" hint-placeholder-val="{{ true }}"><div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">PUPITRE</div>
+                      <select value="{{ esD.pup }}" onChange="{{ esSet.pup }}" style="width:100%; border:1px solid #d9d6cf; border-radius:10px; padding:11px 13px; font-size:15px; font-family:'DM Sans',sans-serif; background:#fff"><sc-for list="{{ esPups }}" as="o" hint-placeholder-count="1"><option value="{{ o.v }}">{{ o.t }}</option></sc-for></select></div></sc-if>
                     <sc-if value="{{ esIsPart }}" hint-placeholder-val="{{ false }}">
                       <div style="grid-column:1/-1"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">TYPE DE FICHIER</div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap"><a href="#" onClick="{{ esFmtDoc }}" style="{{ esFmtDocStyle }}">Document à télécharger</a><a href="#" onClick="{{ esFmtAudio }}" style="{{ esFmtAudioStyle }}">Fichier audio</a></div></div>
@@ -5472,7 +5484,9 @@ class Component extends DCLogic {
       members.sort((a, b) => a.name.localeCompare(b.name, 'fr')); }
     const tgts = (it) => String(it.target || '').split(/\s*,\s*/).filter(x => x && x !== 'Tous');
     const pupOk = (have, want) => { const w = nzE(want); return have.some(p => { const q = nzE(p); return q === w || q.indexOf(w + ' ') === 0 || w.indexOf(q + ' ') === 0; }); };
+    const dests = (it) => Array.isArray(it.dest) ? it.dest.map(String).filter(Boolean) : [];
     const sees = (m, it) => {
+      { const D = dests(it); if (D.length) return D.indexOf(String(m.id)) > -1; } // membres choisis un par un
       const T = tgts(it), inT = T.filter(t => m.ens.indexOf(t) > -1);
       if (T.length && !inT.length) return false;
       if (!it.pup || /^tutti$/i.test(it.pup)) return true;
@@ -5484,7 +5498,8 @@ class Component extends DCLogic {
     const fLong = (iso) => { const d = dt(iso); return d ? cap(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: iso.slice(0, 4) !== today.slice(0, 4) ? 'numeric' : undefined })) : ''; };
     const fLongY = (iso) => { const d = dt(iso); return d ? cap(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) : ''; };
     const fNum = (iso) => { const d = dt(iso); return d ? d.toLocaleDateString('fr-FR') : ''; };
-    const who = (it) => !tgts(it).length ? (it.pup || 'Tous les membres') : tgts(it).join(' + ') + (it.pup ? ' · ' + it.pup : '');
+    const who = (it) => { const D = dests(it); if (D.length) { const nm = D.map(id => (members.find(x => x.id === id) || {}).name).filter(Boolean); return nm.length ? (nm.length > 3 ? nm.slice(0, 3).join(', ') + ' et ' + (nm.length - 3) + ' autre' + (nm.length > 4 ? 's' : '') : nm.join(', ')) : D.length + ' membre' + (D.length > 1 ? 's' : '') + ' choisi' + (D.length > 1 ? 's' : ''); }
+      return !tgts(it).length ? (it.pup || 'Tous les membres') : tgts(it).join(' + ') + (it.pup ? ' · ' + it.pup : ''); };
     const fileMeta = (it) => [it.fileType, it.size, it.date ? 'mis à jour le ' + fNum(it.date) : ''].filter(Boolean).join(' · ');
     const byDate = (a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || ''));
     const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -5847,7 +5862,21 @@ class Component extends DCLogic {
       esSet: { title: setD('title'), montant: setD('montant'), date: setD('date'), time: setD('time'), place: setD('place'), text: setD('text'), target: setD('target'), pup: setD('pup') },
       esTargets: ['Tous'].concat(ENSEMBLES).map(x => ({ v: x, t: x === 'Tous' ? 'Tous les membres' : x })),
       esTargetChips: (() => { const cur = d ? String(d.target || '').split(/\s*,\s*/).filter(x => x && x !== 'Tous') : []; const on = 'background:#17161c; color:#fff; border:1.5px solid #17161c', off = 'border:1.5px solid #d9d6cf; color:#17161c', base = '; padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap';
-        return [{ label: 'Tous les membres', style: (cur.length ? off : on) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ espD: { ...s.espD, target: 'Tous', pup: '' } })); } }].concat(ENSEMBLES.map(x => ({ label: x, style: (cur.indexOf(x) > -1 ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => { const c = String((s.espD || {}).target || '').split(/\s*,\s*/).filter(y => y && y !== 'Tous'); const n = c.indexOf(x) > -1 ? c.filter(y => y !== x) : c.concat([x]); return { espD: { ...s.espD, target: n.length ? n.join(', ') : 'Tous', pup: '' } }; }); } }))); })(),
+        const pm = !!d && (!!d.destMode || dests(d).length > 0);
+        return [{ label: 'Tous les membres', style: (cur.length || pm ? off : on) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ espD: { ...s.espD, target: 'Tous', pup: '', dest: [], destMode: false } })); } }].concat(ENSEMBLES.map(x => ({ label: x, style: (!pm && cur.indexOf(x) > -1 ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => { const c = (s.espD || {}).destMode || dests(s.espD || {}).length ? [] : String((s.espD || {}).target || '').split(/\s*,\s*/).filter(y => y && y !== 'Tous'); const n = c.indexOf(x) > -1 ? c.filter(y => y !== x) : c.concat([x]); return { espD: { ...s.espD, target: n.length ? n.join(', ') : 'Tous', pup: '', dest: [], destMode: false } }; }); } })))
+          .concat([{ label: 'Membres choisis', style: (pm ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ espD: { ...s.espD, target: 'Tous', pup: '', destMode: true, dest: dests(s.espD || {}) }, espQ: '' })); } }]); })(),
+      ...(() => { // Choix des membres un par un
+        const pm = !!d && (!!d.destMode || dests(d).length > 0), sel = d ? dests(d) : [], q = norm(st.espQ || '');
+        const toggle = (id) => (e) => { if (e) e.preventDefault(); this.setState(s => { const c = dests(s.espD || {}); return { espD: { ...s.espD, destMode: true, dest: c.indexOf(id) > -1 ? c.filter(y => y !== id) : c.concat([id]) }, espErr: '' }; }); };
+        const found = !pm ? [] : members.filter(x => !q || norm(x.name).indexOf(q) > -1 || norm(x.email || '').indexOf(q) > -1);
+        return { esPickMode: pm, esNotPickMode: !pm, esPickQ: st.espQ || '', esPickSetQ: (e) => this.setState({ espQ: e.target.value }),
+          esPickCount: sel.length ? sel.length + ' membre' + (sel.length > 1 ? 's' : '') + ' choisi' + (sel.length > 1 ? 's' : '') : 'Aucun membre choisi pour le moment',
+          esPickSel: sel.map(id => ({ name: (members.find(x => x.id === id) || {}).name || 'Membre retiré', del: toggle(id) })),
+          esPickList: found.slice(0, 40).map(x => { const on = sel.indexOf(x.id) > -1; return { name: x.name, sub: (x.ens || []).join(' · '), mark: on ? '✓' : '', pick: toggle(x.id),
+            style: 'display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid #ece9e2; cursor:pointer; color:#17161c; ' + (on ? 'background:#eaf2fb' : 'background:#fff'),
+            box: 'width:20px; height:20px; flex:0 0 20px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; ' + (on ? 'background:#2b6fb5; color:#fff; border:1.5px solid #2b6fb5' : 'border:1.5px solid #c9c7c1; color:transparent') }; }),
+          esPickMore: found.length > 40 ? (found.length - 40) + ' autres : précisez la recherche.' : '', esPickNone: pm && !found.length };
+      })(),
       esPups: (() => { const tg = d ? String(d.target || '').split(/\s*,\s*/).filter(x => x && x !== 'Tous') : [];
         const ex = (k, base) => base.concat((Array.isArray(st[k]) ? st[k] : []).filter(x => base.indexOf(x) === -1));
         const BY = { 'Chorale': VOIX_CHORALE, 'Orchestre': ex('pupExtra', PUPITRES_HARMONIE), 'École de musique': ex('instrExtra', INSTRUMENTS) };
@@ -5877,7 +5906,9 @@ class Component extends DCLogic {
         if (!d.title.trim()) return this.setState({ espErr: 'Indiquez un titre.' });
         if ((d.type === 'rep' || d.type === 'sond') && !d.date) return this.setState({ espErr: 'Indiquez la date.' });
         if (d.type === 'actu' && !d.text.trim()) return this.setState({ espErr: 'Écrivez le texte de l’actualité.' });
+        if (d.destMode && !dests(d).length) return this.setState({ espErr: 'Choisissez au moins un membre destinataire.' });
         const clean = { ...d, title: d.title.trim(), date: (d.type === 'rep' || d.type === 'sond') ? d.date : today };
+        if (dests(d).length) { clean.dest = dests(d); clean.target = 'Tous'; clean.pup = ''; } else delete clean.dest; delete clean.destMode;
         const autoPart = clean.type === 'part' && st.espEdit === 'new' && srvOn() && isDirect();
         const sendNow = !!clean.sendNow && !autoPart; delete clean.sendNow;
         const saved = st.espEdit === 'new' ? { ...clean, id: 'x' + Date.now() } : clean;
