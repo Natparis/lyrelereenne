@@ -942,6 +942,8 @@
           </div>
         </sc-for>
       </div>
+      <sc-if value="{{ hasBoardBureau }}" hint-placeholder-val="{{ true }}">
+      <div>
       <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.14em; color:#8b8893; margin-bottom:12px">LE BUREAU</div>
       <div style="margin-bottom:28px; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:14px">
         <sc-for list="{{ boardBureau }}" as="p" hint-placeholder-count="5">
@@ -959,8 +961,12 @@
           </div>
         </sc-for>
       </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ hasBoardRest }}" hint-placeholder-val="{{ true }}">
+      <div>
       <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.14em; color:#8b8893; margin-bottom:12px">MEMBRES DU CONSEIL D'ADMINISTRATION</div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:14px">
+      <div style="margin-bottom:28px; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:14px">
         <sc-for list="{{ boardRest }}" as="p" hint-placeholder-count="3">
           <div style="border:1px solid #d9d6cf; border-radius:18px; overflow:hidden">
             <div style="position:relative; aspect-ratio:1/1; background:{{ p.color }}; display:flex; align-items:center; justify-content:center; border-bottom:1px solid #d9d6cf">
@@ -976,7 +982,11 @@
           </div>
         </sc-for>
       </div>
-      <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.14em; color:#8b8893; margin:28px 0 12px">INVITÉS PERMANENTS</div>
+      </div>
+      </sc-if>
+      <sc-if value="{{ hasBoardGuests }}" hint-placeholder-val="{{ true }}">
+      <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.14em; color:#8b8893; margin-bottom:12px">INVITÉS PERMANENTS</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:14px">
         <sc-for list="{{ boardGuests }}" as="p" hint-placeholder-count="2">
           <div style="border:1px solid #d9d6cf; border-radius:18px; overflow:hidden">
@@ -993,6 +1003,8 @@
           </div>
         </sc-for>
       </div>
+      </div>
+      </sc-if>
     </div>
   </sc-if>
 
@@ -1759,12 +1771,78 @@
             <sc-if value="{{ notCompta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex; gap:10px; flex-wrap:wrap">
               <sc-if value="{{ hdrAction }}" hint-placeholder-val="{{ true }}"><a href="#" onClick="{{ onAction }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ panel.action }}</a></sc-if>
+              <sc-if value="{{ isAdmMembres }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ buShow }}" style="border:1.5px solid #17161c; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap">Bureau et CA</a></sc-if>
               <sc-if value="{{ imp.show }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ imp.open }}" style="border:1.5px solid #17161c; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap">Importer un fichier</a></sc-if>
               <sc-if value="{{ canExport }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ exportTable }}" style="border:1.5px solid #c9c7c1; padding:9px 18px; border-radius:999px; font-size:13.5px; white-space:nowrap">Exporter CSV</a></sc-if>
             </div>
             </sc-if>
           </div>
 
+          <sc-if value="{{ buOpen }}" hint-placeholder-val="{{ false }}">
+            <div data-bupop="1" style="{{ popBuW }}">
+            <div style="{{ popBuB }}">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap">
+                <div>
+                  <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:6px">PAGE « LE BUREAU » DU SITE</div>
+                  <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:23px">Bureau et conseil d'administration</div>
+                </div>
+                <a href="#" onClick="{{ buClose }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
+              </div>
+              <p style="font-size:14.5px; line-height:1.55; color:#5c5a64; margin:0">Les personnes de cette liste apparaissent sur la page « Le bureau » du site, dans leur rubrique : bureau, conseil d'administration ou invité permanent. Une personne absente de la liste ne figure pas sur la page. Les flèches changent l'ordre d'affichage.</p>
+              <div><a href="#" onClick="{{ buNew }}" style="display:inline-block; background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">+ Ajouter une personne</a></div>
+              <sc-for list="{{ buGroups }}" as="g" hint-placeholder-count="3">
+                <div>
+                  <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline; border-bottom:1px solid #17161c; padding-bottom:6px; margin-bottom:4px"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893">{{ g.label }}</span><span style="font-size:12.5px; color:#8b8893">{{ g.count }}</span></div>
+                  <sc-if value="{{ g.none }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; color:#8b8893; padding:10px 0">Personne pour le moment.</div></sc-if>
+                  <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+                    <div style="display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #e3e1db; flex-wrap:wrap">
+                      <sc-if value="{{ r.hasPhoto }}" hint-placeholder-val="{{ false }}"><div style="{{ r.photoStyle }}"></div></sc-if>
+                      <sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><div style="width:46px; height:46px; flex:0 0 46px; border-radius:50%; border:1px solid #d9d6cf; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; background:#fff">{{ r.initials }}</div></sc-if>
+                      <div style="flex:1 1 180px; min-width:0"><div style="font-weight:700; font-size:15px">{{ r.name }}</div><div style="font-size:13.5px; color:#5c5a64">{{ r.role }}</div></div>
+                      <sc-if value="{{ r.notAskDel }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
+                          <a href="#" onClick="{{ r.up }}" title="Monter" aria-label="Monter" style="font-size:13px; font-weight:600; color:#17161c; border:1.5px solid #d9d6cf; padding:6px 12px; border-radius:999px; white-space:nowrap">↑</a>
+                          <a href="#" onClick="{{ r.down }}" title="Descendre" aria-label="Descendre" style="font-size:13px; font-weight:600; color:#17161c; border:1.5px solid #d9d6cf; padding:6px 12px; border-radius:999px; white-space:nowrap">↓</a>
+                          <a href="#" onClick="{{ r.edit }}" style="font-size:13px; font-weight:600; color:#17161c; border:1.5px solid #d9d6cf; padding:6px 12px; border-radius:999px; white-space:nowrap">Modifier</a>
+                          <a href="#" onClick="{{ r.del }}" style="font-size:13px; font-weight:600; color:#17161c; border:1.5px solid #d9d6cf; padding:6px 12px; border-radius:999px; white-space:nowrap; color:#b3261e">Retirer</a>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ r.askDel }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13.5px"><span>Retirer de la page du bureau ?</span>
+                          <a href="#" onClick="{{ r.delYes }}" style="background:#b3261e; color:#fff; padding:7px 14px; border-radius:999px; font-weight:700">Oui, retirer</a>
+                          <a href="#" onClick="{{ r.delNo }}" style="font-size:13px; font-weight:600; color:#17161c; border:1.5px solid #d9d6cf; padding:6px 12px; border-radius:999px; white-space:nowrap">Non</a>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <p style="font-size:13px; color:#8b8893; margin:0">Retirer une personne d'ici ne supprime pas sa fiche dans Membres asso.</p>
+            </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ buEditing }}" hint-placeholder-val="{{ false }}">
+            <div data-buedpop="1" style="{{ popBuEdW }}">
+            <div style="{{ popBuEdB }}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap"><div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ buEditTitle }}</div><a href="#" onClick="{{ buCancel }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a></div>
+              <label style="display:block"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">PRÉNOM ET NOM</div><input type="text" list="bu-personnes" placeholder="ex. Jean-Luc PINARD" value="{{ bud.name }}" onChange="{{ buSetName }}" style="border:1px solid #d9d6cf; border-radius:10px; padding:11px 13px; font-size:15px; font-family:'DM Sans',sans-serif; width:100%; box-sizing:border-box"></label>
+              <datalist id="bu-personnes"><sc-for list="{{ buPeople }}" as="pp" hint-placeholder-count="3"><option value="{{ pp }}"></option></sc-for></datalist>
+              <label style="display:block"><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:7px">FONCTION AFFICHÉE SUR LE SITE</div><input type="text" list="bu-fonctions" placeholder="ex. Trésorière, Membre, Professeur" value="{{ bud.role }}" onChange="{{ buSetRole }}" style="border:1px solid #d9d6cf; border-radius:10px; padding:11px 13px; font-size:15px; font-family:'DM Sans',sans-serif; width:100%; box-sizing:border-box"></label>
+              <datalist id="bu-fonctions"><sc-for list="{{ buFonctions }}" as="ff" hint-placeholder-count="3"><option value="{{ ff }}"></option></sc-for></datalist>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:8px">RUBRIQUE</div><div style="display:flex; gap:8px; flex-wrap:wrap"><sc-for list="{{ buPlaces }}" as="pl" hint-placeholder-count="3"><a href="#" onClick="{{ pl.pick }}" style="{{ pl.style }}">{{ pl.label }}</a></sc-for></div></div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#8b8893; margin-bottom:8px">PHOTO (FACULTATIVE)</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                  <sc-if value="{{ budHasPhoto }}" hint-placeholder-val="{{ false }}"><div style="{{ budPhotoStyle }}"></div></sc-if>
+                  <label style="display:flex; align-items:center; gap:8px; white-space:nowrap; border:1.5px solid #17161c; padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:700; cursor:pointer; color:#17161c">Choisir une photo<input type="file" accept="image/*" onChange="{{ buPhoto }}" style="display:none"></label>
+                  <sc-if value="{{ budHasPhoto }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ buNoPhotoClick }}" style="font-size:13.5px; color:#5c5a64">Retirer la photo</a></sc-if>
+                  <sc-if value="{{ budNoPhoto }}" hint-placeholder-val="{{ true }}"><span style="font-size:13px; color:#8b8893">Sans photo, les initiales s'affichent.</span></sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ buErr }}" hint-placeholder-val="{{ false }}"><div style="color:#b3261e; font-size:14px; font-weight:600">{{ buErr }}</div></sc-if>
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap"><a href="#" onClick="{{ buOk }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700">Enregistrer</a><a href="#" onClick="{{ buCancel }}" style="font-size:13.5px; color:#5c5a64">Annuler</a></div>
+            </div>
+            </div>
+          </sc-if>
           <sc-if value="{{ imp.isOpen }}" hint-placeholder-val="{{ false }}">
             <div onClick="{{ imp.close }}" style="position:fixed; inset:0; z-index:300; background:rgba(23,22,28,0.55); display:flex; justify-content:center; align-items:flex-start; padding:40px 16px; overflow-y:auto">
               <div onClick="{{ imp.stop }}" style="background:#fff; border-radius:20px; width:100%; max-width:880px; padding:clamp(16px,4vw,28px); box-sizing:border-box; display:flex; flex-direction:column; gap:20px">
@@ -3939,17 +4017,17 @@ const EVENTS = [
   { date: '05 DÉC', year: '2026', color: '#2b6fb5', title: 'Messe de la Sainte Cécile et de la Sainte Barbe', who: "L'Harmonie de la Lyre Léréenne avec la chorale Lérézonances · direction Sébastien Ledoux", place: 'Collégiale St Martin, Léré', time: '17 h 30', upcoming: true }
 ];
 
-const BOARD = [
-  ['Jean-Luc PINARD', 'Président'], ['Janique SERTA', 'Vice-Présidente'], ['Natacha FAUCHOIS', 'Trésorière'], ['Patricia MARQUET', 'Adjointe trésorière'],
-  ['Marine FOURNIERE', 'Secrétaire'], ['Christine BELLANGER', 'Responsable relations publiques'],
-  ['Sophie ECHANTILLON', 'Membre'], ['Didier TIRFOIN', 'Membre'], ['Patricia TIRFOIN', 'Membre'], ['Xavier LEVEQUE', 'Membre'],
-  ['Sébastien LEDOUX', "Directeur de l'école de musique"], ['Antoine GIOVACCHINI', 'Invité permanent']
-];
-const BOARD_PHOTOS = {
-  'Jean-Luc PINARD': 'pinard-3.webp', 'Janique SERTA': 'serta.webp', 'Patricia MARQUET': 'marquet.webp',
-  'Marine FOURNIERE': 'fourniere.webp', 'Sophie ECHANTILLON': 'echantillon.webp', 'Christine BELLANGER': 'bellanger.webp',
-  'Didier TIRFOIN': 'dtirfoin.webp', 'Patricia TIRFOIN': 'ptirfoin.webp', 'Virginie HOERTH': 'hoerth.webp', 'Sébastien LEDOUX': 'ledoux.webp', 'Antoine GIOVACCHINI': 'giovacchini.webp'
-};
+// Bureau, conseil d'administration et invités permanents affichés sur la page « Le bureau ».
+// Liste de départ seulement : elle se gère ensuite dans l'administration (Membres asso > Bureau et CA).
+const BUREAU_PLACES = [['bureau', 'Bureau'], ['ca', "Conseil d'administration"], ['invite', 'Invité permanent']];
+const BUREAU_FONCTIONS = ['Président', 'Présidente', 'Vice-Président', 'Vice-Présidente', 'Trésorier', 'Trésorière', 'Adjoint trésorier', 'Adjointe trésorière', 'Secrétaire', 'Secrétaire adjoint', 'Secrétaire adjointe', 'Responsable relations publiques', 'Membre', "Directeur de l'école de musique et professeur", 'Professeur'];
+const BUREAU_DEFAULT = [
+  ['b1', 'Jean-Luc PINARD', 'Président', 'bureau', 'pinard-3.webp'], ['b2', 'Janique SERTA', 'Vice-Présidente', 'bureau', 'serta.webp'],
+  ['b3', 'Natacha FAUCHOIS', 'Trésorière', 'bureau', ''], ['b4', 'Patricia MARQUET', 'Adjointe trésorière', 'bureau', 'marquet.webp'],
+  ['b5', 'Marine FOURNIERE', 'Secrétaire', 'bureau', 'fourniere.webp'], ['b6', 'Christine BELLANGER', 'Responsable relations publiques', 'bureau', 'bellanger.webp'],
+  ['b8', 'Didier TIRFOIN', 'Membre', 'ca', 'dtirfoin.webp'], ['b9', 'Patricia TIRFOIN', 'Membre', 'ca', 'ptirfoin.webp'], ['b10', 'Xavier LEVEQUE', 'Membre', 'ca', ''],
+  ['b11', 'Sébastien LEDOUX', "Directeur de l'école de musique et professeur", 'invite', 'ledoux.webp'], ['b12', 'Antoine GIOVACCHINI', 'Professeur', 'invite', 'giovacchini.webp']
+].map(b => ({ id: b[0], name: b[1], role: b[2], place: b[3], photo: b[4] ? 'assets/bureau/' + b[4] : '' }));
 const BOARD_COLORS = ['#ffe14d', '#7fd1cd', '#f5a8c8', '#cdd9f5', '#e7f0c9', '#f7d9c4'];
 
 const POPW = (on, z) => on ? 'position:fixed; inset:0; z-index:' + (z || 205) + '; background:rgba(23,22,28,0.5); display:flex; align-items:flex-start; justify-content:center; padding:28px 12px; overflow:auto; box-sizing:border-box' : 'display:contents';
@@ -4395,7 +4473,7 @@ const SOND_KINDS = { 'Concert': 'background:#ffe14d; color:#17161c', 'Repas': 'b
 const sondKind = (it) => it.kind && SOND_KINDS[it.kind] ? it.kind : (/repas|banquet|d[ée]jeuner|d[îi]ner|galette|pique/i.test(it.title || '') ? 'Repas' : /f[êe]te|soir[ée]e|bal\b/i.test(it.title || '') ? 'Fête' : 'Concert');
 const VOTE_STYLE = { 'Présent': 'background:#e7f0c9; color:#2f5a1f', 'Peut-être': 'background:#ffe9a8; color:#6b5200', 'Absent': 'background:#f7dde0; color:#8f1d2c' };
 
-const PERSIST_KEYS = ['migReduit', 'removed', 'newsEdits', 'newsExtra', 'evEdits', 'evExtra', 'ecExtra', 'ecEdits', 'remises', 'tableEdits', 'tableExtra', 'catExtra', 'galExtra', 'albumsExtra', 'instrExtra', 'tarifs', 'pupExtra', 'mailLog', 'cotMeta', 'avEdits', 'anNouveau', 'chargesAP', 'posteExtra', 'virements', 'mailCfg', 'autoSent', 'esp', 'covoit', 'memPhotos', 'foncExtra', 'tenues', 'pretHist', 'cotPay'];
+const PERSIST_KEYS = ['migReduit', 'removed', 'newsEdits', 'newsExtra', 'evEdits', 'evExtra', 'ecExtra', 'ecEdits', 'remises', 'tableEdits', 'tableExtra', 'catExtra', 'galExtra', 'albumsExtra', 'instrExtra', 'tarifs', 'pupExtra', 'mailLog', 'cotMeta', 'avEdits', 'anNouveau', 'chargesAP', 'posteExtra', 'virements', 'mailCfg', 'autoSent', 'esp', 'covoit', 'memPhotos', 'foncExtra', 'tenues', 'pretHist', 'cotPay', 'bureau'];
 const fmtNaiss = (v) => { let s = String(v || '').trim(); if (!s) return ''; { const g = s.replace(/[\/.\-\s]/g, ''); if (/^\d{8}$/.test(g) && !/^(19|20)\d{6}$/.test(g) && !/^\d{5}$/.test(s)) s = g.slice(0, 2) + '/' + g.slice(2, 4) + '/' + g.slice(4); } let d, m, y, x;
   if ((x = s.match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2,4})$/))) { d = +x[1]; m = +x[2]; y = +x[3]; if (y < 100) y += y > (new Date().getFullYear() % 100) ? 1900 : 2000; if (m > 12 && d <= 12) { const t = d; d = m; m = t; } }
   else if ((x = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +x[1]; m = +x[2]; d = +x[3]; }
@@ -4751,7 +4829,7 @@ const DAY_OPTS = Array.from({ length: 31 }, (_, i) => ({ v: String(i + 1), l: St
 const MONTH_OPTS = DMOIS.map((x, i) => ({ v: String(i), l: x[1].charAt(0).toUpperCase() + x[1].slice(1) }));
 
 class Component extends DCLogic {
-  state = { tenues: [], pretHist: [], foncExtra: [], covoit: srvOn() ? [] : COVOIT_DEFAULT, memPhotos: {}, tableEdits: {}, tableExtra: {}, migReduit: false, mailCfg: {}, autoSent: {}, posteExtra: {}, anNouveau: {}, chargesAP: [], avEdits: {}, cotMeta: {}, cotPay: {}, mailLog: [], pupExtra: [], tarifs: {}, instrExtra: [], galExtra: [], albumsExtra: [], catExtra: [], memId: sessionStorage.getItem('lyre-membre'), esp: loadEsp(), view: 'site', page: 'accueil', admin: 'actus', filter: 'tout', formule: 'Bois ou vent', submitted: false, user: 'president', lightbox: null, lightboxAlt: '', removed: {}, confirm: null, newsEdits: {}, newsExtra: [], draft: null, accounts: loadAccounts(), connLog: loadLog(), evEdits: {}, evExtra: [], ecExtra: [], ecEdits: {}, remises: [], virements: [], remSel: {}, remDate: '', remCompte: '', ecEdit: null, ec: null, ecError: '', ecSaved: '', evEdit: null, evd: null, evError: '', meId: sessionStorage.getItem('lyre-admin'), acctEdit: null, acct: null, acctError: '', acctSaved: '' };
+  state = { bureau: BUREAU_DEFAULT, tenues: [], pretHist: [], foncExtra: [], covoit: srvOn() ? [] : COVOIT_DEFAULT, memPhotos: {}, tableEdits: {}, tableExtra: {}, migReduit: false, mailCfg: {}, autoSent: {}, posteExtra: {}, anNouveau: {}, chargesAP: [], avEdits: {}, cotMeta: {}, cotPay: {}, mailLog: [], pupExtra: [], tarifs: {}, instrExtra: [], galExtra: [], albumsExtra: [], catExtra: [], memId: sessionStorage.getItem('lyre-membre'), esp: loadEsp(), view: 'site', page: 'accueil', admin: 'actus', filter: 'tout', formule: 'Bois ou vent', submitted: false, user: 'president', lightbox: null, lightboxAlt: '', removed: {}, confirm: null, newsEdits: {}, newsExtra: [], draft: null, accounts: loadAccounts(), connLog: loadLog(), evEdits: {}, evExtra: [], ecExtra: [], ecEdits: {}, remises: [], virements: [], remSel: {}, remDate: '', remCompte: '', ecEdit: null, ec: null, ecError: '', ecSaved: '', evEdit: null, evd: null, evError: '', meId: sessionStorage.getItem('lyre-admin'), acctEdit: null, acct: null, acctError: '', acctSaved: '' };
 
   attVals(pk, fk) {
     const st = this.state, P = st[pk] || [], F = st[fk] || [];
@@ -5215,7 +5293,7 @@ class Component extends DCLogic {
   // Les photos (galerie, agenda, actualités) sont rangées comme des fichiers sur le serveur : les données restent légères.
   srvPhotos() {
     if (this._phBusy || (this._phFail || 0) > 3 || !srvOn() || !srvCode() || !this._srvBase || this._srvRole !== 'b') return;
-    const KEYS = ['galExtra', 'albumsExtra', 'evEdits', 'evExtra', 'newsEdits', 'newsExtra']; let src = null;
+    const KEYS = ['galExtra', 'albumsExtra', 'evEdits', 'evExtra', 'newsEdits', 'newsExtra', 'bureau']; let src = null;
     let re = /^data:image\//, vid = false;
     const walk = (v) => { if (src) return; if (typeof v === 'string') { if (v.length > 3000 && re.test(v)) src = v; } else if (v && typeof v === 'object') (Array.isArray(v) ? v : Object.keys(v).map(k => v[k])).forEach(walk); };
     KEYS.forEach(k => walk(this.state[k]));
@@ -5941,14 +6019,57 @@ class Component extends DCLogic {
       };
     });
 
-    const board = BOARD.map((b, i) => ({
-      name: b[0], role: b[1], color: BOARD_COLORS[i % BOARD_COLORS.length],
-      cardStyle: (b[0] === 'Sébastien LEDOUX' ? 'grid-column:1; ' : '') + 'border:1px solid #d9d6cf; border-radius:18px; overflow:hidden',
-      photo: BOARD_PHOTOS[b[0]] ? 'assets/bureau/' + BOARD_PHOTOS[b[0]] : '',
-      photoStyle: BOARD_PHOTOS[b[0]] ? "position:absolute; inset:0; cursor:zoom-in; background:url('assets/bureau/" + BOARD_PHOTOS[b[0]] + "') center/cover no-repeat" : '',
-      initials: b[0].split(' ').map(w => w[0]).join('').slice(0, 2)
-    }));
+    const bureauList = Array.isArray(st.bureau) ? st.bureau.filter(b => b && b.name) : BUREAU_DEFAULT;
+    const board = bureauList.map((b, i) => { const ph = b.photo ? viewUrl(b.photo) : '';
+      return { name: b.name, role: b.role || '', place: b.place || 'ca', color: BOARD_COLORS[i % BOARD_COLORS.length],
+        cardStyle: 'border:1px solid #d9d6cf; border-radius:18px; overflow:hidden',
+        photo: ph, photoStyle: ph ? "position:absolute; inset:0; cursor:zoom-in; background:url('" + ph + "') center/cover no-repeat" : '',
+        initials: String(b.name).split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() }; });
 
+    // Administration : Membres asso > « Bureau et CA »
+    const buSave = (list) => this.setState({ bureau: list });
+    const buBlank = { name: '', role: '', place: 'bureau', photo: '' };
+    const bud = st.buEdit ? (st.bud || buBlank) : buBlank;
+    const buSet = (k) => (e) => { const v = e.target.value; this.setState(s2 => ({ bud: { ...(s2.bud || buBlank), [k]: v }, buErr: '' })); };
+    const buMove = (i, d) => (e) => { if (e) e.preventDefault(); const l = bureauList.slice(), j = i + d; if (j < 0 || j >= l.length) return; const t = l[i]; l[i] = l[j]; l[j] = t; buSave(l); };
+    const buPeople = Array.from(new Set((this._memMails || []).map(x => String(x.name || ((x.prenom || '') + ' ' + (x.nom || ''))).trim()).filter(Boolean))).sort((x, y) => x.localeCompare(y, 'fr'));
+    const bureauVals = {
+      buOpen: !!st.buOpen, popBuW: POPW(true), popBuB: POPB('border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px', true, 820),
+      buShow: (e) => { if (e) e.preventDefault(); this.setState({ buOpen: true, buEdit: null, buDel: null, buErr: '' }); },
+      buClose: (e) => { if (e) e.preventDefault(); this.setState({ buOpen: false, buEdit: null, buDel: null, buErr: '' }); },
+      buEmpty: !bureauList.length,
+      buGroups: BUREAU_PLACES.map(([k, label]) => { const rows = bureauList.map((b, i) => ({ b, i })).filter(x => (x.b.place || 'ca') === k);
+        return { label: label.toUpperCase(), count: rows.length + (rows.length > 1 ? ' personnes' : ' personne'), none: !rows.length, rows: rows.map(({ b, i }) => {
+          const ph = b.photo ? viewUrl(b.photo) : '';
+          return { name: b.name, role: b.role || '—', hasPhoto: !!ph, noPhoto: !ph,
+            photoStyle: ph ? "width:46px; height:46px; flex:0 0 46px; border-radius:50%; border:1px solid #d9d6cf; background:url('" + ph + "') center/cover no-repeat" : '',
+            initials: String(b.name).split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+            up: buMove(i, -1), down: buMove(i, 1),
+            edit: (e) => { if (e) e.preventDefault(); this.setState({ buEdit: b.id, bud: { name: b.name, role: b.role || '', place: b.place || 'ca', photo: b.photo || '' }, buErr: '', buDel: null }); },
+            askDel: st.buDel === b.id, notAskDel: st.buDel !== b.id,
+            del: (e) => { if (e) e.preventDefault(); this.setState({ buDel: b.id }); },
+            delNo: (e) => { if (e) e.preventDefault(); this.setState({ buDel: null }); },
+            delYes: (e) => { if (e) e.preventDefault(); buSave(bureauList.filter(x => x.id !== b.id)); this.setState({ buDel: null }); this.flash(b.name + ' ne figure plus sur la page du bureau.'); }
+          }; }) }; }),
+      buNew: (e) => { if (e) e.preventDefault(); this.setState({ buEdit: 'new', bud: { ...buBlank }, buErr: '', buDel: null }); },
+      buEditing: !!st.buEdit, buEditTitle: st.buEdit === 'new' ? 'Ajouter une personne' : 'Modifier ' + (bud.name || ''),
+      popBuEdW: POPW(true, 230), popBuEdB: POPB('border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px', true, 620),
+      bud, buSetName: buSet('name'), buSetRole: buSet('role'), buErr: st.buErr || '',
+      buPeople, buFonctions: BUREAU_FONCTIONS,
+      buPlaces: BUREAU_PLACES.map(([k, label]) => ({ label, pick: (e) => { if (e) e.preventDefault(); this.setState(s2 => ({ bud: { ...(s2.bud || buBlank), place: k } })); },
+        style: (bud.place === k ? 'background:#17161c; color:#fff; border:1.5px solid #17161c' : 'border:1.5px solid #d9d6cf; color:#17161c') + '; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700' })),
+      budHasPhoto: !!bud.photo, budNoPhoto: !bud.photo,
+      budPhotoStyle: bud.photo ? "width:72px; height:72px; flex:0 0 72px; border-radius:50%; border:1px solid #d9d6cf; background:url('" + viewUrl(bud.photo) + "') center/cover no-repeat" : '',
+      buPhoto: (e) => { const f = e.target.files && e.target.files[0]; if (e.target) e.target.value = ''; if (!f) return; compressImg(f, (u) => { if (u) this.setState(s2 => ({ bud: { ...(s2.bud || buBlank), photo: u } })); }, 400, 0.78); },
+      buNoPhotoClick: (e) => { if (e) e.preventDefault(); this.setState(s2 => ({ bud: { ...(s2.bud || buBlank), photo: '' } })); },
+      buCancel: (e) => { if (e) e.preventDefault(); this.setState({ buEdit: null, buErr: '' }); },
+      buOk: (e) => { if (e) e.preventDefault(); const d = st.bud || buBlank, name = String(d.name || '').trim();
+        if (!name) return this.setState({ buErr: 'Indiquez le prénom et le nom.' });
+        const clean = { name, role: String(d.role || '').trim(), place: BUREAU_PLACES.some(p => p[0] === d.place) ? d.place : 'ca', photo: d.photo || '' };
+        if (st.buEdit === 'new') buSave(bureauList.concat([{ id: 'b' + Date.now().toString(36), ...clean }]));
+        else buSave(bureauList.map(x => x.id === st.buEdit ? { ...x, ...clean } : x));
+        this.setState({ buEdit: null, buErr: '' }); this.flash(name + ' : enregistré. La page du bureau est à jour.'); }
+    };
     const fSel = st.formulesSel || [];
     const formules = ['Chorale', 'Instrument', 'Solfège', 'Orchestre'].map(label => ({
       label,
@@ -7375,7 +7496,8 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
         rowStyle: 'border:1px solid ' + (ev.upcoming ? '#17161c' : '#d9d6cf') + '; border-radius:18px; padding:18px 22px; display:grid; grid-template-columns:minmax(110px,130px) 1fr auto; gap:20px; align-items:center; background:' + (ev.upcoming ? '#fff' : '#f7f6f3'),
         dateStyle: "font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:26px; line-height:1; color:" + (ev.upcoming ? ev.color : '#8b8893'),
         statusStyle: "font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; padding:3px 9px; border-radius:999px; white-space:nowrap; " + (ev.upcoming ? 'background:#e3106e; color:#fff' : 'background:#e8e6e0; color:#5c5a64')
-      })), board, boardTopNone: [], boardTop: ['Jean-Luc PINARD', 'Sébastien LEDOUX'].map(n => board.find(p => p.name === n)).filter(Boolean).map(p => p.name === 'Sébastien LEDOUX' ? { ...p, role: "Directeur de l'école de musique" } : p), boardBureau: board.filter(p => p.name !== 'Sébastien LEDOUX' && p.role !== 'Membre' && p.role !== 'Invité permanent'), boardGuests: ['Sébastien LEDOUX', 'Antoine GIOVACCHINI'].map(n => board.find(p => p.name === n)).filter(Boolean).map(p => ({ ...p, role: p.name === 'Sébastien LEDOUX' ? "Directeur de l'école de musique et professeur" : 'Professeur' })), boardRest: board.filter(p => p.role === 'Membre' && p.name !== 'Sébastien LEDOUX' && p.name !== 'Jean-Luc PINARD'), formules, sections, menuGroups, panel, navW, navS,
+      })), board, boardTopNone: [], boardTop: [], boardBureau: board.filter(p => p.place === 'bureau'), boardGuests: board.filter(p => p.place === 'invite'), boardRest: board.filter(p => p.place === 'ca'),
+      hasBoardBureau: board.some(p => p.place === 'bureau'), hasBoardGuests: board.some(p => p.place === 'invite'), hasBoardRest: board.some(p => p.place === 'ca'), ...bureauVals, isAdmMembres: adminId === 'membres', formules, sections, menuGroups, panel, navW, navS,
       lightbox: st.lightbox, lightboxAlt: st.lightboxAlt,
       mapOpen: !!st.mapOpen, openMap: (e) => { if (e) e.preventDefault(); this.setState({ mapOpen: true }); }, closeMap: (e) => { if (e) e.preventDefault(); this.setState({ mapOpen: false }); }, stopProp: (e) => { if (e) e.stopPropagation(); },
       ...filterVals, isMembres: adminId === 'membres', hasFilters: adminId === 'membres' || adminId === 'eleves' || adminId === 'chorale' || adminId === 'harmonie' || adminId === 'instruments',
