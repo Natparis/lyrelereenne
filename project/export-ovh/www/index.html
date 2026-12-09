@@ -5597,7 +5597,7 @@ class Component extends DCLogic {
     };
     const mailFor = (it) => { const dest = members.filter(x => sees(x, it) && (x.email || '').trim()), list = Array.from(new Set(dest.map(x => (x.email || '').trim())));
       const body = [it.title, [it.type === 'rep' || it.type === 'sond' ? fLong(it.date) : '', it.time, it.place].filter(Boolean).join(' · '), it.text, payAmt(it) ? 'Montant à régler : ' + payOf(it).payLabel.replace(/^Payer /, '').replace(' par carte bancaire', '') + '\nPaiement par carte bancaire : ' + payUrl0 : '', 'Retrouvez le détail dans votre espace membres.'].filter(Boolean).join('\n\n');
-      return { mailTo: { name: 'membres concernés (' + who(it) + ')', email: list.join(', '), bcc: true, espItem: it.id, count: list.length, sond: it.type === 'sond' ? dest.map(x => ({ id: x.id, email: (x.email || '').trim(), prenom: x.prenom })) : null }, mailSubj: '[La Lyre] ' + it.title, mailBody: body, mailSent: false, mailFiles: [] }; };
+      return { mailTo: { name: 'membres concernés (' + who(it) + ')', email: list.join(', '), bcc: true, espItem: it.id, count: list.length, sond: it.type === 'sond' ? dest.map(x => ({ id: x.id, email: (x.email || '').trim(), prenom: x.prenom })) : null }, mailSubj: (it.type === 'sond' ? 'Disponibilité\u00a0: ' : '[La Lyre] ') + it.title, mailBody: body, mailSent: false, mailFiles: [] }; };
     const esList = items.filter(it => it.type === esTab).sort((a, b) => (esTab === 'rep' || esTab === 'sond') ? byDate(a, b) : byDate(b, a));
     const codeDraft = st.espCode != null ? st.espCode : esp.code;
 
