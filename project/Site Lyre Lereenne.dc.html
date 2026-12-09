@@ -200,7 +200,12 @@
   <sc-if value="{{ lightbox }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeLightbox }}" style="position:fixed; inset:0; z-index:1000; background:rgba(15,14,18,0.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:clamp(16px,4vw,48px); cursor:zoom-out">
       <div role="img" aria-label="{{ lightboxAlt }}" style="{{ lightboxStyle }}"></div>
+      <sc-if value="{{ lbHasNav }}" hint-placeholder-val="{{ false }}">
+        <a href="#" onClick="{{ lbPrev }}" aria-label="Photo précédente" style="position:fixed; left:clamp(8px,2vw,24px); top:50%; transform:translateY(-50%); width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.92); color:#17161c; display:flex; align-items:center; justify-content:center; font-size:30px; line-height:1; cursor:pointer">‹</a>
+        <a href="#" onClick="{{ lbNext }}" aria-label="Photo suivante" style="position:fixed; right:clamp(8px,2vw,24px); top:50%; transform:translateY(-50%); width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.92); color:#17161c; display:flex; align-items:center; justify-content:center; font-size:30px; line-height:1; cursor:pointer">›</a>
+      </sc-if>
       <div style="display:flex; gap:16px; align-items:center; color:#fff; font-size:14.5px; flex-wrap:wrap; justify-content:center">
+        <sc-if value="{{ lbHasNav }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#bdbcc4">{{ lbCount }}</span></sc-if>
         <span>{{ lightboxAlt }}</span>
         <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.1em; color:#bdbcc4; border:1px solid #5c5a64; padding:6px 12px; border-radius:999px">FERMER · ÉCHAP</span>
       </div>
@@ -2188,7 +2193,7 @@
                 </label>
                 <sc-for list="{{ galPhotos }}" as="ph" hint-placeholder-count="4">
                   <div style="position:relative; border:1px solid #e3e1db; border-radius:12px; background:#fbf8f1; overflow:hidden">
-                    <sc-if value="{{ ph.isImg }}" hint-placeholder-val="{{ true }}"><div role="img" aria-label="{{ ph.label }}" style="{{ ph.style }}"></div></sc-if>
+                    <sc-if value="{{ ph.isImg }}" hint-placeholder-val="{{ true }}"><div role="img" aria-label="{{ ph.label }}" title="Voir en grand" onClick="{{ ph.zoom }}" style="{{ ph.style }}"></div></sc-if>
                     <sc-if value="{{ ph.isVid }}" hint-placeholder-val="{{ false }}"><video src="{{ ph.src }}" controls="controls" playsinline="playsinline" preload="metadata" style="display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#17161c"></video></sc-if>
                     <div style="padding:6px 9px; font-size:12px; color:#5c5a64; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ ph.album }}</div>
                     <a href="#" onClick="{{ ph.del }}" style="position:absolute; top:8px; right:8px; font-size:12px; font-weight:700; color:#c0162b; background:#fff; padding:5px 10px; border-radius:999px; box-shadow:0 2px 8px rgba(0,0,0,0.18)">Supprimer</a>
@@ -5401,9 +5406,10 @@ class Component extends DCLogic {
       if (!el) return;
       e.preventDefault();
       const src = el.tagName === 'IMG' ? el.getAttribute('src') : el.getAttribute('data-zoom');
-      this.setState({ lightbox: src, lightboxAlt: el.getAttribute('alt') || el.getAttribute('aria-label') || '' });
+      this.setState({ lightbox: src, lightboxAlt: el.getAttribute('alt') || el.getAttribute('aria-label') || '', lbList: null });
     };
-    this._key = (e) => { if (e.key === 'Escape' && this.state.lightbox) this.setState({ lightbox: null }); if (e.key === 'Escape' && this.state.dropOpen) this.setState({ dropOpen: null }); };
+    this._key = (e) => { if (e.key === 'Escape' && this.state.lightbox) this.setState({ lightbox: null, lbList: null });
+      { const L = this.state.lbList; if (this.state.lightbox && Array.isArray(L) && L.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { const n = L.length, k = ((this.state.lbIdx || 0) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n; this.setState({ lightbox: L[k].src, lightboxAlt: L[k].alt, lbIdx: k }); } } if (e.key === 'Escape' && this.state.dropOpen) this.setState({ dropOpen: null }); };
     document.addEventListener('click', this._zoom);
     this._outside = (e) => { if (this.state.dropOpen && !(e.target.closest && e.target.closest('[data-drop]'))) this.setState({ dropOpen: null }); };
     document.addEventListener('mousedown', this._outside);
@@ -7441,7 +7447,10 @@ class Component extends DCLogic {
           phoForActu: open('actu'), phoForEvent: open('event'), phoForMail: open('mailPhotos'), phoForCmp: open('cmpPhotos'),
           phoAlbums: [{ label: 'Toutes', count: imgs.length, style: (cur ? off : on) + base, pick: (e) => { if (e) e.preventDefault(); this.setState({ phoAlb: '' }); } }].concat(albs.map(a => ({ label: a, count: imgs.filter(p => p.album === a).length, style: (cur === a ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState({ phoAlb: a }); } }))),
           phoList: !tg ? [] : shown.map(p => ({ label: p.alt || p.album || 'Photo', pick: use(p), style: "width:100%; aspect-ratio:4/3; background:url('" + viewUrl(p.src) + "') center/cover no-repeat" })), phoEmpty: !!tg && !shown.length }; })(),
-      galPhotos: galShown.map(p => ({ label: p.alt, album: p.album, src: p.src, isVid: isVid(p.src), isImg: !isVid(p.src), del: ask('galerie', p.id, p.alt || 'cette photo'), style: "width:100%; aspect-ratio:4/3; background:url('" + viewUrl(p.src) + "') center/cover no-repeat" })),
+      galPhotos: (() => { const imgsG = galShown.filter(p => !isVid(p.src)), lbL = imgsG.map(p => ({ src: p.src, alt: p.alt || p.album || '' }));
+        return galShown.map(p => ({ label: p.alt, album: p.album, src: p.src, isVid: isVid(p.src), isImg: !isVid(p.src),
+          zoom: (e) => { if (e) e.preventDefault(); this.setState({ lightbox: p.src, lightboxAlt: p.alt || p.album || '', lbList: lbL, lbIdx: imgsG.indexOf(p) }); },
+          del: ask('galerie', p.id, p.alt || 'cette photo'), style: "cursor:zoom-in; width:100%; aspect-ratio:4/3; background:url('" + viewUrl(p.src) + "') center/cover no-repeat" })) })(),
       admAlbums: [{ k: '', label: 'Toutes' }].concat(albums.map(a => ({ k: a, label: a }))).map(a => ({ label: a.label, count: galAll.filter(p => !a.k || p.album === a.k).length, style: albChip(curAlb === a.k), pick: (e) => { if (e) e.preventDefault(); this.setState({ galAlbum: a.k }); } })),
       galDropHint: 'dans « ' + (curAlb || albums[0]) + ' »',
       galDropStyle: 'border:2px solid ' + (st.galDragging ? '#e3106e' : '#ffe14d') + '; background:' + (st.galDragging ? '#fdf0f5' : '#fff8d1') + '; border-radius:12px; aspect-ratio:4/3; display:flex; flex-direction:column; gap:5px; align-items:center; justify-content:center; cursor:pointer; text-align:center; padding:8px',
@@ -7525,7 +7534,10 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
       cancelDel: (e) => { if (e) e.preventDefault(); this.setState({ confirm: null }); },
       doDel: (e) => { if (e) e.preventDefault(); const c = st.confirm; if (!c) return; if (c.key === 'galerie' && /^gx/.test(String(c.id))) { this.setState(s => ({ galExtra: (s.galExtra || []).filter(p => p.id !== c.id), confirm: null })); return; } if (c.key === 'compte') { saveAccounts(accounts.filter(u => u.id !== c.id), { confirm: null, acctSaved: 'Compte de ' + c.label + ' supprimé.' }); return; } this.setState(s => ({ ...(c.key === 'ecritures' ? cotEcUnlink(s, c.id) : {}), confirm: null, removed: { ...s.removed, [c.key]: (s.removed[c.key] || []).concat([c.id]) } })); },
       lightboxStyle: st.lightbox ? "width:min(92vw,1200px); height:calc(100vh - 120px); background:url('" + viewUrl(st.lightbox) + "') center/contain no-repeat" : '',
-      closeLightbox: () => this.setState({ lightbox: null }),
+      closeLightbox: () => this.setState({ lightbox: null, lbList: null }),
+      ...(() => { const L = Array.isArray(st.lbList) ? st.lbList : [], n = L.length, i = Math.max(0, st.lbIdx || 0);
+        const go = (d) => (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } if (n < 2) return; const k = (i + d + n) % n; this.setState({ lightbox: L[k].src, lightboxAlt: L[k].alt, lbIdx: k }); };
+        return { lbHasNav: !!st.lightbox && n > 1, lbPrev: go(-1), lbNext: go(1), lbCount: (i + 1) + ' / ' + n }; })(),
       imp: this.impVals(adminId), ...droitsVals, meName: me.name, meRole: me.role, compta,
       isActus: panel.kind === 'actus', isGalerie: panel.kind === 'galerie',
       isEmails: panel.kind === 'emails', isTable: panel.kind === 'table',
