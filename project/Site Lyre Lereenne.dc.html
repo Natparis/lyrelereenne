@@ -1729,7 +1729,7 @@
         <div style="display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px">
           <a href="#" onClick="{{ nav.accueil }}" style="justify-self:start; background:#fff; color:#5c5a64; min-height:40px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px"><span style="font-size:16px; line-height:1">←</span>Site</a>
           <span style="display:flex; align-items:center; gap:8px; white-space:nowrap"><img src="assets/logo-lyre-couleur.webp" alt="" style="width:40px; height:40px; object-fit:contain; flex:none"><span style="display:flex; flex-direction:column; gap:2px; text-align:left"><span style="font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.14em; color:#2b6fb5">LA LYRE LÉRÉENNE</span><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; line-height:1; color:#17161c">Espace admin</span></span></span>
-          <span style="justify-self:end"><sc-if value="{{ adminIsMember }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ toMembres }}" style="background:#2b6fb5; color:#fff; min-height:40px; padding:0 12px; border-radius:999px; font-size:11.5px; font-family:'JetBrains Mono',monospace; display:flex; align-items:center">MEMBRES</a></sc-if></span>
+          <span style="justify-self:end"><a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" aria-label="Espace membres" style="background:#2b6fb5; color:#fff; width:40px; height:40px; border-radius:50%; font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1">→</a></span>
         </div>
         <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:30px; line-height:1.05; letter-spacing:-0.02em; text-align:center; overflow-wrap:anywhere">{{ meName }}</div>
         <div style="font-size:14px; font-weight:600; line-height:1.4; text-align:center; margin-top:-6px">{{ meRole }}</div>
@@ -1738,7 +1738,7 @@
       <div data-ah="1" style="background:#ffe14d; color:#17161c; border-radius:18px; padding:14px 22px; margin-bottom:16px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:18px">
         <div style="display:flex; gap:12px; align-items:center; font-weight:700; font-size:15px; flex-wrap:wrap">
           <a href="#" onClick="{{ nav.accueil }}" style="background:#fff; color:#17161c; padding:8px 16px 8px 13px; border-radius:999px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; white-space:nowrap" style-hover="background:#f2f1ee; text-decoration:none"><span style="font-size:16px; line-height:1">←</span>Retour site</a>
-          <sc-if value="{{ adminIsMember }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ toMembres }}" title="Passer à l'espace membre" style="background:#2b6fb5; color:#fff; padding:4px 9px; border-radius:999px; font-size:11.5px; font-family:'JetBrains Mono',monospace; font-weight:400" style-hover="filter:brightness(0.92); text-decoration:none">← MEMBRES</a></sc-if>
+          <a href="#" onClick="{{ toMembres }}" title="Aller à l'espace membres" style="background:#2b6fb5; color:#fff; padding:8px 13px 8px 16px; border-radius:999px; font-size:13.5px; font-weight:700; display:flex; align-items:center; gap:7px; white-space:nowrap" style-hover="filter:brightness(0.92); text-decoration:none">Espace membres<span style="font-size:16px; line-height:1">→</span></a>
         </div>
         <span style="display:flex; align-items:center; gap:10px; color:#17161c; white-space:nowrap"><span style="width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; flex:none"><img src="assets/logo-lyre-couleur.webp" alt="" style="width:40px; height:40px; object-fit:contain"></span><span style="display:flex; flex-direction:column; gap:3px; text-align:left"><span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.16em; color:#2b6fb5">LA LYRE LÉRÉENNE</span><span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:19px; line-height:1">Espace administrateur</span></span></span>
         <div style="display:flex; gap:14px; align-items:center; justify-content:flex-end; font-size:13.5px; flex-wrap:wrap">
@@ -5580,8 +5580,13 @@ class Component extends DCLogic {
     const codeDraft = st.espCode != null ? st.espCode : esp.code;
 
     const accts = (st.accounts && st.accounts.length) ? st.accounts : loadAccounts();
-    const acctOf = (mem) => mem ? accts.find(a => a.active && norm(a.name) === norm(mem.name)) : null;
-    const memOf = (acc) => acc ? members.find(x => norm(x.name) === norm(acc.name)) : null;
+    // Compte du bureau <-> fiche membre : même nom (dans n'importe quel ordre), sinon même adresse e-mail, sinon nom + fonction du compte.
+    const wordsOf = (x) => norm(x).split(' ').filter(Boolean).sort().join(' ');
+    const mailOf = (x) => String(x || '').trim().toLowerCase();
+    const sameName = (a, mem) => !!a && !!mem && !!norm(a.name) && (wordsOf(a.name) === wordsOf(mem.name) || wordsOf(String(a.name || '') + ' ' + String(a.role || '')) === wordsOf(mem.name));
+    const sameMail = (a, mem) => !!a && !!mem && !!mailOf(a.email) && mailOf(a.email) === mailOf(mem.email);
+    const acctOf = (mem) => mem ? (accts.find(a => a.active && sameName(a, mem)) || accts.find(a => a.active && sameMail(a, mem))) : null;
+    const memOf = (acc) => acc ? (members.find(x => sameName(acc, x)) || members.find(x => sameMail(acc, x))) : null;
     const myAcct = acctOf(m), adminMe = accts.find(a => a.id === st.meId && a.active), adminMem = memOf(adminMe);
     return {
       memIsAdmin: !!myAcct,
@@ -5589,7 +5594,7 @@ class Component extends DCLogic {
         if (st.meId === myAcct.id) this.setState({ view: 'admin' }); else this.setState({ view: 'login', loginId: myAcct.login, pwd: '', pwdError: false });
         window.scrollTo(0, 0); },
       adminIsMember: !!adminMem,
-      toMembres: (e) => { if (e) e.preventDefault(); if (!adminMem) return;
+      toMembres: (e) => { if (e) e.preventDefault(); if (!adminMem) { this.flash("Aucune fiche dans Membres asso ne correspond à votre compte (même nom ou même adresse e-mail) : ajoutez-la ou complétez l'adresse e-mail du compte dans Comptes et droits."); return; }
         sessionStorage.setItem('lyre-membre', adminMem.id);
         this.setState({ view: 'membres', memId: adminMem.id, mTab: st.memId === adminMem.id ? (st.mTab || 'accueil') : 'accueil' }); window.scrollTo(0, 0); },
       goMembres: (e) => { if (e) e.preventDefault(); if (!m) this.mNoms(); this.setState({ view: m ? 'membres' : 'mlogin', mErr: '' }); window.scrollTo(0, 0); },
