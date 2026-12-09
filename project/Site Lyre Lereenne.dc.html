@@ -7408,10 +7408,14 @@ class Component extends DCLogic {
       delEditing: (e) => { if (e) e.preventDefault(); const n = ALL_NEWS.find(x => x.id === st.editActu); this.setState({ editActu: false, draft: null, confirm: { key: 'actus', id: st.editActu, label: n ? n.title : '' } }); }
     };
     const albums = GAL_ALBUMS.concat((Array.isArray(st.albumsExtra) ? st.albumsExtra : []).filter(a => GAL_ALBUMS.indexOf(a) === -1));
-    const galAll = GAL_BASE.concat(Array.isArray(st.galExtra) ? st.galExtra : []).filter(p => !gone('galerie', p.id));
+    // Galerie : classée par date d'import, la plus récente en haut (date lue dans l'identifiant « gx<horodatage>-<rang> »).
+    // Les photos d'origine du site, sans date d'import, viennent après, dans leur ordre.
+    const galAt = (p) => { const m = /^gx(\d+)-(\d+)/.exec(String(p.id || '')); return m ? [+m[1], +m[2]] : null; };
+    const galAll = GAL_BASE.concat(Array.isArray(st.galExtra) ? st.galExtra : []).filter(p => !gone('galerie', p.id))
+      .map((p, i) => ({ p, i, t: galAt(p) })).sort((x, y) => (x.t && y.t) ? (y.t[0] - x.t[0]) || (y.t[1] - x.t[1]) : x.t ? -1 : y.t ? 1 : x.i - y.i).map(x => x.p);
     const curAlb = st.galAlbum || '';
     const albChip = (on) => (on ? PILL_ON : PILL_OFF);
-    const galShown = galAll.filter(p => !curAlb || p.album === curAlb).slice().reverse();
+    const galShown = galAll.filter(p => !curAlb || p.album === curAlb);
     const addFiles = (files) => {
       const list = Array.prototype.filter.call(files || [], f => /^(image|video)\//.test(f.type));
       if (!list.length) return;
@@ -7432,7 +7436,7 @@ class Component extends DCLogic {
           else if (tg === 'event') this.setState(s => ({ evd: { ...(s.evd || {}), poster: p.src }, phoPick: null }));
           else if (tg === 'mailPhotos' || tg === 'cmpPhotos') { this.setState({ phoBusy: true }); toData(p.src).then(url => this.setState(s => ({ [tg]: (s[tg] || []).concat([{ name: p.alt || 'photo', url }]), phoPick: null, phoBusy: false })), () => this.setState({ phoBusy: false, phoPick: null, saveErr: 'Cette photo n’a pas pu être préparée pour l’e-mail.' })); } };
         const on = 'background:#17161c; color:#fff; border:1.5px solid #17161c', off = 'border:1.5px solid #d9d6cf; color:#17161c', base = '; padding:7px 13px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap';
-        const shown = imgs.filter(p => !cur || p.album === cur).slice().reverse();
+        const shown = imgs.filter(p => !cur || p.album === cur);
         return { phoOpen: !!tg, phoBusy: !!st.phoBusy, phoClose: (e) => { if (e) e.preventDefault(); this.setState({ phoPick: null, phoBusy: false }); },
           phoForActu: open('actu'), phoForEvent: open('event'), phoForMail: open('mailPhotos'), phoForCmp: open('cmpPhotos'),
           phoAlbums: [{ label: 'Toutes', count: imgs.length, style: (cur ? off : on) + base, pick: (e) => { if (e) e.preventDefault(); this.setState({ phoAlb: '' }); } }].concat(albs.map(a => ({ label: a, count: imgs.filter(p => p.album === a).length, style: (cur === a ? on : off) + base, pick: (e) => { if (e) e.preventDefault(); this.setState({ phoAlb: a }); } }))),
