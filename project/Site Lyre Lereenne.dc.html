@@ -4279,8 +4279,8 @@ const sigTxt = () => '\n\n—\n' + sigName() + (sigLine() ? '\n' + sigLine() : '
 const sigHtmlInner = () => '<b>' + sigName().replace(/[&<>]/g, '') + '</b>' + (sigLine() ? '<br>' + sigLine().replace(/[&<>]/g, '') : '');
 const fillTpl = (t, v) => String(t || '').replace(/\{(prenom|nom|saison)\}/g, (m, k) => v[k] || '').replace(/Bonjour ,/g, 'Bonjour,');
 const isDirect = () => mcfg().mode === 'direct';
-const mailHtmlDirect = (body) => { const esc = (x) => String(x || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); let logo = ''; try { logo = new URL('assets/logo-lyre.png', location.href).href; } catch (e) {}
-  return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#17161c;line-height:1.5">' + esc(body).replace(/\n/g, '<br>') + '<br><br><table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:13px;color:#17161c"><tr>' + (logo && /^https?:/.test(logo) ? '<td style="padding-right:12px"><img src="' + logo + '" width="64" height="64" alt=""></td>' : '') + '<td>' + sigHtmlInner() + '</td></tr></table></div>'; };
+const mailHtmlDirect = (body, extra) => { const esc = (x) => String(x || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); let logo = ''; try { logo = new URL('assets/logo-lyre.png', location.href).href; } catch (e) {}
+  return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#17161c;line-height:1.5">' + esc(body).replace(/\n/g, '<br>') + (extra || '') + '<br><br><table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;font-size:13px;color:#17161c"><tr>' + (logo && /^https?:/.test(logo) ? '<td style="padding-right:12px"><img src="' + logo + '" width="64" height="64" alt=""></td>' : '') + '<td>' + sigHtmlInner() + '</td></tr></table></div>'; };
 // Pièce jointe : le fichier est lu en entier pour partir avec l'e-mail (7 Mo au total au maximum).
 const ATT_MAX = 7 * 1048576;
 const attSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko';
@@ -4288,15 +4288,22 @@ const readAtt = (f, done) => { const r = new FileReader(); r.onload = () => done
 const addAttFiles = (comp, key, files) => { const cur = comp.state[key] || [], used = cur.reduce((a, x) => a + (x.bytes || 0), 0); let left = ATT_MAX - used; const refus = [];
   files.forEach(f => { if (f.size > left) { refus.push(f.name); return; } left -= f.size; readAtt(f, (it) => { if (it) comp.setState(s => ({ [key]: (s[key] || []).concat([it]) })); }); });
   if (refus.length) window.alert('Pièces jointes trop lourdes (7 Mo au total au maximum) : ' + refus.join(', ') + '.\nEnvoyez-les en plusieurs e-mails, ou déposez le fichier dans Documents internes / Espace membres.'); };
-const sendDirect = (bcc, subject, body, photos, files) => { const c = mcfg();
+const sendDirect = (bcc, subject, body, photos, files, extra) => { const c = mcfg(); extra = extra || {};
   const list = Array.from(new Set((bcc || []).map(x => String(x || '').trim()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))));
   if (!list.length) return Promise.resolve({ ok: false, error: 'Aucune adresse e-mail valide.' });
   const att = (photos || []).filter(p => /^data:image\//.test(p.url || '')).map((p, i) => ({ name: (p.name || ('photo-' + (i + 1))).replace(/\.[a-z0-9]+$/i, '') + '.jpg', content: String(p.url).split(',')[1] || '' }))
     .concat((files || []).filter(f => /^data:/.test(f.data || '')).map(f => ({ name: f.name, content: String(f.data).split(',')[1] || '' })));
   if ((files || []).some(f => !/^data:/.test(f.data || ''))) return Promise.resolve({ ok: false, error: 'Une pièce jointe n’a pas pu être lue : retirez-la puis ajoutez-la de nouveau.' });
-  return fetch(c.endpoint || 'envoi-mail.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: srvCode(), fromName: sigName(), fromEmail: c.fromEmail, replyTo: c.replyTo, bcc: list, subject, text: String(body || '') + sigTxt(), html: mailHtmlDirect(body), attachments: att }) })
+  return fetch(c.endpoint || 'envoi-mail.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: srvCode(), fromName: sigName(), fromEmail: c.fromEmail, replyTo: c.replyTo, bcc: list, subject, text: String(body || '') + (extra.text || '') + sigTxt(), html: mailHtmlDirect(body, extra.html), attachments: att }) })
     .then(r => r.json().catch(() => ({ ok: false, error: 'Réponse illisible du serveur (code ' + r.status + '). Réessayez dans un instant.' })))
     .catch(() => ({ ok: false, error: "Serveur d'envoi injoignable : réessayez dans un instant." })); };
+// Boutons « Présent / Peut-être / Absent » des demandes de disponibilité envoyées par e-mail.
+const voteButtonsHtml = (L) => { const esc = (x) => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const btn = (url, label, bg) => '<td style="padding:0 8px 10px 0"><table cellpadding="0" cellspacing="0" role="presentation"><tr><td bgcolor="' + bg + '" style="background:' + bg + ';border-radius:999px"><a href="' + esc(url) + '" target="_blank" style="display:inline-block;padding:13px 24px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px">' + label + '</a></td></tr></table></td>';
+  return '<br><br><table cellpadding="0" cellspacing="0" role="presentation" style="margin:4px 0 6px;border:1px solid #d9d6cf;border-radius:14px"><tr><td style="padding:18px 18px 8px">'
+    + '<div style="font-family:Arial,sans-serif;font-size:16px;font-weight:bold;color:#17161c;margin-bottom:12px">Serez-vous là ? Répondez en un clic :</div>'
+    + '<table cellpadding="0" cellspacing="0" role="presentation"><tr>' + btn(L.o, 'Présent', '#2f7d3a') + btn(L.p, 'Peut-être', '#d9822b') + btn(L.n, 'Absent', '#c0162b') + '</tr></table>'
+    + '<div style="font-family:Arial,sans-serif;font-size:12.5px;color:#7b7982;margin:2px 0 8px">Votre réponse est enregistrée tout de suite. Pour la changer, cliquez simplement sur un autre bouton.</div></td></tr></table>'; };
 const VIEW_CACHE = new Map();
 const viewUrl = (u) => {
   u = String(u || ''); if (!/^data:/.test(u)) return u;
@@ -7756,8 +7763,8 @@ popAlbW: POPW(true), popAlbB: POPB('border:1px solid #17161c; border-radius:16px
             if (!r.ok) return this.setState({ directMsg: "⚠ L'envoi a échoué : " + (r.error || 'liens indisponibles') });
             let n = 0, err = '';
             list.reduce((pr, x, k) => pr.then(() => { this.setState({ directMsg: 'Envoi ' + (k + 1) + ' sur ' + list.length + '…' }); const L = r.liens[x.id] || {};
-              const body = (st.mailBody || '') + '\n\nRépondez en un clic :\n\n✅ Présent : ' + L.o + '\n\n🤔 Peut-être : ' + L.p + '\n\n❌ Absent : ' + L.n + '\n\nVotre réponse est enregistrée tout de suite. Vous pourrez la changer avec un autre lien.';
-              return sendDirect([x.email], st.mailSubj || '(sans objet)', body, []).then(q2 => { if (q2 && q2.ok) n++; else err = (q2 && q2.error) || 'erreur'; }); }), Promise.resolve()).then(() => {
+              const txt = '\n\nRépondez en un clic :\n\nPrésent : ' + L.o + '\n\nPeut-être : ' + L.p + '\n\nAbsent : ' + L.n + '\n\nVotre réponse est enregistrée tout de suite. Pour la changer, cliquez simplement sur un autre lien.';
+              return sendDirect([x.email], st.mailSubj || '(sans objet)', st.mailBody || '', [], [], { text: txt, html: voteButtonsHtml(L) }).then(q2 => { if (q2 && q2.ok) n++; else err = (q2 && q2.error) || 'erreur'; }); }), Promise.resolve()).then(() => {
               if (!n) return this.setState({ directMsg: "⚠ L'envoi a échoué : " + err });
               const at = new Date().toISOString();
               this.setState(s => { const ep = s.esp || ESP_DEFAULT, nx = { ...ep, items: (ep.items || []).map(i => i.id === t.espItem ? { ...i, mailedAt: at, mailedCount: n } : i) }; storeEsp(nx);
