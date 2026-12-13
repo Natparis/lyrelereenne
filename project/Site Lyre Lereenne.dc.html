@@ -2701,7 +2701,7 @@
                   </select>
                 </label>
                 <div style="display:flex; gap:12px; align-items:center; padding-bottom:10px">
-                  <span style="font-size:13px; color:#5c5a64; white-space:nowrap">{{ ecfCount }}</span>
+                  <span style="font-size:13px; color:#5c5a64; white-space:nowrap">{{ ecfCount }} · <b style="color:#17161c">{{ ecfTotal }}</b></span>
                   <sc-if value="{{ ecfOn }}" hint-placeholder-val="{{ false }}">
                     <a href="#" onClick="{{ ecfReset }}" style="font-size:13px; font-weight:600; color:#e3106e; white-space:nowrap">Réinitialiser</a>
                   </sc-if>
@@ -2720,6 +2720,13 @@
                     <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ e.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap" style-hover="background:#fbe9eb">Supprimer</a></span>
                   </div>
                 </sc-for>
+                <sc-if value="{{ ecfAny }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex; gap:10px 14px; padding:14px 16px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap; overflow:visible">{{ ecfTotalLabel }} · {{ ecfCount }}</span><span style="flex:2.4"></span><span style="flex:1.2"></span>
+                    <span style="flex:1; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; white-space:nowrap">{{ ecfTotal }}</span>
+                    <span style="flex:1"></span><span style="width:92px"></span>
+                  </div>
+                </sc-if>
               </div>
               </sc-if>
               <sc-if value="{{ tabCaisse }}" hint-placeholder-val="{{ false }}">
@@ -5953,8 +5960,11 @@ class Component extends DCLogic {
       ecfPostes: (() => { const pool = EC_EX.filter(r => (!ecf.type || r.type === ecf.type) && (!ecf.regl || r.reglement === ecf.regl)); return [{ v: '', t: 'Tous (' + pool.length + ')' }].concat(Array.from(new Set((ecf.type === 'depense' ? [] : RECETTE_POSTES).concat(ecf.type === 'recette' ? [] : DEPENSE_POSTES).concat(pool.map(r => r.poste)))).filter(Boolean).map(p => ({ p, n: pool.filter(r => r.poste === p).length })).filter(o => o.n > 0 || o.p === ecf.poste).map(o => ({ v: o.p, t: o.p + ' (' + o.n + ')' }))); })(),
       ecfRegls: (() => { const pool = EC_EX.filter(r => (!ecf.type || r.type === ecf.type) && (!ecf.poste || r.poste === ecf.poste)); return [{ v: '', t: 'Tous (' + pool.length + ')' }].concat(Array.from(new Set(REGLEMENTS.concat(pool.map(r => r.reglement)))).filter(Boolean).map(p => ({ p, n: pool.filter(r => r.reglement === p).length })).filter(o => o.n > 0 || o.p === ecf.regl).map(o => ({ v: o.p, t: o.p + ' (' + o.n + ')' }))); })(),
       ecfCount: EC_F.length + (EC_F.length > 1 ? ' résultats' : ' résultat'),
-      ecfOn: !!(ecf.q || ecf.type || ecf.poste || ecf.regl),
-      ecfReset: (ev) => { if (ev) ev.preventDefault(); this.setState({ ecf: null }); }
+      ecfTotal: (() => { const t = EC_F.reduce((s2, r) => s2 + (r.type === 'recette' ? 1 : -1) * (parseAmt(r.montant) || 0), 0); const mixed = EC_F.some(r => r.type === 'recette') && EC_F.some(r => r.type !== 'recette'); return (mixed ? (t < 0 ? '− ' : '+ ') : '') + fmtAmt(Math.round(Math.abs(t) * 100) / 100) + ' €'; })(),
+      ecfTotalLabel: ecf.q || ecf.poste || ecf.regl ? 'TOTAL DE LA SÉLECTION' : (ecf.type === 'recette' ? 'TOTAL DES RECETTES' : ecf.type === 'depense' ? 'TOTAL DES DÉPENSES' : 'SOLDE'),
+      ecfAny: EC_F.length > 0,
+      ecfOn: !!(ecf.q || ecf.poste || ecf.regl),
+      ecfReset: (ev) => { if (ev) ev.preventDefault(); this.setState(s => ({ ecf: { q: '', type: (s.ecf && s.ecf.type) || '', poste: '', regl: '' } })); }
     };
     const compta = {
       exOptions: exList.map(y => ({ v: String(y), t: 'Exercice ' + y + '–' + (y + 1) })), exValue: String(exSel),
