@@ -2758,6 +2758,13 @@
                     <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ e.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap" style-hover="background:#fbe9eb">Supprimer</a></span>
                   </div>
                 </sc-for>
+                <sc-if value="{{ compta.caisseAny }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex; gap:10px 14px; padding:14px 16px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap">{{ compta.caisseTotLabel }}</span><span style="flex:2.4"></span><span style="flex:1.2"></span>
+                    <span style="flex:1; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; white-space:nowrap">{{ compta.caisseTotal }}</span>
+                    <span style="flex:1"></span><span style="width:92px"></span>
+                  </div>
+                </sc-if>
               </div>
               <sc-if value="{{ compta.caisseNone }}" hint-placeholder-val="{{ false }}">
                 <div style="padding:20px 18px; font-size:14px; color:#8b8893">Aucun mouvement en espèces sur l'exercice.</div>
@@ -2846,6 +2853,13 @@
                     <span style="width:92px; display:flex; justify-content:flex-end"><a href="#" onClick="{{ v.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap">Supprimer</a></span>
                   </div>
                 </sc-for>
+                <sc-if value="{{ virAny }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; gap:10px 14px; padding:14px 18px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap">{{ virTotLabel }}</span><span style="flex:2.4"></span>
+                    <span style="flex:1; text-align:right; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; white-space:nowrap">{{ virTotal }}</span>
+                    <span style="width:92px"></span>
+                  </div>
+                </sc-if>
                 <sc-if value="{{ virNone }}" hint-placeholder-val="{{ true }}">
                   <div style="padding:16px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucun virement interne enregistré.</div>
                 </sc-if>
@@ -2905,6 +2919,13 @@
                       </span>
                     </div>
                   </sc-for>
+                <sc-if value="{{ remHasDone }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; gap:10px 14px; padding:14px 18px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap">{{ remDoneTotLabel }}</span><span style="flex:2.4"></span>
+                    <span style="flex:1; text-align:right; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; white-space:nowrap">{{ remDoneTotal }}</span>
+                    <span style="width:190px"></span>
+                  </div>
+                </sc-if>
                 <sc-if value="{{ remNoDone }}" hint-placeholder-val="{{ true }}">
                   <div style="padding:20px 18px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucune remise comptabilisée pour le moment.</div>
                 </sc-if>
@@ -3049,6 +3070,14 @@
                     <span style="width:190px; display:flex; gap:6px; justify-content:flex-end"><sc-if value="{{ a.canPay }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ a.pay }}" style="font-size:12.5px; font-weight:700; color:#fff; background:#2f7d3a; padding:6px 11px; border-radius:999px; white-space:nowrap">Rembourser</a></sc-if><a href="#" onClick="{{ a.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap" style-hover="background:#fbe9eb">Supprimer</a></span>
                   </div>
                 </sc-for>
+                <sc-if value="{{ compta.avAny }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; gap:10px 14px; padding:14px 18px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center; flex-wrap:wrap">
+                    <span style="flex:1.3; min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap">{{ compta.avTotLabel }}</span><span style="flex:2.2"></span><span style="flex:1"></span>
+                    <span style="flex:1; font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; white-space:nowrap">{{ compta.avTotal }}</span>
+                    <span style="flex:1.1"></span><span style="flex:1.3; color:#5c5a64; font-size:13px">Reste dû : {{ compta.duTotal }}</span>
+                    <span style="width:190px"></span>
+                  </div>
+                </sc-if>
               </div>
 
               </sc-if>
@@ -3716,6 +3745,15 @@
                   <span style="display:flex; gap:6px; justify-content:flex-end"><sc-if value="{{ row.canDel }}" hint-placeholder-val="{{ true }}"><a href="#" onClick="{{ row.del }}" style="font-size:12.5px; font-weight:600; color:#c0162b; padding:6px 11px; border-radius:999px; border:1px solid #efc2c8; white-space:nowrap" style-hover="background:#fbe9eb">Supprimer</a></sc-if></span>
                 </div>
               </sc-for>
+              <sc-if value="{{ panelTot.show }}" hint-placeholder-val="{{ false }}">
+                <div data-trow="1" style="{{ panelTot.rowStyle }}">
+                  <span style="min-width:0; font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.08em; color:#17161c; font-weight:700; white-space:nowrap">{{ panelTot.label }}</span>
+                  <sc-for list="{{ panelTot.cells }}" as="cell" hint-placeholder-count="4">
+                    <span style="min-width:0; font-weight:800; white-space:pre-line; line-height:1.45"><sc-if value="{{ cell.has }}" hint-placeholder-val="{{ false }}"><span data-cl="1">{{ cell.lab }}</span></sc-if>{{ cell.text }}</span>
+                  </sc-for>
+                  <span></span>
+                </div>
+              </sc-if>
               <sc-if value="{{ panelEmpty }}" hint-placeholder-val="{{ false }}">
                 <div style="padding:22px 16px; border-top:1px solid #eceae4; font-size:14px; color:#8b8893">Aucune ligne.</div>
               </sc-if>
@@ -5772,7 +5810,9 @@ class Component extends DCLogic {
             this.setState(s => ({ virements: (Array.isArray(s.virements) ? s.virements : []).concat([{ id: 'vir' + Date.now(), date: vd.date, montant: amt, de: vd.de, vers: vd.vers, libelle: (vd.libelle || '').trim() }]), vird: null, virErr: '' })); },
           virRows: VIRS.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map(v => ({ date: frDate(v.date), sens: v.de + ' → ' + v.vers, libelle: v.libelle || 'Virement interne', montant: fmtAmt(v.montant) + ' €',
             del: (e) => { if (e) e.preventDefault(); this.setState(s => ({ virements: (s.virements || []).filter(x => x.id !== v.id) })); } })),
-          virNone: !VIRS.length }; })(),
+          virNone: !VIRS.length, virAny: VIRS.length > 0,
+          virTotal: fmtAmt(Math.round(VIRS.reduce((s2, v) => s2 + (parseFloat(String(v.montant).replace(',', '.')) || 0), 0) * 100) / 100) + ' €',
+          virTotLabel: 'TOTAL · ' + VIRS.length + (VIRS.length > 1 ? ' virements' : ' virement') }; })(),
       rmCompte: rmd.compte || curCompte[0], rmComptes: COMPTE_NOMS.filter(c => !/caisse/i.test(c)),
       rpDate: st.rpDate || new Date().toISOString().slice(0, 10), rpReleve: st.rpReleve || '',
       rpSetDate: (e) => this.setState({ rpDate: e.target.value }), rpSetReleve: (e) => this.setState({ rpReleve: e.target.value }),
@@ -5814,6 +5854,8 @@ class Component extends DCLogic {
         this.setState(s => ({ remises: [rem].concat(s.remises || []), remSel: {}, ecSaved: 'Remise de ' + fmtAmt(total) + ' € créée sur ' + remCompte + '.' }));
       },
       remNoDone: !(st.remises || []).length, remHasDone: (st.remises || []).length > 0,
+      remDoneTotal: fmtAmt(Math.round((st.remises || []).reduce((s2, r) => s2 + (parseFloat(String(r.total).replace(',', '.')) || 0), 0) * 100) / 100) + ' €',
+      remDoneTotLabel: 'TOTAL · ' + (st.remises || []).length + ((st.remises || []).length > 1 ? ' remises' : ' remise'),
       remDone: (st.remises || []).map(r => ({
         date: frDate(r.date), total: fmtAmt(r.total) + ' €',
         label: r.manual ? 'Remise ' + r.type + (r.nb ? ' · ' + plural(parseInt(r.nb, 10) || 0, 'chèque', 'chèques') : '') + (r.bord ? ' · bordereau ' + r.bord : '') : plural(r.items.length, 'encaissement', 'encaissements') + ' · ' + r.compte,
@@ -5988,7 +6030,9 @@ class Component extends DCLogic {
       livretSolde: eur2(COMPTE_NOMS.filter(c => /livret/i.test(c)).reduce((s, c) => s + soldeOf(c), 0)),
       ...(() => { const ce = ALL_EC.filter(r => /caisse/i.test(r.compte || '') || r.reglement === 'espèces');
         return { caisseEcritures: ce.map(r => ({ date: frDate(r.date), libelle: r.libelle, poste: r.poste, montant: (r.type === 'recette' ? '+ ' : '− ') + fmtAmt(parseAmt(r.montant)) + ' €', reglement: r.reglement, del: ask('ecritures', r.id, r.libelle), open: openEc(r) })),
-          caisseCount: String(ce.length), caisseNone: !ce.length }; })(),
+          caisseCount: String(ce.length), caisseNone: !ce.length, caisseAny: ce.length > 0,
+          caisseTotal: (() => { const t = ce.reduce((s2, r) => s2 + (r.type === 'recette' ? 1 : -1) * (parseAmt(r.montant) || 0), 0); return eur2(Math.round(t * 100) / 100); })(),
+          caisseTotLabel: 'SOLDE DES MOUVEMENTS · ' + ce.length + (ce.length > 1 ? ' lignes' : ' ligne') }; })(),
       avances: AVANCES.map((a0, i) => ({ a: (st.avEdits || {})[i] ? a0.map((v, j) => j === 4 ? st.avEdits[i].statut : j === 5 ? st.avEdits[i].detail : v) : a0, i })).filter(x => !gone('avances', x.i)).map(({ a, i }) => ({ del: ask('avances', i, a[0] + ' · ' + a[1]),
         canPay: a[4] !== 'remboursé',
         pay: (e) => { if (e) e.preventDefault(); const today = new Date().toISOString().slice(0, 10); const bank = (COMPTES.find(c => !/caisse/i.test(c[0])) || COMPTES[0])[0];
@@ -5999,6 +6043,7 @@ class Component extends DCLogic {
         statut: a[4], detail: a[5],
         badgeStyle: AV_STYLE[a[4]] + '; padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap'
       })),
+      ...(() => { const L = AVANCES.filter((a, i) => !gone('avances', i)); return { avAny: L.length > 0, avTotal: fmtAmt(Math.round(L.reduce((s2, a) => s2 + (Number(a[3]) || 0), 0) * 100) / 100) + ' €', avTotLabel: 'TOTAL · ' + L.length + (L.length > 1 ? ' avances' : ' avance') }; })(),
       duTotal: AVANCES.filter((a, i) => !gone('avances', i)).filter((a, i) => ((st.avEdits || {})[i] ? st.avEdits[i].statut : a[4]) !== 'remboursé').reduce((s, a) => s + a[3], 0).toFixed(2).replace('.', ',') + ' €',
       duCount: AVANCES.filter((a, i) => !gone('avances', i)).filter((a, i) => ((st.avEdits || {})[i] ? st.avEdits[i].statut : a[4]) !== 'remboursé').length + ' notes de frais en attente',
       modele: { columns: MODELE.columns, rows: MODELE.rows },
@@ -6281,6 +6326,20 @@ class Component extends DCLogic {
       };
     });
     { const labs = adminId === 'membres' ? ['MEMBRE', 'CONTACT', 'ENSEMBLES', 'PUPITRES', 'COTISATION'] : dispCols; panelRows.forEach(r => { r.restCells = (r.restCells || []).map((x, k) => ({ ...x, lab: labs[k + 1] || '' })); }); }
+    const panelTot = (() => {
+      const no = { show: false, label: '', cells: [], rowStyle: '' };
+      if (['cotisations', 'eleves', 'chorale', 'harmonie'].indexOf(adminId) < 0 || !panelRows.length) return no;
+      const iD = cols.indexOf('MONTANT DÛ'), iR = cols.indexOf('RÉGLÉ'); if (iR < 0) return no;
+      const duOf = (c) => adminId === 'chorale' || adminId === 'harmonie' ? (ADH.du(adminId, c) || 0) : numEur(c[iD]);
+      let d = 0, g = 0, rs = 0; panelRows.forEach(r => { const du = duOf(r.cells), rg = numEur(r.cells[iR]); d += du; g += rg; rs += Math.max(du - rg, 0); });
+      const R = (v) => Math.round(v * 100) / 100;
+      const n = panelRows.length, unit = adminId === 'cotisations' ? ['cotisation', 'cotisations'] : adminId === 'eleves' ? ['élève', 'élèves'] : adminId === 'chorale' ? ['choriste', 'choristes'] : ['musicien', 'musiciens'];
+      const cells = dispCols.slice(1).map(lab => ({ lab, text: '', has: false }));
+      if (adminId === 'cotisations') { [[1, d], [2, g], [3, rs]].forEach(([k, v]) => { cells[k] = { lab: dispCols[k + 1], text: eur(R(v)), has: true }; }); }
+      else { const k = dispCols.indexOf('COTISATION') - 1; if (k >= 0) cells[k] = { lab: 'COTISATION', text: 'Dû ' + eur(R(d)) + '\nRéglé ' + eur(R(g)) + '\nReste ' + eur(R(rs)), has: true }; }
+      return { show: true, label: 'TOTAL · ' + n + ' ' + (n > 1 ? unit[1] : unit[0]), cells,
+        rowStyle: 'display:grid; grid-template-columns:' + gridCols + '; gap:12px; padding:14px 16px; border-top:2px solid #17161c; background:#fff; font-size:14px; align-items:center' };
+    })();
     const rd = st.rowDraft || cols.map(() => '');
     const norm = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     const memCols = PANELS.membres.columns;
@@ -6801,7 +6860,7 @@ class Component extends DCLogic {
       mailNoRecips: !!(st.mailTo && st.mailTo.recips && !st.mailTo.recips.length),
       sendBtnStyle: 'padding:11px 22px; border-radius:999px; font-size:14px; font-weight:700; ' + (st.mailTo && st.mailTo.recips && !st.mailTo.recips.length ? 'background:#ece9e2; color:#9b98a2; cursor:not-allowed; pointer-events:none' : 'background:#ffe14d; color:#17161c'), memCount: panelRows.length + (adminId === 'eleves' ? (panelRows.length > 1 ? ' élèves' : ' élève') : adminId === 'chorale' ? (panelRows.length > 1 ? ' choristes' : ' choriste') : adminId === 'harmonie' ? (panelRows.length > 1 ? ' musiciens' : ' musicien') : (panelRows.length > 1 ? ' membres' : ' membre')),
       tableMinWidth: '0',
-      gridCols, panelColumns: (adminId === 'membres' ? ['MEMBRE', 'CONTACT', 'ENSEMBLES', 'PUPITRES', 'COTISATION'] : dispCols).map((t, k) => ({ t, grow: colGrow(k) })), panelRows, panelEmpty: panelRows.length === 0, adminNews,
+      gridCols, panelColumns: (adminId === 'membres' ? ['MEMBRE', 'CONTACT', 'ENSEMBLES', 'PUPITRES', 'COTISATION'] : dispCols).map((t, k) => ({ t, grow: colGrow(k) })), panelRows, panelTot, panelEmpty: panelRows.length === 0, adminNews,
       confirm: !!st.confirm, confirmLabel: st.confirm ? st.confirm.label : '',
       cancelDel: (e) => { if (e) e.preventDefault(); this.setState({ confirm: null }); },
       doDel: (e) => { if (e) e.preventDefault(); const c = st.confirm; if (!c) return; if (c.key === 'galerie' && /^gx/.test(String(c.id))) { this.setState(s => ({ galExtra: (s.galExtra || []).filter(p => p.id !== c.id), confirm: null })); return; } if (c.key === 'compte') { saveAccounts(accounts.filter(u => u.id !== c.id), { confirm: null, acctSaved: 'Compte de ' + c.label + ' supprimé.' }); return; } this.setState(s => ({ confirm: null, removed: { ...s.removed, [c.key]: (s.removed[c.key] || []).concat([c.id]) } })); },
