@@ -1758,7 +1758,7 @@
             </div>
             <sc-if value="{{ notCompta }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex; gap:10px; flex-wrap:wrap">
-              <sc-if value="{{ hdrAction }}" hint-placeholder-val="{{ true }}"><a href="#" onClick="{{ onAction }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ panel.action }}</a></sc-if>
+              <sc-if value="{{ hdrAction }}" hint-placeholder-val="{{ true }}"><a href="#" onClick="{{ onAction }}" style="background:#ffe14d; color:#17161c; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ hdrActionLabel }}</a></sc-if>
               <sc-if value="{{ imp.show }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ imp.open }}" style="border:1.5px solid #17161c; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap">Importer un fichier</a></sc-if>
               <sc-if value="{{ canExport }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ exportTable }}" style="border:1.5px solid #c9c7c1; padding:9px 18px; border-radius:999px; font-size:13.5px; white-space:nowrap">Exporter CSV</a></sc-if>
             </div>
@@ -1914,7 +1914,7 @@
                 </div>
               </sc-if>
               <sc-if value="{{ esEditing }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px">
+                <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ esEditTitle }}</div>
                     <a href="#" onClick="{{ esClose }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -1953,7 +1953,7 @@
                       <sc-if value="{{ esCanDelete }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ esAskDel }}" style="margin-left:auto; color:#c0162b; font-size:14px; font-weight:600; padding:10px 4px">Supprimer</a></sc-if>
                     </sc-if>
                   </div>
-                </div>
+                </div></div>
               </sc-if>
               <sc-if value="{{ esIsRep }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; color:#5c5a64; margin-bottom:-4px">Concerts, répétitions, dîners, apéros...</div></sc-if>
               <div style="border:1px solid #d9d6cf; border-radius:14px; background:#fbf8f1; overflow:hidden">
@@ -1985,7 +1985,7 @@
           <!-- éditeur d'actualité -->
           <sc-if value="{{ isActus }}" hint-placeholder-val="{{ true }}">
             <sc-if value="{{ editActu }}" hint-placeholder-val="{{ false }}">
-            <div style="border:1px solid #17161c; border-radius:16px; padding:20px; margin-bottom:18px; display:flex; flex-direction:column; gap:16px">
+            <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                 <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ editTitle }}</div>
                 <a href="#" onClick="{{ closeActu }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -2057,7 +2057,7 @@
                   <a href="#" onClick="{{ delEditing }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; padding:9px 14px; border-radius:999px; border:1px solid #efc2c8">Supprimer cette actu</a>
                 </sc-if>
               </div>
-            </div>
+            </div></div>
             </sc-if>
             <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
               <div style="display:flex; gap:10px 14px; padding:12px 16px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
@@ -2079,11 +2079,11 @@
           <sc-if value="{{ isGalerie }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:14px">
               <sc-if value="{{ newAlbumOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:14px; padding:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+                <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:14px; padding:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
                   <input type="text" placeholder="Nom de l'album, ex. Concert d'Hiver 2027" value="{{ newAlbum }}" onChange="{{ setNewAlbum }}" style="flex:1 1 240px; min-width:0; border:1px solid #d9d6cf; border-radius:10px; padding:10px 13px; font-size:14.5px; font-family:'DM Sans',sans-serif">
                   <a href="#" onClick="{{ addAlbum }}" style="background:#ffe14d; color:#17161c; padding:9px 16px; border-radius:999px; font-size:13.5px; font-weight:700">Créer l'album</a>
                   <a href="#" onClick="{{ closeNewAlbum }}" style="font-size:13.5px; color:#5c5a64">Annuler</a>
-                </div>
+                </div></div>
               </sc-if>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13.5px; font-weight:600">
                 <span style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:18px; margin-right:4px">Albums</span>
@@ -2580,6 +2580,7 @@
               </sc-if>
               <sc-if value="{{ tabEcritures }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+                <a href="#" onClick="{{ onAction }}" style="background:#ffe14d; color:#17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:700; white-space:nowrap">{{ hdrActionLabel }}</a>
                 <a href="#" onClick="{{ compta.dlEcritures }}" style="border:1px solid #17161c; padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap">Exporter le journal .CSV</a>
                 <div style="margin-left:auto; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
                   <select value="{{ compta.exValue }}" onChange="{{ compta.exSet }}" style="border:1px solid #d9d6cf; border-radius:10px; padding:9px 12px; font-size:14px; font-family:'DM Sans',sans-serif; background:#fff; font-weight:600">
@@ -2590,7 +2591,7 @@
                 </div>
               </div>
               <sc-if value="{{ ecOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
+                <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ ecTitle }}</div>
                     <a href="#" onClick="{{ closeEc }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -2667,7 +2668,7 @@
                       <a href="#" onClick="{{ delEc }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; padding:9px 14px; border-radius:999px; border:1px solid #efc2c8">Supprimer cette écriture</a>
                     </sc-if>
                   </div>
-                </div>
+                </div></div>
               </sc-if>
               <sc-if value="{{ tabDepenses }}" hint-placeholder-val="{{ false }}"><h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 -4px">Dépenses comptabilisées</h3></sc-if>
               <sc-if value="{{ tabRecettes }}" hint-placeholder-val="{{ false }}"><h3 style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:20px; margin:0 0 -4px">Recettes comptabilisées</h3></sc-if>
@@ -3090,7 +3091,7 @@
           <sc-if value="{{ isAgendaAdmin }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:18px">
               <sc-if value="{{ evOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
+                <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ evTitle }}</div>
                     <a href="#" onClick="{{ closeEv }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -3143,7 +3144,7 @@
                       <a href="#" onClick="{{ delEv }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; padding:9px 14px; border-radius:999px; border:1px solid #efc2c8">Supprimer ce concert</a>
                     </sc-if>
                   </div>
-                </div>
+                </div></div>
               </sc-if>
               <div style="border:1px solid #e3e1db; border-radius:14px; background:#fbf8f1; overflow:hidden">
                 <div style="display:flex; gap:10px 14px; padding:12px 16px; background:#f1efe9; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6d6b74; flex-wrap:wrap">
@@ -3173,7 +3174,7 @@
           <sc-if value="{{ isDroits }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:18px">
               <sc-if value="{{ acctOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
+                <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                     <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ acctTitle }}</div>
                     <a href="#" onClick="{{ closeAcct }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -3215,7 +3216,7 @@
                     <a href="#" onClick="{{ saveAcct }}" style="background:#ffe14d; color:#17161c; padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:700">{{ acctSaveLabel }}</a>
                     <a href="#" onClick="{{ closeAcct }}" style="border:1px solid #c9c7c1; padding:10px 20px; border-radius:999px; font-size:13.5px">Annuler</a>
                   </div>
-                </div>
+                </div></div>
               </sc-if>
               <sc-if value="{{ acctSaved }}" hint-placeholder-val="{{ false }}">
                 <div style="background:#e7f0c9; border-radius:12px; padding:12px 16px; font-size:14px; color:#2f5a1f; font-weight:600">{{ acctSaved }}</div>
@@ -3277,7 +3278,7 @@
           <!-- tableaux génériques -->
           <sc-if value="{{ isTable }}" hint-placeholder-val="{{ false }}">
             <sc-if value="{{ rowOpen }}" hint-placeholder-val="{{ false }}">
-              <div style="border:1px solid #17161c; border-radius:16px; padding:20px; margin-bottom:18px; display:flex; flex-direction:column; gap:16px">
+              <div data-popup="1" style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 12px; overflow:auto"><div style="background:#fff; width:100%; max-width:760px; box-shadow:0 24px 60px rgba(23,22,28,0.25); box-sizing:border-box; border:1px solid #17161c; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap">
                   <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:21px">{{ rowTitle }}</div>
                   <a href="#" onClick="{{ closeRow }}" style="font-size:13.5px; font-weight:700; color:#17161c; background:#fff; border:1.5px solid #17161c; padding:8px 15px; border-radius:999px; white-space:nowrap">Fermer ✕</a>
@@ -3523,7 +3524,7 @@
                     <a href="#" onClick="{{ delRow }}" style="margin-left:auto; font-size:13px; font-weight:600; color:#c0162b; padding:9px 14px; border-radius:999px; border:1px solid #efc2c8">Supprimer</a>
                   </sc-if>
                 </div>
-              </div>
+              </div></div>
             </sc-if>
             <sc-if value="{{ mOpen }}" hint-placeholder-val="{{ false }}">
               <div style="position:fixed; inset:0; z-index:200; background:rgba(23,22,28,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto">
@@ -4961,7 +4962,7 @@ class Component extends DCLogic {
     try { const a = (location.hash || '').match(/^#apercu=([a-z]+)(?:\/([a-z]+))?(?:\/([a-z]+))?/i); if (a) { const v = a[1], p = a[2], q = a[3];
       if (v === 'site') this.setState({ view: 'site', page: p || 'accueil' });
       else if (v === 'membres') this.setState({ view: 'membres', apercu: true, mTab: p || 'accueil' });
-      else if (v === 'admin') this.setState({ view: 'admin', apercuAdmin: true, admin: p || 'actus', ...(q ? { comptaTab: q, ecEdit: (q === 'recettes' || q === 'depenses') ? 'new' : null, ecf: { q: '', type: q === 'recettes' ? 'recette' : q === 'depenses' ? 'depense' : '', poste: '', regl: '' } } : {}) });
+      else if (v === 'admin') this.setState({ view: 'admin', apercuAdmin: true, admin: p || 'actus', ...(q ? { comptaTab: q, ecEdit: null, ecf: { q: '', type: q === 'recettes' ? 'recette' : q === 'depenses' ? 'depense' : '', poste: '', regl: '' } } : {}) });
       else this.setState({ view: v }); } } catch (e) {}
     try {
       const saved = loadSaved();
@@ -5750,7 +5751,7 @@ class Component extends DCLogic {
     const ecVals = {
       ecOpen: st.ecEdit !== null && st.ecEdit !== undefined, ec,
       ecIsNew: st.ecEdit === 'new', ecExisting: st.ecEdit !== null && st.ecEdit !== undefined && st.ecEdit !== 'new',
-      ecTitle: st.ecEdit === 'new' ? 'Nouvelle écriture' : "Modifier l'écriture",
+      ecTitle: st.ecEdit === 'new' ? (ec && ec.type === 'recette' ? 'Nouvelle recette' : ec && ec.type === 'depense' ? 'Nouvelle dépense' : 'Nouvelle écriture') : "Modifier l'écriture",
       ecSaveLabel: st.ecEdit === 'new' ? 'Enregistrer' : 'Enregistrer les modifications',
       ecRecetteStyle: typeStyle(ec.type === 'recette', '#2f7d3a'), ecDepenseStyle: typeStyle(ec.type === 'depense', '#e3106e'),
       ecSetRecette: setType('recette'), ecSetDepense: setType('depense'), ecSetRemb: setType('remboursement'), ecRembStyle: typeStyle(ec.type === 'remboursement', '#2b6fb5'),
@@ -6892,7 +6893,7 @@ class Component extends DCLogic {
       ...(() => { const ct = st.comptaTab === 'ecritures' ? 'depenses' : st.comptaTab; const cur = (st.ecEdit !== null && st.ecEdit !== undefined) ? (ct === 'recettes' ? 'recettes' : 'depenses') : (ct || 'chiffres');
         return { tabChiffres: cur === 'chiffres', tabEcritures: cur === 'depenses' || cur === 'recettes', tabDepenses: cur === 'depenses', tabRecettes: cur === 'recettes', notTabRecettes: cur !== 'recettes', notTabDepenses: cur !== 'depenses', tabCaisse: cur === 'caisse', tabBanque: cur === 'banque', chqAtt: (() => { const l = cur === 'banque' ? chqPending(st) : []; return { show: l.length > 0, total: eur(Math.round(l.reduce((a, x) => a + x.amt, 0) * 100) / 100), n: l.length + (l.length > 1 ? ' chèques' : ' chèque'), rows: l.map(x => ({ date: x.date, name: x.name, src: x.src + (x.num ? ' · n° ' + x.num : ''), amt: eur(x.amt) })) }; })(), tabAvances: cur === 'avances',
           comptaTabs: [['chiffres', 'Chiffres clés'], ['recettes', 'Recettes'], ['depenses', 'Dépenses'], ['caisse', 'Caisse'], ['banque', 'Banque'], ['avances', 'Avances membres']].map(([k, label]) => ({ label,
-            pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: (k === 'depenses' || k === 'recettes') ? 'new' : null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
+            pick: (e) => { if (e) e.preventDefault(); this.setState(s => ({ comptaTab: k, ecEdit: null, ec: null, ecError: '', ecSaved: '', ...(k === 'depenses' || k === 'recettes' ? { ecf: { ...(s.ecf || { q: '', type: '', poste: '', regl: '' }), type: k === 'depenses' ? 'depense' : 'recette', poste: '' } } : {}) })); },
             style: 'padding:11px 18px; font-size:14.5px; font-weight:700; margin-bottom:-1px; white-space:nowrap; flex:none; border-bottom:3px solid ' + (cur === k ? '#e3106e; color:#17161c' : 'transparent; color:#8b8893') })) }; })(),
       submitted: st.submitted,
       isLogin: st.view === 'login',
@@ -7107,6 +7108,7 @@ class Component extends DCLogic {
                     setTN(l => l.map(y => y.id !== x.id ? y : { ...y, ids: (y.ids || []).filter(z => z !== pp.id), ret: (y.ret || []).concat([r]) })); this.setState({ tnRetFor: null, tnRetN: '' }); } }; }),
               people: !open ? [] : people.filter(pp => ids.indexOf(pp.id) === -1 && (!tq2 || nz(pp.name).indexOf(tq2) > -1)).map(pp => ({ name: pp.name, mark: '', style: 'display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; font-size:14.5px; font-weight:500; color:#17161c; border:1.5px solid #d9d6cf; background:#fff', box: 'width:20px; height:20px; flex:none; border-radius:5px; border:1.5px solid #9b98a2; background:#fff',
                 pick: (e) => { if (e) e.preventDefault(); setTN(l => l.map(y => y.id !== x.id ? y : { ...y, ids: (y.ids || []).concat([pp.id]) })); } })) }; }) }; })(),
+      hdrActionLabel: adminId === 'compta' ? (st.comptaTab === 'recettes' ? '+ Nouvelle recette' : st.comptaTab === 'depenses' ? '+ Nouvelle dépense' : '+ Nouvelle écriture') : panel.action,
       hdrAction: panel.kind !== 'galerie' && panel.kind !== 'tenues' && panel.kind !== 'covoit', canExport: adminId === 'membres', exportTable: csv('membres-lyre-lereenne.csv', cols, allRows.map(r => r.cells)),
       onAction: (e) => { if (e) e.preventDefault(); if (panel.kind === 'galerie') { this.setState({ newAlbum: '' }); return; } if (adminId === 'droits') { openAcct(null)(); return; } if (panel.kind === 'table') { this.setState({ rowEdit: 'new', rowDraft: (panel.columns || []).map(c => adminId === 'membres' && c === 'STATUT' ? 'À régler' : '') }); return; } if (adminId === 'compta') { this.setState({ ecEdit: 'new', ec: ecBlank(), ecError: '', ecSaved: '' }); return; } if (adminId === 'agenda') { this.setState({ evEdit: 'new', evd: { title: '', date: '', year: String(new Date().getFullYear()), time: '', place: '', who: '', color: '#e3106e' }, evError: '' }); return; } if (adminId === 'actus') this.setState({ editActu: 'new', draft: { title: '', text: '', date: '', cat: 'concert', big: false, image: '' } }); },
       closeActu: (e) => { if (e) e.preventDefault(); this.setState({ editActu: false, draft: null }); },
