@@ -2518,10 +2518,12 @@
                 <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#e7f0c9">
                   <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">RECETTES</div>
                   <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ compta.totalR }}</div>
+                  <div style="margin-top:8px; font-size:13px; color:#3a3842">{{ compta.totalRSub }}</div>
                 </div>
                 <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#f7d9c4">
                   <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">DÉPENSES</div>
                   <div style="font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:28px">{{ compta.totalD }}</div>
+                  <div style="margin-top:8px; font-size:13px; color:#3a3842">{{ compta.totalDSub }}</div>
                 </div>
                 <div style="border:1px solid #d9d6cf; border-radius:16px; padding:18px; background:#ffe14d">
                   <div style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:#5c5a64; margin-bottom:8px">RÉSULTAT</div>
@@ -6012,9 +6014,20 @@ class Component extends DCLogic {
       exOptions: exList.map(y => ({ v: String(y), t: 'Exercice ' + y + '–' + (y + 1) })), exValue: String(exSel),
       exSet: (ev) => this.setState({ exSel: ev.target.value }),
       exCount: EC_EX.length + (EC_EX.length > 1 ? ' écritures' : ' écriture') + ' du 1er septembre ' + exSel + ' au 31 août ' + (exSel + 1),
-      recettes: poste(RECETTES, maxR, '#2f7d3a'),
-      depenses: poste(DEPENSES, maxD, '#e3106e'),
-      totalR: eur(sumR), totalD: eur(sumD), resultat: '+ ' + eur(sumR - sumD),
+      ...(() => {
+        // Chiffres clés calculés sur les écritures réelles de l'exercice choisi
+        const R2 = (v) => Math.round(v * 100) / 100;
+        const by = (t) => { const m = {}; EC_EX.filter(r => r.type === t).forEach(r => { const k = r.poste || 'Divers'; m[k] = (m[k] || 0) + (parseAmt(r.montant) || 0); }); return Object.keys(m).map(k => [k, R2(m[k])]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); };
+        const rec = by('recette'), dep = by('depense'), rb = by('remboursement');
+        const tR = R2(rec.reduce((s2, x) => s2 + x[1], 0)), tD = R2(dep.concat(rb).reduce((s2, x) => s2 + x[1], 0)), res = R2(tR - tD);
+        const mx = Math.max(1, ...rec.map(x => x[1]), ...dep.concat(rb).map(x => x[1]));
+        const n = (t) => EC_EX.filter(r => r.type === t).length;
+        const bars = (rows, color) => rows.map(r => ({ label: r[0], amount: eur2(r[1]), budget: '',
+          barStyle: 'height:7px; border-radius:999px; background:' + color + '; width:' + Math.max(2, Math.round(r[1] / mx * 100)) + '%' }));
+        return { recettes: bars(rec, '#2f7d3a'), depenses: bars(dep.concat(rb.map(x => ['Remboursements · ' + x[0], x[1]])), '#e3106e'),
+          totalR: eur2(tR), totalD: eur2(tD), resultat: (res >= 0 ? '+ ' : '− ') + fmtAmt(Math.abs(res)) + ' €',
+          totalRSub: n('recette') + (n('recette') > 1 ? ' écritures' : ' écriture'), totalDSub: (n('depense') + n('remboursement')) + ((n('depense') + n('remboursement')) > 1 ? ' écritures' : ' écriture') };
+      })(),
       tresorerie: eur2(COMPTE_NOMS.reduce((s, c) => s + soldeOf(c), 0)),
       anRows, avAN, anTitle: 'À nouveau au 1er septembre ' + exSel, anTotal: eur2(COMPTE_NOMS.reduce((s, c) => s + anOf(c, exSel), 0)),
       anReset: (e) => { if (e) e.preventDefault(); this.setState(s => { const A = { ...(s.anNouveau || {}) }; delete A[String(exSel)]; if (exSel === exCur) COMPTE_NOMS.forEach(c => { delete A[c]; }); return { anNouveau: A }; }); },
